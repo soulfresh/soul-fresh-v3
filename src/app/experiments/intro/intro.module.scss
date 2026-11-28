@@ -8,8 +8,11 @@
   font-family: $f-body;
   pointer-events: none;
 
+  // Above the fixed logo, which comes later in the DOM and would otherwise
+  // take the click.
   a {
     position: relative;
+    z-index: 1;
     pointer-events: auto;
   }
 }

@@ -82,7 +82,15 @@ function Row({
       });
     };
     measure();
-    document.fonts.ready.then(measure);
+    // The webfont can finish loading after the row is gone, when the refs
+    // are null, so the late measurement is dropped on unmount.
+    let mounted = true;
+    document.fonts.ready.then(() => {
+      if (mounted) measure();
+    });
+    return () => {
+      mounted = false;
+    };
   }, []);
 
   const placed = placeLogo(logo);

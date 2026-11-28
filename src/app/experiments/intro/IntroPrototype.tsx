@@ -17,6 +17,15 @@ const PADDING = 0.5;
 export function IntroPrototype() {
   const [index, setIndex] = React.useState(0);
   const logo = logos.logos[index];
+  // logos.json is built from saved.json, which can be emptied.
+  if (!logo) {
+    return (
+      <p>
+        No saved logos. Save a combination in the logo experiment, then run{" "}
+        <code>yarn cli fonts</code>.
+      </p>
+    );
+  }
   const placed = placeLogo(logo);
 
   const next = () => setIndex((i) => (i + 1) % logos.logos.length);
