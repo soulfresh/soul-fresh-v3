@@ -18,6 +18,19 @@ export async function buildFont(config: FontConfig): Promise<FontData> {
     throw new Error(`${fontLabel(config)}: expected a font, got a collection`);
   }
 
+  // Google serves the nearest instance when a family lacks the requested
+  // one, which would silently build the wrong weight into the logos.
+  const os2 = font["OS/2"];
+  const weight = os2.usWeightClass;
+  const italic = os2.fsSelection.italic || font.italicAngle !== 0;
+  if (weight !== config.weight || italic !== (config.italic ?? false)) {
+    throw new Error(
+      `${fontLabel(config)}: fetched font is ${weight}${italic ? " italic" : ""}. ` +
+        `Fix the weight/italic in fonts.config.ts or saved.json, or delete ` +
+        `${fontPath(config)} and run with --refetch.`,
+    );
+  }
+
   const characters = [...new Set(config.characters ?? PRINTABLE_ASCII)];
   const glyphs: Record<string, Glyph> = {};
   const missing: string[] = [];

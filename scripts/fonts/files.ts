@@ -43,12 +43,14 @@ export function fontPath(config: FontConfig) {
   return path.join(fontDir(config), `${variant(config)}.ttf`);
 }
 
+/** e.g. "playfairdisplay-700-italic". Also the glyph JSON's basename. */
+export function fontKey(config: FontConfig) {
+  return `${familySlug(config.family)}-${variant(config)}`;
+}
+
 /** e.g. src/fonts/generated/playfairdisplay-700-italic.json */
 export function glyphDataPath(config: FontConfig) {
-  return path.join(
-    GENERATED_DIR,
-    `${familySlug(config.family)}-${variant(config)}.json`,
-  );
+  return path.join(GENERATED_DIR, `${fontKey(config)}.json`);
 }
 
 /**
