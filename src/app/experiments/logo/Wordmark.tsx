@@ -16,6 +16,7 @@ import { Slider } from "./Slider";
 import { useFavorites } from "./useFavorites";
 import {
   DEFAULT_SIZE,
+  DEFAULT_WEIGHT,
   type SavedCombo,
   useSavedCombos,
   withDefaults,
@@ -75,6 +76,10 @@ export function Wordmark() {
       freshSize: fresh.size,
       gap,
       offset,
+      soulWeight: DEFAULT_WEIGHT,
+      freshWeight: DEFAULT_WEIGHT,
+      soulItalic: false,
+      freshItalic: false,
     });
 
   // Swap filters along with fonts so each font stays in its word's list.
