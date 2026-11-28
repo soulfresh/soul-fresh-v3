@@ -91,7 +91,28 @@ export async function buildLogos(combos: Required<SavedCombo>[]): Promise<LogosD
   for (const font of Object.values(fonts)) {
     font.glyphs = Object.fromEntries(Object.entries(font.glyphs).sort());
   }
-  return { fonts: Object.fromEntries(Object.entries(fonts).sort()), logos };
+  const data = { fonts: Object.fromEntries(Object.entries(fonts).sort()), logos };
+  checkLogos(data, combos);
+  return data;
+}
+
+/** Throw unless the logos match the combos and every glyph they use exists. */
+function checkLogos(data: LogosData, combos: Required<SavedCombo>[]) {
+  const ids = data.logos.map((l) => l.id);
+  if (JSON.stringify(ids) !== JSON.stringify(combos.map((c) => c.id))) {
+    throw new Error("logos.json ids do not match the saved combos");
+  }
+  for (const { id, words } of data.logos) {
+    for (const word of [words.soul, words.fresh]) {
+      const font = data.fonts[word.fontKey];
+      if (!font) throw new Error(`Logo ${id} uses unknown font ${word.fontKey}`);
+      for (const { char } of word.glyphs) {
+        if (!font.glyphs[char]) {
+          throw new Error(`Logo ${id}: ${word.fontKey} has no glyph "${char}"`);
+        }
+      }
+    }
+  }
 }
 
 /** Extent of a word's ink in CSS px. */
