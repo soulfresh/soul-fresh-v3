@@ -10,13 +10,14 @@ import { buildFont, formatFontData } from "../fonts/build";
 import { buildCatalog, fetchFamiliesCsv, formatCatalog } from "../fonts/catalog";
 import { fetchFont } from "../fonts/fetch";
 import { catalogPath, fontLabel, glyphDataPath, writeFileAtomic } from "../fonts/files";
+import { readSavedCombos, savedFontConfigs } from "../fonts/saved";
 import type { FontConfig } from "../fonts/types";
 
 export const fonts = new Command("fonts")
   .description("Fetch fonts from Google Fonts, build glyph data and the font catalog")
   .argument(
     "[families...]",
-    "only these families (default: every font in fonts.config.ts)",
+    "only these families (default: every font in fonts.config.ts and saved.json)",
   )
   .option("--force", "rebuild glyph data even if it exists")
   .option(
@@ -30,7 +31,7 @@ export const fonts = new Command("fonts")
     ) => {
       const refetch = options.refetch ?? false;
       const force = (options.force ?? false) || refetch;
-      for (const config of selectFonts(families)) {
+      for (const config of await selectFonts(families)) {
         console.log(color("bold", fontLabel(config)));
 
         const fetched = await fetchFont(config, { refetch });
@@ -101,19 +102,32 @@ function skipped() {
   return color("dim", "skipped (exists)");
 }
 
-/** Config entries for the named families, or all of them. */
-function selectFonts(families: string[]): FontConfig[] {
-  if (families.length === 0) return fontConfigs;
+/** Configured fonts plus those the saved logos use, or just the named families. */
+async function selectFonts(families: string[]): Promise<FontConfig[]> {
+  const all: FontConfig[] = [...fontConfigs];
+  const seen = new Set(all.map(configKey));
+  for (const config of savedFontConfigs(await readSavedCombos())) {
+    if (!seen.has(configKey(config))) {
+      seen.add(configKey(config));
+      all.push(config);
+    }
+  }
+
+  if (families.length === 0) return all;
   return families.flatMap((name) => {
-    const matches = fontConfigs.filter(
+    const matches = all.filter(
       (font) => font.family.toLowerCase() === name.toLowerCase(),
     );
     if (matches.length === 0) {
-      const configured = [...new Set(fontConfigs.map((font) => font.family))];
+      const known = [...new Set(all.map((font) => font.family))].sort();
       throw new Error(
-        `"${name}" is not in fonts.config.ts. Configured: ${configured.join(", ")}`,
+        `"${name}" is not in fonts.config.ts or saved.json. Known: ${known.join(", ")}`,
       );
     }
     return matches;
   });
+}
+
+function configKey({ family, weight, italic }: FontConfig) {
+  return `${family}|${weight}|${italic ?? false}`;
 }
