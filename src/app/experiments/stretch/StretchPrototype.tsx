@@ -58,11 +58,14 @@ const BLEND_MODES = ["normal", "difference", "exclusion"] as const;
 type BlendMode = (typeof BLEND_MODES)[number];
 
 const MAX_DISTANCE = 800;
-// Room for the letters plus their furthest destination in any direction.
+const MAX_SCALE = 2;
+// Room for the letters at their largest plus their furthest destination in
+// any direction. The letters are centered on the origin, so scaling their
+// points scales their bounds.
 const VIEW_BOX = (() => {
   const points = shapePoints(LETTERS);
-  const xs = points.map(([x]) => x);
-  const ys = points.map(([, y]) => y);
+  const xs = points.map(([x]) => x * MAX_SCALE);
+  const ys = points.map(([, y]) => y * MAX_SCALE);
   const x = Math.min(...xs) - MAX_DISTANCE;
   const y = Math.min(...ys) - MAX_DISTANCE;
   const width = Math.max(...xs) + MAX_DISTANCE - x;
@@ -75,6 +78,7 @@ export function StretchPrototype() {
   const [progress, setProgress] = React.useState(0);
   const [angle, setAngle] = React.useState(180);
   const [distance, setDistance] = React.useState(300);
+  const [scale, setScale] = React.useState(1);
   const [pointDuration, setPointDuration] = React.useState(0.3);
   const [easing, setEasing] = React.useState<EasingName>("easeInOutCubic");
   const [seconds, setSeconds] = React.useState(2);
@@ -115,6 +119,7 @@ export function StretchPrototype() {
   const shape = stretchShape(LETTERS, progress, {
     angle,
     distance,
+    scale,
     pointDuration,
     easing: easings[easing],
     controlsFollowAnchors,
@@ -163,6 +168,14 @@ export function StretchPrototype() {
           max={MAX_DISTANCE}
           step={1}
           onChange={setDistance}
+        />
+        <Range
+          label="Scale"
+          value={scale}
+          min={0.1}
+          max={MAX_SCALE}
+          step={0.01}
+          onChange={setScale}
         />
         <Range
           label="Point duration"
