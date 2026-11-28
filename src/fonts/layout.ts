@@ -44,7 +44,7 @@ export function layoutText(
       pen += letterSpacing + (font.kerning[previous + char] ?? 0) * scale;
     }
     if (glyph.shape.length > 0) {
-      glyphs.push({ char, x: pen, shape: place(glyph.shape, scale, pen) });
+      glyphs.push({ char, x: pen, shape: placeShape(glyph.shape, scale, pen) });
     }
     pen += glyph.advanceWidth * scale;
     previous = char;
@@ -53,13 +53,13 @@ export function layoutText(
   return { glyphs, width: pen };
 }
 
-/** `shape` scaled by `scale` and moved right by `dx`. */
-function place(shape: Shape, scale: number, dx: number): Shape {
+/** `shape` scaled by `scale` and moved by `dx`, `dy`. */
+export function placeShape(shape: Shape, scale: number, dx: number, dy = 0): Shape {
   return shape.map(
     ([command, ...points]) =>
       [
         command,
-        ...points.map(([x, y]): Point => [x * scale + dx, y * scale]),
+        ...points.map(([x, y]): Point => [x * scale + dx, y * scale + dy]),
       ] as Segment,
   );
 }
