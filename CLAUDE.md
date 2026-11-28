@@ -37,16 +37,16 @@ the commands in `scripts/commands/`.
 ## Fonts and glyphs
 
 `fonts.config.ts` lists the fonts. `yarn cli fonts` downloads them into
-`assets/fonts/` and builds `src/fonts/generated/*.json` (outlines in font
-units, y down, baseline at 0, cubic curves only). Adding a font also needs an
-export line in `src/fonts/index.ts`. `layoutText` in `src/fonts/layout.ts`
-positions glyphs on a line. Fonts, licences and generated JSON are committed;
-use `--force` to rebuild after changing a font's config. A full
-`yarn cli fonts` run also builds `src/app/experiments/logo/generated/catalog.json`
-(Google Fonts families + Feeling and appearance tags) for the logo experiment. It also builds every font used by the logo
-experiment's `saved.json` (these need no export in `src/fonts/index.ts`), then
-always rebuilds `src/logos/generated/logos.json` (glyph shapes and positions
-for each saved logo).
+`assets/fonts/` and builds `src/fonts/generated/*.json` (outlines in font units,
+y down, baseline at 0, cubic curves only). Adding a font also needs an export
+line in `src/fonts/index.ts`. `layoutText` in `src/fonts/layout.ts` positions
+glyphs on a line. Fonts, licences and generated JSON are committed; use
+`--force` to rebuild after changing a font's config. A full `yarn cli fonts` run
+also builds `src/app/experiments/logo/generated/catalog.json` (Google Fonts
+families + Feeling and appearance tags) for the logo experiment. It also builds
+every font used by the logo experiment's `saved.json` (these need no export in
+`src/fonts/index.ts`), then always rebuilds `src/logos/generated/logos.json`
+(glyph shapes and positions for each saved logo).
 
 ## Working here
 
