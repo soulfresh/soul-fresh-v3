@@ -30,7 +30,14 @@ export function Compare() {
           const logo = logos.logos.find((l) => l.id === combo.id);
           return logo ? (
             <Row key={combo.id} combo={combo} logo={logo} />
-          ) : null;
+          ) : (
+            <li key={combo.id} className={styles.row} data-id={combo.id}>
+              <span className={styles.readout}>
+                {combo.soul} + {combo.fresh} · missing from logos.json — run
+                yarn cli fonts
+              </span>
+            </li>
+          );
         })}
       </ul>
     </>
@@ -46,11 +53,16 @@ function Row({
 }) {
   const soulRef = React.useRef<HTMLSpanElement>(null);
   const markRef = React.useRef<HTMLSpanElement>(null);
+  const freshRef = React.useRef<HTMLSpanElement>(null);
+  const freshMarkRef = React.useRef<HTMLSpanElement>(null);
   const rowRef = React.useRef<HTMLLIElement>(null);
   const [m, setM] = React.useState<{
     left: number;
     baseline: number;
     soulWidth: number;
+    // Fresh's left edge from Soul's, and its baseline below Soul's.
+    freshX: number;
+    freshY: number;
   } | null>(null);
 
   // Measure after fonts load; re-measure when the webfont swaps in.
@@ -59,10 +71,14 @@ function Row({
       const row = rowRef.current!.getBoundingClientRect();
       const soul = soulRef.current!.getBoundingClientRect();
       const mark = markRef.current!.getBoundingClientRect();
+      const fresh = freshRef.current!.getBoundingClientRect();
+      const freshMark = freshMarkRef.current!.getBoundingClientRect();
       setM({
         left: soul.left - row.left,
         baseline: mark.top - row.top,
         soulWidth: soul.width,
+        freshX: fresh.left - soul.left,
+        freshY: freshMark.top - mark.top,
       });
     };
     measure();
@@ -90,6 +106,7 @@ function Row({
         </span>
         <span ref={markRef} className={styles.baseline} />
         <span
+          ref={freshRef}
           style={{
             fontFamily: `"${combo.fresh}"`,
             fontSize: combo.freshSize,
@@ -101,6 +118,7 @@ function Row({
           }}
         >
           Fresh
+          <span ref={freshMarkRef} className={styles.baseline} />
         </span>
       </span>
       {m && (
@@ -119,7 +137,10 @@ function Row({
       <span className={styles.readout}>
         {combo.soul} + {combo.fresh} · Soul advance html{" "}
         {m?.soulWidth.toFixed(1)}px / outline {outlineSoulWidth.toFixed(1)}px
-        {m && ` · drift ${(m.soulWidth - outlineSoulWidth).toFixed(1)}px`}
+        {m &&
+          ` · drift ${(m.soulWidth - outlineSoulWidth).toFixed(1)}px` +
+            ` · Fresh x drift ${(m.freshX - logo.words.fresh.glyphs[0].x).toFixed(1)}px` +
+            ` · Fresh y drift ${(m.freshY - combo.offset).toFixed(1)}px`}
       </span>
     </li>
   );
