@@ -5,6 +5,7 @@ import React from "react";
 import {
   filterFonts,
   type FontFilter,
+  type FontVariant,
   googleFontsUrl,
   NO_FILTER,
 } from "./catalog";
@@ -52,11 +53,17 @@ export function Wordmark() {
   const { favorites, toggle: toggleFavorite } = favs;
   const savedRef = React.useRef<HTMLElement>(null);
 
-  // The saved cards render in their own fonts, so load those too.
-  const families = [
+  // The saved cards render in their own fonts and weights, so load those too.
+  const fonts: (string | FontVariant)[] = [
     soul.font,
     fresh.font,
-    ...saved.combos.flatMap((c) => [c.soul, c.fresh]),
+    ...saved.combos.flatMap((item) => {
+      const combo = withDefaults(item);
+      return [
+        { family: combo.soul, weight: combo.soulWeight, italic: combo.soulItalic },
+        { family: combo.fresh, weight: combo.freshWeight, italic: combo.freshItalic },
+      ];
+    }),
   ];
 
   // No filter, so each font is guaranteed to be in its list.
@@ -92,7 +99,7 @@ export function Wordmark() {
     <>
       <link
         rel="stylesheet"
-        href={googleFontsUrl(families)}
+        href={googleFontsUrl(fonts)}
         precedence="default"
       />
       <section className={styles.stage}>
