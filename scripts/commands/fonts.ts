@@ -5,11 +5,19 @@ import path from "node:path";
 import { Command } from "commander";
 
 import fontConfigs from "../../fonts.config";
+import type { SavedCombo } from "../../src/app/experiments/logo/savedCombo";
 import { color } from "../color";
 import { buildFont, formatFontData } from "../fonts/build";
 import { buildCatalog, fetchFamiliesCsv, formatCatalog } from "../fonts/catalog";
 import { fetchFont } from "../fonts/fetch";
-import { catalogPath, fontLabel, glyphDataPath, writeFileAtomic } from "../fonts/files";
+import {
+  catalogPath,
+  fontLabel,
+  glyphDataPath,
+  logosPath,
+  writeFileAtomic,
+} from "../fonts/files";
+import { buildLogos, formatLogos } from "../fonts/logos";
 import { readSavedCombos, savedFontConfigs } from "../fonts/saved";
 import type { FontConfig } from "../fonts/types";
 
@@ -31,7 +39,8 @@ export const fonts = new Command("fonts")
     ) => {
       const refetch = options.refetch ?? false;
       const force = (options.force ?? false) || refetch;
-      for (const config of await selectFonts(families)) {
+      const combos = await readSavedCombos();
+      for (const config of await selectFonts(families, combos)) {
         console.log(color("bold", fontLabel(config)));
 
         const fetched = await fetchFont(config, { refetch });
@@ -85,6 +94,20 @@ export const fonts = new Command("fonts")
         } else {
           step("catalog", skipped());
         }
+
+        // Always rebuilt: it is cheap and depends on saved.json and every font.
+        console.log(color("bold", "Logos"));
+        const logos = await buildLogos(combos);
+        await mkdir(path.dirname(logosPath), { recursive: true });
+        await writeFileAtomic(logosPath, formatLogos(logos));
+        step(
+          "logos",
+          done("built") +
+            color(
+              "dim",
+              ` (${logos.logos.length} logos, ${Object.keys(logos.fonts).length} fonts)`,
+            ),
+        );
       }
     },
   );
@@ -103,10 +126,13 @@ function skipped() {
 }
 
 /** Configured fonts plus those the saved logos use, or just the named families. */
-async function selectFonts(families: string[]): Promise<FontConfig[]> {
+async function selectFonts(
+  families: string[],
+  combos: Required<SavedCombo>[],
+): Promise<FontConfig[]> {
   const all: FontConfig[] = [...fontConfigs];
   const seen = new Set(all.map(configKey));
-  for (const config of savedFontConfigs(await readSavedCombos())) {
+  for (const config of savedFontConfigs(combos)) {
     if (!seen.has(configKey(config))) {
       seen.add(configKey(config));
       all.push(config);

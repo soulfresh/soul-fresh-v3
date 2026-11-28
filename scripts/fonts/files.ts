@@ -62,3 +62,6 @@ export async function writeFileAtomic(file: string, data: string | Buffer) {
   await writeFile(temp, data);
   await rename(temp, file);
 }
+
+/** Glyph shapes and positions for every saved logo. */
+export const logosPath = path.join(ROOT, "src", "logos", "generated", "logos.json");

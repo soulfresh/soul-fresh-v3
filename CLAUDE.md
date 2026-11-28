@@ -43,7 +43,10 @@ export line in `src/fonts/index.ts`. `layoutText` in `src/fonts/layout.ts`
 positions glyphs on a line. Fonts, licences and generated JSON are committed;
 use `--force` to rebuild after changing a font's config. A full
 `yarn cli fonts` run also builds `src/app/experiments/logo/generated/catalog.json`
-(Google Fonts families + Feeling and appearance tags) for the logo experiment.
+(Google Fonts families + Feeling and appearance tags) for the logo experiment. It also builds every font used by the logo
+experiment's `saved.json` (these need no export in `src/fonts/index.ts`), then
+always rebuilds `src/logos/generated/logos.json` (glyph shapes and positions
+for each saved logo).
 
 ## Working here
 
