@@ -10,7 +10,12 @@ jobs:
   build_and_deploy:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+      # Node 25+ no longer bundles Corepack.
+      - run: npm install -g corepack
       - run: corepack enable
       - run: yarn install
       - run: yarn cli build
