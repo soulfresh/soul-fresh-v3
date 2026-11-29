@@ -1,7 +1,7 @@
 "use client";
 
 import React from "react";
-import $ from "jquery";
+import $ from "@/components/jquery";
 import { throttle } from "lodash";
 
 import {

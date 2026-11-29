@@ -1,4 +1,4 @@
-import $ from "jquery";
+import $ from "../jquery";
 import { selectors } from "../selectors";
 
 export class Dimensions {
