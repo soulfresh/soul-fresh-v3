@@ -135,15 +135,6 @@
     "offset": 0
   },
   {
-    "id": "b8951f3f-e573-4aac-b4a1-eeae9e8ff808",
-    "soul": "Bungee",
-    "fresh": "League Script",
-    "soulSize": 111,
-    "freshSize": 128,
-    "gap": 13,
-    "offset": 0
-  },
-  {
     "id": "c4780a72-7d43-4945-b62e-4ac524a86e24",
     "soul": "Alfa Slab One",
     "fresh": "Galada",
@@ -295,5 +286,14 @@
     "freshSize": 128,
     "gap": -2,
     "offset": 0
+  },
+  {
+    "id": "2718d723-2a5f-48d3-bbe7-ca5046cf1926",
+    "soul": "Bungee",
+    "fresh": "League Script",
+    "soulSize": 98,
+    "freshSize": 145,
+    "gap": -20,
+    "offset": 24
   }
 ]

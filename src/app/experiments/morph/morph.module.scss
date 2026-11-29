@@ -28,12 +28,11 @@
     fill: #999;
     cursor: pointer;
 
-    // SVG shapes don't reliably draw outlines, so mark focus with a stroke.
+    // No focus ring: the shape is the whole page, and an outline or stroke
+    // distracts from the animation it exists to show.
+    &:focus,
     &:focus-visible {
       outline: none;
-      stroke: #e0245e;
-      stroke-width: 3;
-      vector-effect: non-scaling-stroke;
     }
   }
 }

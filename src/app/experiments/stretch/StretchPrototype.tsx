@@ -58,11 +58,14 @@ const BLEND_MODES = ["normal", "difference", "exclusion"] as const;
 type BlendMode = (typeof BLEND_MODES)[number];
 
 const MAX_DISTANCE = 800;
-// Room for the letters plus their furthest destination in any direction.
+const MAX_SCALE = 2;
+// Room for the letters at their largest plus their furthest destination in
+// any direction. The letters are centered on the origin, so scaling their
+// points scales their bounds.
 const VIEW_BOX = (() => {
   const points = shapePoints(LETTERS);
-  const xs = points.map(([x]) => x);
-  const ys = points.map(([, y]) => y);
+  const xs = points.map(([x]) => x * MAX_SCALE);
+  const ys = points.map(([, y]) => y * MAX_SCALE);
   const x = Math.min(...xs) - MAX_DISTANCE;
   const y = Math.min(...ys) - MAX_DISTANCE;
   const width = Math.max(...xs) + MAX_DISTANCE - x;
@@ -75,38 +78,48 @@ export function StretchPrototype() {
   const [progress, setProgress] = React.useState(0);
   const [angle, setAngle] = React.useState(180);
   const [distance, setDistance] = React.useState(300);
+  const [scale, setScale] = React.useState(1);
   const [pointDuration, setPointDuration] = React.useState(0.3);
   const [easing, setEasing] = React.useState<EasingName>("easeInOutCubic");
   const [seconds, setSeconds] = React.useState(2);
-  const [playing, setPlaying] = React.useState(false);
+  // The run in progress, if any. A new object on every Play click, so a click
+  // mid-play restarts the animation from wherever it is.
+  const [run, setRun] = React.useState<{ from: number; to: number } | null>(
+    null,
+  );
+  // Whether the next Play click runs toward 1. Flips on every click, so
+  // every other click animates back to the beginning.
+  const [forward, setForward] = React.useState(true);
   const [showPoints, setShowPoints] = React.useState(false);
   const [controlsFollowAnchors, setControlsFollowAnchors] =
     React.useState(false);
   const [blendMode, setBlendMode] = React.useState<BlendMode>("normal");
-  // Bumped on every Play click so a click mid-play restarts the animation.
-  const [playKey, setPlayKey] = React.useState(0);
 
-  // Animate progress from 0 to 1 over `seconds`.
+  // Animate progress from `run.from` to `run.to`. `seconds` is the length of a
+  // full 0–1 run, so a partial run takes proportionally less.
   React.useEffect(() => {
-    if (!playing) return;
+    if (!run) return;
+    const { from, to } = run;
+    const duration = Math.abs(to - from) * seconds * 1000;
     let frame = 0;
     const startTime = performance.now();
     const tick = (now: number) => {
-      const p = Math.min(1, (now - startTime) / (seconds * 1000));
-      setProgress(p);
-      if (p < 1) {
+      const t = duration > 0 ? Math.min(1, (now - startTime) / duration) : 1;
+      setProgress(from + (to - from) * t);
+      if (t < 1) {
         frame = requestAnimationFrame(tick);
       } else {
-        setPlaying(false);
+        setRun(null);
       }
     };
     frame = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(frame);
-  }, [playing, playKey, seconds]);
+  }, [run, seconds]);
 
   const shape = stretchShape(LETTERS, progress, {
     angle,
     distance,
+    scale,
     pointDuration,
     easing: easings[easing],
     controlsFollowAnchors,
@@ -136,7 +149,7 @@ export function StretchPrototype() {
           max={1}
           step={0.001}
           onChange={(v) => {
-            setPlaying(false);
+            setRun(null);
             setProgress(v);
           }}
         />
@@ -155,6 +168,14 @@ export function StretchPrototype() {
           max={MAX_DISTANCE}
           step={1}
           onChange={setDistance}
+        />
+        <Range
+          label="Scale"
+          value={scale}
+          min={0.1}
+          max={MAX_SCALE}
+          step={0.01}
+          onChange={setScale}
         />
         <Range
           label="Point duration"
@@ -217,12 +238,11 @@ export function StretchPrototype() {
         <button
           type="button"
           onClick={() => {
-            setProgress(0);
-            setPlaying(true);
-            setPlayKey((k) => k + 1);
+            setRun({ from: progress, to: forward ? 1 : 0 });
+            setForward(!forward);
           }}
         >
-          Play
+          {forward ? "Play" : "Reverse"}
         </button>
       </form>
     </>

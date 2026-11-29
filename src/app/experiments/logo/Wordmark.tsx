@@ -5,6 +5,7 @@ import React from "react";
 import {
   filterFonts,
   type FontFilter,
+  type FontVariant,
   googleFontsUrl,
   NO_FILTER,
 } from "./catalog";
@@ -16,6 +17,7 @@ import { Slider } from "./Slider";
 import { useFavorites } from "./useFavorites";
 import {
   DEFAULT_SIZE,
+  DEFAULT_WEIGHT,
   type SavedCombo,
   useSavedCombos,
   withDefaults,
@@ -27,12 +29,19 @@ interface WordState {
   font: string;
   /** Font size on the stage, in pixels. */
   size: number;
+  /** Font weight; there is no control for it, only saved combos set it. */
+  weight: number;
+  italic: boolean;
 }
+
+// A picked font starts at the default style: the loaded weight may not exist.
+const defaultStyle = { weight: DEFAULT_WEIGHT, italic: false };
 
 const initialWord: WordState = {
   filter: NO_FILTER,
   font: filterFonts(NO_FILTER, [])[0],
   size: DEFAULT_SIZE,
+  ...defaultStyle,
 };
 
 /**
@@ -51,18 +60,44 @@ export function Wordmark() {
   const { favorites, toggle: toggleFavorite } = favs;
   const savedRef = React.useRef<HTMLElement>(null);
 
-  // The saved cards render in their own fonts, so load those too.
-  const families = [
-    soul.font,
-    fresh.font,
-    ...saved.combos.flatMap((c) => [c.soul, c.fresh]),
+  // The saved cards render in their own fonts and weights, so load those too.
+  const fonts: FontVariant[] = [
+    { family: soul.font, weight: soul.weight, italic: soul.italic },
+    { family: fresh.font, weight: fresh.weight, italic: fresh.italic },
+    ...saved.combos.flatMap((item) => {
+      const combo = withDefaults(item);
+      return [
+        {
+          family: combo.soul,
+          weight: combo.soulWeight,
+          italic: combo.soulItalic,
+        },
+        {
+          family: combo.fresh,
+          weight: combo.freshWeight,
+          italic: combo.freshItalic,
+        },
+      ];
+    }),
   ];
 
   // No filter, so each font is guaranteed to be in its list.
   const load = (item: SavedCombo) => {
     const combo = withDefaults(item);
-    setSoul({ filter: NO_FILTER, font: combo.soul, size: combo.soulSize });
-    setFresh({ filter: NO_FILTER, font: combo.fresh, size: combo.freshSize });
+    setSoul({
+      filter: NO_FILTER,
+      font: combo.soul,
+      size: combo.soulSize,
+      weight: combo.soulWeight,
+      italic: combo.soulItalic,
+    });
+    setFresh({
+      filter: NO_FILTER,
+      font: combo.fresh,
+      size: combo.freshSize,
+      weight: combo.freshWeight,
+      italic: combo.freshItalic,
+    });
     setGap(combo.gap);
     setOffset(combo.offset);
   };
@@ -75,6 +110,10 @@ export function Wordmark() {
       freshSize: fresh.size,
       gap,
       offset,
+      soulWeight: soul.weight,
+      freshWeight: fresh.weight,
+      soulItalic: soul.italic,
+      freshItalic: fresh.italic,
     });
 
   // Swap filters along with fonts so each font stays in its word's list.
@@ -87,12 +126,19 @@ export function Wordmark() {
     <>
       <link
         rel="stylesheet"
-        href={googleFontsUrl(families)}
+        href={googleFontsUrl(fonts)}
         precedence="default"
       />
       <section className={styles.stage}>
         <h1 className={styles.wordmark}>
-          <span style={{ fontFamily: `"${soul.font}"`, fontSize: soul.size }}>
+          <span
+            style={{
+              fontFamily: `"${soul.font}"`,
+              fontSize: soul.size,
+              fontWeight: soul.weight,
+              fontStyle: soul.italic ? "italic" : "normal",
+            }}
+          >
             Soul
           </span>
           {/* A margin rather than `gap` so the words can overlap. */}
@@ -100,6 +146,8 @@ export function Wordmark() {
             style={{
               fontFamily: `"${fresh.font}"`,
               fontSize: fresh.size,
+              fontWeight: fresh.weight,
+              fontStyle: fresh.italic ? "italic" : "normal",
               marginLeft: gap,
               position: "relative",
               top: offset,
@@ -118,7 +166,9 @@ export function Wordmark() {
             size={soul.size}
             favorites={favorites}
             onFilterChange={(filter) => setSoul((s) => ({ ...s, filter }))}
-            onFontChange={(font) => setSoul((s) => ({ ...s, font }))}
+            onFontChange={(font) =>
+              setSoul((s) => ({ ...s, ...defaultStyle, font }))
+            }
             onSizeChange={(size) => setSoul((s) => ({ ...s, size }))}
             onToggleFavorite={toggleFavorite}
           />
@@ -129,7 +179,9 @@ export function Wordmark() {
             size={fresh.size}
             favorites={favorites}
             onFilterChange={(filter) => setFresh((s) => ({ ...s, filter }))}
-            onFontChange={(font) => setFresh((s) => ({ ...s, font }))}
+            onFontChange={(font) =>
+              setFresh((s) => ({ ...s, ...defaultStyle, font }))
+            }
             onSizeChange={(size) => setFresh((s) => ({ ...s, size }))}
             onToggleFavorite={toggleFavorite}
           />

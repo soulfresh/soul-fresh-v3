@@ -67,6 +67,12 @@ every Google Fonts family with its "Feeling" and appearance tags, from the
 [google/fonts](https://github.com/google/fonts) repo's `tags/all/families.csv`.
 It is skipped when the file exists; use `--refetch` to rebuild it.
 
+A full run also fetches and builds every font used by the saved logos in
+`src/app/experiments/logo/saved.json`, then always rebuilds
+`src/logos/generated/logos.json`: glyph shapes (once per font) and pen
+positions for each saved logo. Fonts that only the logos use need no export
+in `src/fonts/index.ts`.
+
 After adding a font to `fonts.config.ts`, add an export for its JSON in
 `src/fonts/index.ts`. The fonts, licences and generated JSON are all
 committed.

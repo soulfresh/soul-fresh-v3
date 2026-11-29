@@ -8,6 +8,6 @@ const font = (data: unknown) => data as FontData;
 export const archivoBlack400 = font(archivoBlack400Data);
 export const playfairDisplay700Italic = font(playfairDisplay700ItalicData);
 
-export { layoutText } from "./layout";
+export { layoutText, placeShape } from "./layout";
 export type { LaidOutGlyph, LaidOutText, LayoutOptions } from "./layout";
 export type * from "./types";

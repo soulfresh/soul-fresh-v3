@@ -5,6 +5,12 @@
   font-family: $f-body;
 }
 
+// Both links on the left, clear of the fixed controls panel on the right.
+.nav {
+  display: flex;
+  gap: 2rem;
+}
+
 // Half a screen, so the first saved combos sit above the fold.
 .stage {
   display: grid;

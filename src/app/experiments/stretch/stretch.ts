@@ -12,12 +12,19 @@ export { easings, type Easing, type EasingName } from "../stagger";
 export interface StretchOptions extends StaggerOptions {
   /** How far every point travels, in path units. */
   distance: number;
+  /**
+   * Size of the shape at its destination, as a multiple of its size at home,
+   * scaled around the origin. Defaults to 1.
+   */
+  scale?: number;
 }
 
 /**
  * Move each point `distance` along `angle`, starting with the points that
  * lead in that direction and ending with the trailing ones. In between, the
- * shape stretches toward its destination.
+ * shape stretches toward its destination. With `scale`, each point's
+ * destination is also scaled around the origin, so the shape arrives at that
+ * size.
  *
  * `progress` runs from 0 (all points at home) to 1 (all points arrived).
  *
@@ -33,8 +40,12 @@ export function stretchPoints(
   const radians = (options.angle * Math.PI) / 180;
   const dx = Math.cos(radians) * options.distance;
   const dy = Math.sin(radians) * options.distance;
+  const scale = options.scale ?? 1;
   const ts = staggeredProgress(timing, progress, options);
-  return points.map(([x, y], i) => [x + dx * ts[i], y + dy * ts[i]]);
+  return points.map(([x, y], i) => [
+    x + (x * scale + dx - x) * ts[i],
+    y + (y * scale + dy - y) * ts[i],
+  ]);
 }
 
 /**

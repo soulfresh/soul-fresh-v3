@@ -1,0 +1,29 @@
+@use 'variables' as *;
+
+.intro {
+  // The logo is fixed behind this; only the link needs to catch clicks
+  // above it.
+  position: relative;
+  padding: 2rem;
+  font-family: $f-body;
+  pointer-events: none;
+
+  // Above the fixed logo, which comes later in the DOM and would otherwise
+  // take the click.
+  a {
+    position: relative;
+    z-index: 1;
+    pointer-events: auto;
+  }
+}
+
+// The whole window, so the logo has room to move around later.
+.logo {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  fill: #111;
+  cursor: pointer;
+  pointer-events: auto;
+}

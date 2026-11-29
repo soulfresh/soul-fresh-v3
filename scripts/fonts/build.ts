@@ -18,6 +18,19 @@ export async function buildFont(config: FontConfig): Promise<FontData> {
     throw new Error(`${fontLabel(config)}: expected a font, got a collection`);
   }
 
+  // Google serves the nearest instance when a family lacks the requested
+  // one, which would silently build the wrong weight into the logos.
+  const os2 = font["OS/2"];
+  const weight = os2.usWeightClass;
+  const italic = os2.fsSelection.italic || font.italicAngle !== 0;
+  if (weight !== config.weight || italic !== (config.italic ?? false)) {
+    throw new Error(
+      `${fontLabel(config)}: fetched font is ${weight}${italic ? " italic" : ""}. ` +
+        `Fix the weight/italic in fonts.config.ts or saved.json, or delete ` +
+        `${fontPath(config)} and run with --refetch.`,
+    );
+  }
+
   const characters = [...new Set(config.characters ?? PRINTABLE_ASCII)];
   const glyphs: Record<string, Glyph> = {};
   const missing: string[] = [];
@@ -154,9 +167,9 @@ function round(n: number) {
  * JSON with 2-space indentation, but each point and each segment on one
  * line so the files stay readable and diffable.
  */
-export function formatFontData(data: FontData): string {
+export function formatShapes(value: unknown): string {
   return (
-    JSON.stringify(data, null, 2)
+    JSON.stringify(value, null, 2)
       // [x, y]
       .replace(
         /\[\s+(-?\d+(?:\.\d+)?),\s+(-?\d+(?:\.\d+)?)\s+\]/g,
@@ -169,4 +182,9 @@ export function formatFontData(data: FontData): string {
           `[${command}${points.replace(/,\s+\[/g, ", [")}]`,
       ) + "\n"
   );
+}
+
+/** A font's glyph data as formatted JSON. */
+export function formatFontData(data: FontData): string {
+  return formatShapes(data);
 }

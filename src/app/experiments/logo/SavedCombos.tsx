@@ -3,7 +3,11 @@
 import type React from "react";
 
 import styles from "./logo.module.scss";
-import { type SavedCombo, withDefaults } from "./useSavedCombos";
+import {
+  DEFAULT_WEIGHT,
+  type SavedCombo,
+  withDefaults,
+} from "./useSavedCombos";
 
 /** Cards show the combo at this fraction of its stage size. */
 const CARD_SCALE = 1 / 3;
@@ -40,6 +44,8 @@ export function SavedCombos({
                     style={{
                       fontFamily: `"${combo.soul}"`,
                       fontSize: combo.soulSize * CARD_SCALE,
+                      fontWeight: combo.soulWeight,
+                      fontStyle: combo.soulItalic ? "italic" : "normal",
                     }}
                   >
                     Soul
@@ -48,6 +54,8 @@ export function SavedCombos({
                     style={{
                       fontFamily: `"${combo.fresh}"`,
                       fontSize: combo.freshSize * CARD_SCALE,
+                      fontWeight: combo.freshWeight,
+                      fontStyle: combo.freshItalic ? "italic" : "normal",
                       marginLeft: combo.gap * CARD_SCALE,
                       position: "relative",
                       top: combo.offset * CARD_SCALE,
@@ -57,8 +65,17 @@ export function SavedCombos({
                   </span>
                 </span>
                 <span className={styles.names}>
-                  {combo.soul} {combo.soulSize}px + {combo.fresh}{" "}
-                  {combo.freshSize}px · gap {combo.gap}px · y {combo.offset}px
+                  {combo.soul}
+                  {combo.soulWeight !== DEFAULT_WEIGHT
+                    ? ` ${combo.soulWeight}`
+                    : ""}
+                  {combo.soulItalic ? " italic" : ""} {combo.soulSize}px +{" "}
+                  {combo.fresh}
+                  {combo.freshWeight !== DEFAULT_WEIGHT
+                    ? ` ${combo.freshWeight}`
+                    : ""}
+                  {combo.freshItalic ? " italic" : ""} {combo.freshSize}px ·
+                  gap {combo.gap}px · y {combo.offset}px
                 </span>
               </button>
               <button
