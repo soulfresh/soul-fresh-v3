@@ -15,7 +15,10 @@ $grid-breakpoints: (
 //    576px
 @function breakpoint-min($name, $breakpoints: $grid-breakpoints) {
   $min: map.get($breakpoints, $name);
-  @return if($min != 0, $min, null);
+  @if $min != 0 {
+    @return $min;
+  }
+  @return null;
 }
 
 // Media of at least the minimum breakpoint width. No query for the smallest breakpoint.
