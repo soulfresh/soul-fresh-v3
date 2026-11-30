@@ -1,6 +1,6 @@
 "use client";
 
-import { useJsonFile } from "./useJsonFile";
+import { useJsonFile } from "../useJsonFile";
 
 /** Favorited font families (for either word), persisted to favorites.json. */
 export function useFavorites() {

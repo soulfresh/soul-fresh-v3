@@ -3,20 +3,14 @@ import { readFile, rename, writeFile } from "node:fs/promises";
 import path from "node:path";
 
 /**
- * GET and PUT handlers for a JSON array stored next to this file, for the
- * experiment's dev-only route handlers. GET answers `[]` while the file
+ * GET and PUT handlers for a JSON array stored under the experiments
+ * directory (`name` is relative to it, e.g. "logo/saved.json"), for the
+ * experiments' dev-only route handlers. GET answers `[]` while the file
  * doesn't exist; PUT replaces the whole file with the request body.
  */
 export function jsonFileHandlers(name: string) {
   // `yarn cli start` runs from the repo root.
-  const file = path.join(
-    process.cwd(),
-    "src",
-    "app",
-    "experiments",
-    "logo",
-    name,
-  );
+  const file = path.join(process.cwd(), "src", "app", "experiments", name);
 
   return {
     async GET() {
