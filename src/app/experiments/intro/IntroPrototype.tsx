@@ -3,6 +3,8 @@
 import React from "react";
 
 import { shapePoints, toPathData } from "@/app/experiments/stretch/stretch";
+import { visibleProjects } from "@/app/projects";
+import { BackgroundGradient } from "@/components/background-gradient";
 import { logos, placeLogo, type PlacedGlyph } from "@/logos";
 
 import { FullWindowDrawing } from "../FullWindowDrawing";
@@ -24,6 +26,9 @@ import styles from "./intro.module.scss";
 
 /** Space around the logo in the viewBox, as a fraction of its larger side. */
 const PADDING = 0.5;
+
+/** Where the background gradient's hues start without an offset. */
+const DEFAULT_START_HUE = 90;
 
 const WHOLE_WORD: WordMotion = {
   split: "word",
@@ -77,6 +82,9 @@ export function IntroPrototype() {
   // How many times the background has been switched. The drawing shuffles
   // its own order, so this counts through that.
   const [drawing, setDrawing] = React.useState(0);
+  // The background gradient's first hue; the drawings turn with it.
+  const [startHue, setStartHue] = React.useState(DEFAULT_START_HUE);
+  const hueOffset = startHue - DEFAULT_START_HUE;
   // Draw the logo white with a difference blend, inverting what's behind it.
   const [difference, setDifference] = React.useState(false);
   const entrance = useTimeline(phaseSeconds(entranceSettings), true);
@@ -138,7 +146,11 @@ export function IntroPrototype() {
   // mount.
   const page = (
     <>
-      <FullWindowDrawing index={drawing} />
+      <BackgroundGradient
+        count={visibleProjects.length}
+        hueOffset={hueOffset}
+      />
+      <FullWindowDrawing index={drawing} hueOffset={hueOffset} />
       <Tagline settings={taglineSettings} />
     </>
   );
@@ -309,6 +321,15 @@ export function IntroPrototype() {
           />
           Tagline difference blend
         </label>
+        <Range
+          label="Starting hue"
+          unit="degrees"
+          value={startHue}
+          min={0}
+          max={359}
+          step={1}
+          onChange={setStartHue}
+        />
         <button type="button" onClick={() => setDrawing((d) => d + 1)}>
           Switch background
         </button>

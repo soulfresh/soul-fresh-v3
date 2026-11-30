@@ -13,6 +13,8 @@ export interface DrawingSwitcherProps {
    * clicking the drawing moves to the next one.
    */
   index?: number;
+  /** Degrees to turn the drawings' colors by. */
+  hueOffset?: number;
   className?: string;
   style?: React.CSSProperties;
 }
@@ -24,6 +26,7 @@ export interface DrawingSwitcherProps {
 export function DrawingSwitcher({
   percent,
   index,
+  hueOffset,
   className,
   style,
 }: DrawingSwitcherProps) {
@@ -42,6 +45,7 @@ export function DrawingSwitcher({
     <BackgroundDrawing
       drawing={order[(index ?? ownIndex) % order.length]}
       percent={percent}
+      hueOffset={hueOffset}
       className={className}
       style={style}
       onClick={

@@ -1,19 +1,15 @@
 @use 'variables' as *;
 
-// Positioned so the background gradient covers the whole page.
-.page {
-  position: relative;
-}
-
 .intro {
   // The logo is fixed behind this; only the link needs to catch clicks
-  // above it.
+  // above it. Positioned so the background gradient covers the whole page.
   position: relative;
   // Contains the tagline's top margin, which would otherwise collapse
   // through this and push the whole page, background and all, down.
   display: flow-root;
-  // Room to scroll past the corner move's trigger.
-  min-height: 400vh;
+  // Tall enough to scroll past the corner move's trigger and through the
+  // background gradient gradually, as the stretch page does.
+  min-height: 800vh;
   font-family: $f-body;
   pointer-events: none;
 

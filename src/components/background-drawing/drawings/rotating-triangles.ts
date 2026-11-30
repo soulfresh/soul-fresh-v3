@@ -3,7 +3,7 @@ import type { DrawingDefinition } from "./types";
 export const rotatingTriangles: DrawingDefinition = {
   name: "rotating-triangles",
   opacity: 0.5,
-  draw(ctx, width, height, percent) {
+  draw(ctx, width, height, percent, hueOffset) {
     ctx.clearRect(0, 0, width, height);
     ctx.save();
 
@@ -13,7 +13,8 @@ export const rotatingTriangles: DrawingDefinition = {
     const x = width / 2 - h / 2;
     ctx.translate(x, y);
 
-    ctx.strokeStyle = "#ff00ff";
+    // Magenta (#ff00ff) at no offset.
+    ctx.strokeStyle = `hsl(${300 + hueOffset}, 100%, 50%)`;
     ctx.lineWidth = 1;
 
     triangles(ctx, w, h, percent);
