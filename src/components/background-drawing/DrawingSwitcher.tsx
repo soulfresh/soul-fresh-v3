@@ -8,21 +8,28 @@ import { drawingNames, type DrawingName } from "./drawings";
 export interface DrawingSwitcherProps {
   /** 0–1 progress value passed to the current drawing. */
   percent: number;
+  /**
+   * Which drawing to show, counting through the shuffled order. Without it,
+   * clicking the drawing moves to the next one.
+   */
+  index?: number;
   className?: string;
   style?: React.CSSProperties;
 }
 
 /**
- * Shows the drawings in a random order, moving to the next one on click.
+ * Shows the drawings in a random order, moving to the next one on click
+ * unless `index` chooses the drawing.
  */
 export function DrawingSwitcher({
   percent,
+  index,
   className,
   style,
 }: DrawingSwitcherProps) {
   // Shuffled after mount so server and hydration renders are both empty.
   const [order, setOrder] = React.useState<DrawingName[] | null>(null);
-  const [index, setIndex] = React.useState(0);
+  const [ownIndex, setOwnIndex] = React.useState(0);
 
   React.useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect -- see comment on `order`
@@ -33,11 +40,15 @@ export function DrawingSwitcher({
 
   return (
     <BackgroundDrawing
-      drawing={order[index]}
+      drawing={order[(index ?? ownIndex) % order.length]}
       percent={percent}
       className={className}
       style={style}
-      onClick={() => setIndex((i) => (i + 1) % order.length)}
+      onClick={
+        index === undefined
+          ? () => setOwnIndex((i) => (i + 1) % order.length)
+          : undefined
+      }
     />
   );
 }

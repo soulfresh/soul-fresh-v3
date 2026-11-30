@@ -15,17 +15,22 @@
   padding: 2rem;
   font-family: $f-body;
 
+  // Above the fixed stage, which would otherwise take the click.
   a {
+    position: relative;
+    z-index: 1;
     pointer-events: auto;
   }
 }
 
-// Stretch animation prototype.
+// Stretch animation prototype. Takes clicks anywhere in the window to play.
 .stage {
   position: fixed;
   inset: 0;
   display: grid;
   place-items: center;
+  cursor: pointer;
+  pointer-events: auto;
 }
 
 .stretchSvg {
@@ -39,6 +44,7 @@
     fill: #fff;
   }
 }
+
 
 .controls {
   position: fixed;

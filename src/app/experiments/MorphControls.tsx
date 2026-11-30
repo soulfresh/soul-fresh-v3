@@ -1,6 +1,7 @@
 "use client";
 
-import { easings, type EasingName } from "./morph/morph";
+import { EasingSelect } from "./EasingSelect";
+import type { EasingName } from "./morph/morph";
 import { Range } from "./Range";
 import styles from "./morph-controls.module.scss";
 
@@ -18,7 +19,10 @@ export interface MorphSettings {
   angle: number;
   /** How much of the timeline (0–1] each point spends moving. */
   pointDuration: number;
+  /** How each point eases through its own move. */
   easing: EasingName;
+  /** Eases the whole timeline, spreading the points' moves out over it. */
+  progressEasing: EasingName;
   showPoints: boolean;
   /** Seeds the random placement of the extra points. */
   seed: number;
@@ -30,6 +34,7 @@ export const defaultMorphSettings: MorphSettings = {
   angle: 180,
   pointDuration: 0.3,
   easing: "easeInOutCubic",
+  progressEasing: "linear",
   showPoints: false,
   seed: 1,
 };
@@ -94,6 +99,7 @@ export function MorphControls({
       {progress !== undefined && onProgressChange && (
         <Range
           label="Progress"
+          unit="fraction"
           value={progress}
           min={0}
           max={1}
@@ -101,9 +107,15 @@ export function MorphControls({
           onChange={onProgressChange}
         />
       )}
+      <EasingSelect
+        label="Progress easing"
+        value={settings.progressEasing}
+        onChange={(v) => set("progressEasing", v)}
+      />
       {!hidePoints && (
         <Range
           label="Points"
+          unit="count"
           value={settings.pointCount}
           min={MIN_POINTS}
           max={MAX_POINTS}
@@ -112,7 +124,8 @@ export function MorphControls({
         />
       )}
       <Range
-        label="Min spacing (% of perimeter)"
+        label="Min spacing (of perimeter)"
+        unit="percent"
         value={settings.spacing}
         min={0}
         max={15}
@@ -121,7 +134,8 @@ export function MorphControls({
       />
       {!hideDirection && (
         <Range
-          label="Direction (°)"
+          label="Direction"
+          unit="degrees"
           value={settings.angle}
           min={0}
           max={359}
@@ -131,6 +145,7 @@ export function MorphControls({
       )}
       <Range
         label="Point duration"
+        unit="fraction"
         value={settings.pointDuration}
         min={0.05}
         max={1}
@@ -139,7 +154,8 @@ export function MorphControls({
       />
       {seconds !== undefined && onSecondsChange && (
         <Range
-          label="Play length (s)"
+          label="Play length"
+          unit="seconds"
           value={seconds}
           min={0.25}
           max={10}
@@ -147,19 +163,11 @@ export function MorphControls({
           onChange={onSecondsChange}
         />
       )}
-      <label>
-        Easing
-        <select
-          value={settings.easing}
-          onChange={(e) => set("easing", e.target.value as EasingName)}
-        >
-          {Object.keys(easings).map((name) => (
-            <option key={name} value={name}>
-              {name}
-            </option>
-          ))}
-        </select>
-      </label>
+      <EasingSelect
+        label="Point easing"
+        value={settings.easing}
+        onChange={(v) => set("easing", v)}
+      />
       <label className={styles.checkbox}>
         <input
           type="checkbox"

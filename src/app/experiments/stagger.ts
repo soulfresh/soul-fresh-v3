@@ -1,15 +1,6 @@
 import type { Point } from "@/fonts/types";
 
-export type Easing = (t: number) => number;
-
-export const easings = {
-  linear: (t: number) => t,
-  easeOutCubic: (t: number) => 1 - Math.pow(1 - t, 3),
-  easeInOutCubic: (t: number) =>
-    t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2,
-} satisfies Record<string, Easing>;
-
-export type EasingName = keyof typeof easings;
+import type { Easing } from "./easings";
 
 export interface StaggerOptions {
   /** Direction of the sweep in degrees. 0 is right, 90 is down, 180 is left. */
@@ -19,7 +10,15 @@ export interface StaggerOptions {
    * spread the points' starts out a lot; 1 moves every point together.
    */
   pointDuration: number;
+  /** How each point eases through its own move. */
   easing: Easing;
+  /**
+   * Eases the whole timeline before it's split between the points, so
+   * the points' moves bunch up or spread out over time. An ease-out starts
+   * the leading points close together and gives the trailing ones longer.
+   * Defaults to linear.
+   */
+  progressEasing?: Easing;
 }
 
 /**
@@ -31,8 +30,10 @@ export interface StaggerOptions {
 export function staggeredProgress(
   timing: Point[],
   progress: number,
-  { angle, pointDuration, easing }: StaggerOptions,
+  { angle, pointDuration, easing, progressEasing }: StaggerOptions,
 ): number[] {
+  const eased = progressEasing ? progressEasing(progress) : progress;
+
   const radians = (angle * Math.PI) / 180;
   const ux = Math.cos(radians);
   const uy = Math.sin(radians);
@@ -49,7 +50,7 @@ export function staggeredProgress(
 
   return leads.map((lead) => {
     const start = (startWindow * (max - lead)) / span;
-    return easing(clamp((progress - start) / pointDuration));
+    return easing(clamp((eased - start) / pointDuration));
   });
 }
 

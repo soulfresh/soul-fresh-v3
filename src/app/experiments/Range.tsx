@@ -1,18 +1,42 @@
+/** How a range's value reads, by its unit. */
+const UNITS = {
+  /** A 0–1 fraction, shown as a percentage. */
+  fraction: (v: number) => `${round(v * 100, 1)}%`,
+  /** Already a percentage. */
+  percent: (v: number) => `${round(v)}%`,
+  seconds: (v: number) => `${round(v)}s`,
+  degrees: (v: number) => `${round(v)}°`,
+  /** A multiplier. */
+  times: (v: number) => `${round(v)}×`,
+  /** CSS pixels. */
+  px: (v: number) => `${round(v)}px`,
+  /** SVG viewBox units. */
+  units: (v: number) => `${round(v)} units`,
+  /** A plain count. */
+  count: (v: number) => `${round(v)}`,
+} satisfies Record<string, (value: number) => string>;
+
+export type RangeUnit = keyof typeof UNITS;
+
 interface Props {
   label: string;
   value: number;
   min: number;
   max: number;
   step: number;
+  unit: RangeUnit;
   onChange: (value: number) => void;
 }
 
-/** A labelled range input showing its current value, for settings panels. */
-export function Range({ label, value, min, max, step, onChange }: Props) {
+/**
+ * A labelled range input showing its current value with its unit, for
+ * settings panels.
+ */
+export function Range({ label, value, min, max, step, unit, onChange }: Props) {
   return (
     <label>
       <span>
-        {label} <output>{Number(value.toFixed(3))}</output>
+        {label} <output>{UNITS[unit](value)}</output>
       </span>
       <input
         type="range"
@@ -24,4 +48,8 @@ export function Range({ label, value, min, max, step, onChange }: Props) {
       />
     </label>
   );
+}
+
+function round(n: number, digits = 3) {
+  return Number(n.toFixed(digits));
 }
