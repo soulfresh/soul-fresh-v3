@@ -11,6 +11,7 @@ import {
   type PointLayout,
 } from "../MorphControls";
 import { EasingSelect } from "../EasingSelect";
+import { Range } from "../Range";
 import type { EasingName } from "../easings";
 import { RevealVideo } from "./RevealVideo";
 import type { VideoSource } from "./videoSources";
@@ -61,11 +62,14 @@ function morphProgress(visible: number): number {
  * The panel holds the settings every placeholder shares. Progress follows
  * scrolling and the rest are picked per placeholder, so it leaves out the
  * progress, points and direction sliders and the Randomize button, and
- * adds the easing for each placeholder's scroll scale.
+ * adds the easing for each placeholder's scroll scale and the gap between
+ * placeholders.
  */
 export function RevealPrototype({ items }: { items: RevealItem[] }) {
   const [settings, setSettings] = React.useState(defaultMorphSettings);
   const [scaleEasing, setScaleEasing] = React.useState<EasingName>("linear");
+  // Space between placeholders, in vh.
+  const [gap, setGap] = React.useState(50);
   // Each placeholder's progress; shrunk until measured after mounting.
   const [progress, setProgress] = React.useState(() => items.map(() => 1));
   // Each placeholder's own points and direction, once it has picked them.
@@ -119,7 +123,9 @@ export function RevealPrototype({ items }: { items: RevealItem[] }) {
       window.removeEventListener("scroll", schedule);
       window.removeEventListener("resize", schedule);
     };
-  }, [items.length]);
+    // Measure again when the gap changes, since it moves the placeholders
+    // without a scroll.
+  }, [items.length, gap]);
 
   // A placeholder's settings, with its own picks once it has them. Until
   // then, the seed is offset per placeholder so each gets its own points.
@@ -130,7 +136,7 @@ export function RevealPrototype({ items }: { items: RevealItem[] }) {
 
   return (
     <>
-      <section className={styles.projects}>
+      <section className={styles.projects} style={{ gap: `${gap}vh` }}>
         {items.map((item, i) => {
           const [itemSettings, seedOffset] = settingsFor(i);
           return (
@@ -162,6 +168,15 @@ export function RevealPrototype({ items }: { items: RevealItem[] }) {
           label="Scale easing"
           value={scaleEasing}
           onChange={setScaleEasing}
+        />
+        <Range
+          label="Gap"
+          unit="vh"
+          value={gap}
+          min={0}
+          max={100}
+          step={1}
+          onChange={setGap}
         />
       </MorphControls>
     </>
