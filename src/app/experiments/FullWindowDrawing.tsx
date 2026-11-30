@@ -10,7 +10,14 @@ import styles from "./full-window-drawing.module.scss";
  * window rather than the home page's right-hand panel. Clicking it cycles
  * the drawing, unless `index` chooses it.
  */
-export function FullWindowDrawing({ index }: { index?: number }) {
+export function FullWindowDrawing({
+  index,
+  hueOffset,
+}: {
+  index?: number;
+  /** Degrees to turn the drawings' colors by. */
+  hueOffset?: number;
+}) {
   const percent = useScrollPercent();
   return (
     <div
@@ -18,7 +25,7 @@ export function FullWindowDrawing({ index }: { index?: number }) {
       data-clickable={index === undefined || undefined}
       aria-hidden="true"
     >
-      <DrawingSwitcher percent={percent} index={index} />
+      <DrawingSwitcher percent={percent} index={index} hueOffset={hueOffset} />
     </div>
   );
 }

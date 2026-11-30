@@ -3,7 +3,7 @@ import type { DrawingDefinition } from "./types";
 export const boxes: DrawingDefinition = {
   name: "rotating-boxes",
   opacity: 0.2,
-  draw(ctx, width, height, percent) {
+  draw(ctx, width, height, percent, hueOffset) {
     ctx.clearRect(0, 0, width, height);
     ctx.save();
 
@@ -15,7 +15,7 @@ export const boxes: DrawingDefinition = {
     ctx.translate(xShift, yShift);
 
     for (let i = 0; i < boxCount; i++) {
-      const hue = (360 * percent + 90) % 360;
+      const hue = (360 * percent + 90 + hueOffset) % 360;
       ctx.strokeStyle = `hsla(${hue}, 100%, 60%, 1)`;
 
       const subBoxCount = 6;

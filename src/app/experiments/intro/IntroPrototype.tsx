@@ -2,15 +2,12 @@
 
 import React from "react";
 
-import {
-  shapePoints,
-  stretchShape,
-  toPathData,
-  translate,
-  type Shape,
-} from "@/app/experiments/stretch/stretch";
+import { shapePoints, toPathData } from "@/app/experiments/stretch/stretch";
+import { visibleProjects } from "@/app/projects";
+import { BackgroundGradient } from "@/components/background-gradient";
 import { logos, placeLogo, type PlacedGlyph } from "@/logos";
 
+import { FullWindowDrawing } from "../FullWindowDrawing";
 import { Range } from "../Range";
 
 import { cornerTransform } from "./corner";
@@ -20,13 +17,18 @@ import {
   phaseStagger,
   type PhaseSettings,
 } from "./PhaseControls";
+import { offset, stretchWord } from "./stretchWord";
+import { DEFAULT_TAGLINE, Tagline, TaglineControls } from "./Tagline";
 import { useTimeline } from "./useTimeline";
-import { pieceStarts, type WordMotion } from "./WordMotion";
+import type { WordMotion } from "./WordMotion";
 
 import styles from "./intro.module.scss";
 
 /** Space around the logo in the viewBox, as a fraction of its larger side. */
 const PADDING = 0.5;
+
+/** Where the background gradient's hues start without an offset. */
+const DEFAULT_START_HUE = 90;
 
 const WHOLE_WORD: WordMotion = {
   split: "word",
@@ -63,7 +65,8 @@ const DEFAULT_CORNER: PhaseSettings = {
  * and "Fresh" from off the bottom. Scrolling past a trigger stretches the
  * logo into the top-left corner at a smaller size, and scrolling back
  * stretches it out again. Click it to cycle through the saved logos, which
- * scrolls back to the top and replays the entrance.
+ * scrolls back to the top and replays the entrance. The tagline sits under
+ * the logo in the page, and scrolls away.
  */
 export function IntroPrototype() {
   const [index, setIndex] = React.useState(0);
@@ -75,6 +78,15 @@ export function IntroPrototype() {
   const [trigger, setTrigger] = React.useState(200);
   const [cornerHeight, setCornerHeight] = React.useState(48);
   const [cornerMargin, setCornerMargin] = React.useState(24);
+  const [taglineSettings, setTaglineSettings] = React.useState(DEFAULT_TAGLINE);
+  // How many times the background has been switched. The drawing shuffles
+  // its own order, so this counts through that.
+  const [drawing, setDrawing] = React.useState(0);
+  // The background gradient's first hue; the drawings turn with it.
+  const [startHue, setStartHue] = React.useState(DEFAULT_START_HUE);
+  const hueOffset = startHue - DEFAULT_START_HUE;
+  // Draw the logo white with a difference blend, inverting what's behind it.
+  const [difference, setDifference] = React.useState(false);
   const entrance = useTimeline(phaseSeconds(entranceSettings), true);
   const corner = useTimeline(phaseSeconds(cornerSettings));
   const windowSize = useWindowSize();
@@ -105,9 +117,6 @@ export function IntroPrototype() {
       </p>
     );
   }
-  // Where the window's edges are depends on its size.
-  if (!windowSize) return null;
-
   const placed = placeLogo(logo);
 
   // Back to the top with the logo in the middle, then enter again.
@@ -132,6 +141,21 @@ export function IntroPrototype() {
   const viewBox = [box.x, box.y, box.width, box.height]
     .map((n) => n.toFixed(2))
     .join(" ");
+
+  // The background and tagline need no window size, so they render before
+  // mount.
+  const page = (
+    <>
+      <BackgroundGradient
+        count={visibleProjects.length}
+        hueOffset={hueOffset}
+      />
+      <FullWindowDrawing index={drawing} hueOffset={hueOffset} />
+      <Tagline settings={taglineSettings} />
+    </>
+  );
+  // Where the window's edges are depends on its size.
+  if (!windowSize) return page;
 
   // The window's edges in viewBox units. With "meet" the viewBox is scaled to
   // fit and centered, so the window shows more of one axis than it covers.
@@ -201,8 +225,13 @@ export function IntroPrototype() {
 
   return (
     <>
+      {page}
       <svg
         className={styles.logo}
+        // The SVG is fixed, so it's a stacking context of its own and blends
+        // with the whole page behind it.
+        style={difference ? { mixBlendMode: "difference" } : undefined}
+        data-inverted={difference || undefined}
         viewBox={viewBox}
         preserveAspectRatio="xMidYMid meet"
         role="button"
@@ -264,66 +293,49 @@ export function IntroPrototype() {
             onChange={setCornerMargin}
           />
         </PhaseControls>
+        <TaglineControls
+          settings={taglineSettings}
+          onChange={setTaglineSettings}
+        />
         <button type="button" onClick={entrance.replay}>
           Replay
+        </button>
+        <label className={styles.checkbox}>
+          <input
+            type="checkbox"
+            checked={difference}
+            onChange={(e) => setDifference(e.target.checked)}
+          />
+          Logo difference blend
+        </label>
+        <label className={styles.checkbox}>
+          <input
+            type="checkbox"
+            checked={taglineSettings.difference}
+            onChange={(e) =>
+              setTaglineSettings({
+                ...taglineSettings,
+                difference: e.target.checked,
+              })
+            }
+          />
+          Tagline difference blend
+        </label>
+        <Range
+          label="Starting hue"
+          unit="degrees"
+          value={startHue}
+          min={0}
+          max={359}
+          step={1}
+          onChange={setStartHue}
+        />
+        <button type="button" onClick={() => setDrawing((d) => d + 1)}>
+          Switch background
         </button>
       </form>
     </>
   );
-}
-
-/** `glyphs` moved `distance` back from `angle`, the way they will travel. */
-function offset(
-  glyphs: PlacedGlyph[],
-  angle: number,
-  distance: number,
-): PlacedGlyph[] {
-  const radians = (angle * Math.PI) / 180;
-  const dx = -Math.cos(radians) * distance;
-  const dy = -Math.sin(radians) * distance;
-  return glyphs.map((glyph) => ({
-    ...glyph,
-    shape: translate(glyph.shape, dx, dy),
-  }));
-}
-
-/**
- * A word's `glyphs` stretched by `options`, `elapsed` seconds after the
- * word starts. Each piece (the whole word, or each letter if `motion`
- * splits it) starts at its staggered time and takes `seconds`, its sweep
- * running across just that piece. Points are timed by where they rest,
- * in `home`, so the sweep is the same wherever they start.
- */
-function stretchWord(
-  glyphs: PlacedGlyph[],
-  home: PlacedGlyph[],
-  motion: WordMotion,
-  elapsed: number,
-  seconds: number,
-  options: Parameters<typeof stretchShape>[2],
-): PlacedGlyph[] {
-  // Each piece as the indexes of its letters.
-  const all = glyphs.map((_, i) => i);
-  const pieces = motion.split === "letters" ? all.map((i) => [i]) : [all];
-  const starts = pieceStarts(pieces.length, motion);
-  return pieces.flatMap((indexes, i) => {
-    const shape: Shape = indexes.flatMap((g) => glyphs[g].shape);
-    const timing: Shape = indexes.flatMap((g) => home[g].shape);
-    const progress = clamp((elapsed - starts[i]) / seconds);
-    const stretched = stretchShape(shape, progress, options, timing);
-    // Split the piece back into its letters.
-    let start = 0;
-    return indexes.map((g) => {
-      const end = start + glyphs[g].shape.length;
-      const letter = stretched.slice(start, end);
-      start = end;
-      return { ...glyphs[g], shape: letter };
-    });
-  });
-}
-
-function clamp(n: number) {
-  return Math.min(1, Math.max(0, n));
 }
 
 /** The window's size, or null until mounted. */

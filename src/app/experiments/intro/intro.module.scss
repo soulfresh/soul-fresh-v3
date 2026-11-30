@@ -2,20 +2,55 @@
 
 .intro {
   // The logo is fixed behind this; only the link needs to catch clicks
-  // above it.
+  // above it. Positioned so the background gradient covers the whole page.
   position: relative;
-  // Room to scroll past the corner move's trigger.
-  min-height: 400vh;
-  padding: 2rem;
+  // Contains the tagline's top margin, which would otherwise collapse
+  // through this and push the whole page, background and all, down.
+  display: flow-root;
+  // Tall enough to scroll past the corner move's trigger and through the
+  // background gradient gradually, as the stretch page does.
+  min-height: 800vh;
   font-family: $f-body;
   pointer-events: none;
 
-  // Above the fixed logo, which comes later in the DOM and would otherwise
-  // take the click.
-  a {
-    position: relative;
+  // Out of the flow, so the tagline is placed from the top of the page as
+  // it would be on the homepage. Above the fixed logo, which comes later in
+  // the DOM and would otherwise take the click.
+  > a {
+    position: absolute;
+    top: 2rem;
+    left: 2rem;
     z-index: 1;
     pointer-events: auto;
+  }
+}
+
+// Stacked under the logo in the page's flow, centred. Its top margin and
+// font size are set inline from the settings.
+.tagline {
+  // Positioned, so it paints above the background gradient and drawing,
+  // which are positioned too.
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  fill: #111;
+
+  // Difference with black changes nothing, so a blended tagline is white.
+  &[data-inverted] {
+    fill: #fff;
+  }
+}
+
+// One line of the tagline, one line-height tall. A rising line clips to it
+// so it appears as it moves up; the first line doesn't, so nothing of it is
+// cut off.
+.taglineLine {
+  display: block;
+  overflow: hidden;
+
+  &:not([data-rises]) {
+    overflow: visible;
   }
 }
 
@@ -28,6 +63,11 @@
   fill: #111;
   cursor: pointer;
   pointer-events: auto;
+
+  // Difference with black changes nothing, so a blended logo is white.
+  &[data-inverted] {
+    fill: #fff;
+  }
 }
 
 // Settings panel, styled like the stretch experiment's.

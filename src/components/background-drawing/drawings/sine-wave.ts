@@ -3,7 +3,7 @@ import type { DrawingDefinition } from "./types";
 export const sineWave: DrawingDefinition = {
   name: "sine-wave",
   opacity: 0.3,
-  draw(ctx, width, height, percent) {
+  draw(ctx, width, height, percent, hueOffset) {
     ctx.clearRect(0, 0, width, height);
 
     const value = percent * 100;
@@ -31,7 +31,7 @@ export const sineWave: DrawingDefinition = {
 
       sine(ctx, x, w, ampWave, frequency, offsetX, offsetY);
 
-      const hue = (360 * percent + 270) % 360;
+      const hue = (360 * percent + 270 + hueOffset) % 360;
       ctx.strokeStyle = `hsla(${hue}, 100%, 60%, 1)`;
       ctx.stroke();
 

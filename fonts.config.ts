@@ -5,4 +5,6 @@ import type { FontConfig } from "./scripts/fonts/types";
 export default [
   { family: "Archivo Black", weight: 400 },
   { family: "Playfair Display", weight: 700, italic: true },
+  // The tagline under the logo.
+  { family: "Cal Sans", weight: 400 },
 ] satisfies FontConfig[];

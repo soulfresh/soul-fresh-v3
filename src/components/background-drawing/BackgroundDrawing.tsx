@@ -9,6 +9,8 @@ export interface BackgroundDrawingProps {
   drawing: DrawingName;
   /** 0–1 progress value driving the drawing. */
   percent: number;
+  /** Degrees to turn the drawing's colors by. */
+  hueOffset?: number;
   className?: string;
   /**
    * Inline styles for the canvas. Set `opacity` or `--drawing-opacity`
@@ -25,6 +27,7 @@ export interface BackgroundDrawingProps {
 export function BackgroundDrawing({
   drawing,
   percent,
+  hueOffset = 0,
   className,
   style,
   onClick,
@@ -59,8 +62,8 @@ export function BackgroundDrawing({
     }
     // Drawings work in CSS pixels.
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    drawings[drawing].draw(ctx, size.width, size.height, percent);
-  }, [drawing, percent, size]);
+    drawings[drawing].draw(ctx, size.width, size.height, percent, hueOffset);
+  }, [drawing, percent, hueOffset, size]);
 
   return (
     <canvas
