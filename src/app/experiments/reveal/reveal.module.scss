@@ -42,9 +42,23 @@
   height: 100%;
 }
 
+// The clip shape again, behind the video and offset, as its shadow. Its
+// offset, which follows the scroll scale, and its opacity are set inline.
+.shadow {
+  position: absolute;
+  inset: 0;
+
+  div {
+    width: 100%;
+    height: 100%;
+  }
+}
+
 // Clipped to the morphing shape inline. The video inside scales about its
-// centre; grey shows through until it loads.
+// centre; grey shows through until it loads. Positioned so it paints over
+// the shadow.
 .clip {
+  position: relative;
   width: 100%;
   height: 100%;
 

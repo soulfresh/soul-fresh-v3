@@ -13,6 +13,7 @@ import {
 import { EasingSelect } from "../EasingSelect";
 import { Range } from "../Range";
 import type { EasingName } from "../easings";
+import type { Point } from "../morph/morph";
 import { RevealVideo } from "./RevealVideo";
 import type { VideoSource } from "./videoSources";
 import type { Size } from "./videoSize";
@@ -42,6 +43,36 @@ function visibleFraction(el: Element): number {
 }
 
 /**
+ * Where the light that casts the placeholders' shadows sits, as fractions
+ * of the viewport: at its left edge, halfway down.
+ */
+const LIGHT: Point = [0, 0.5];
+
+/** Where a placeholder sits relative to the light before it is measured. */
+const UNMEASURED: Point = [1, 0];
+
+/** The element's centre relative to the light, in px. */
+function fromLight(el: Element): Point {
+  const { left, top, width, height } = el.getBoundingClientRect();
+  return [
+    left + width / 2 - LIGHT[0] * window.innerWidth,
+    top + height / 2 - LIGHT[1] * window.innerHeight,
+  ];
+}
+
+/**
+ * The direction a shadow falls in, as a unit vector: away from the light,
+ * so placeholders above it cast their shadows upwards and those below it
+ * downwards. `tilt` scales the vertical part first, so 0 always points
+ * straight across and higher values turn further up or down.
+ */
+function shadowDirection([dx, dy]: Point, tilt: number): Point {
+  const tilted = dy * tilt;
+  const length = Math.hypot(dx, tilted);
+  return length > 0 ? [dx / length, tilted / length] : [1, 0];
+}
+
+/**
  * Maps visibility to morph progress: shrunk (1) while at most half is on
  * screen, full size (0) once all of it is, or once it fills the viewport.
  */
@@ -59,21 +90,40 @@ function morphProgress(visible: number): number {
  * differently. At full size every point sits on the rectangle's edges, so
  * the swap is invisible.
  *
+ * Shadows fall away from a light at the left of the viewport, so each one
+ * turns up or down as its placeholder scrolls past.
+ *
  * The panel holds the settings every placeholder shares. Progress follows
  * scrolling and the rest are picked per placeholder, so it leaves out the
  * progress, points and direction sliders and the Randomize button, and
- * adds the easing for each placeholder's scroll scale and the gap between
- * placeholders.
+ * adds the easing for each placeholder's scroll scale, the gap between
+ * placeholders and their shadow's opacity, distances and tilt.
  */
 export function RevealPrototype({ items }: { items: RevealItem[] }) {
-  const [settings, setSettings] = React.useState(defaultMorphSettings);
-  const [scaleEasing, setScaleEasing] = React.useState<EasingName>("linear");
+  const [settings, setSettings] = React.useState<MorphSettings>({
+    ...defaultMorphSettings,
+    spacing: 2,
+    pointDuration: 0.3,
+    easing: "easeInOutCubic",
+  });
+  const [scaleEasing, setScaleEasing] =
+    React.useState<EasingName>("easeInOutSine");
   // Space between placeholders, in vh.
-  const [gap, setGap] = React.useState(50);
+  const [gap, setGap] = React.useState(16);
+  const [shadowOpacity, setShadowOpacity] = React.useState(0.17);
+  // How far the shadow falls at full size and when shrunk, in px.
+  const [shadowDistance, setShadowDistance] = React.useState(80);
+  const [outShadowDistance, setOutShadowDistance] = React.useState(12);
   // Each placeholder's progress; shrunk until measured after mounting.
   const [progress, setProgress] = React.useState(() => items.map(() => 1));
   // Each placeholder's own points and direction, once it has picked them.
   const [variants, setVariants] = React.useState<(Variant | undefined)[]>([]);
+  // Each placeholder's centre relative to the light, for its shadow.
+  const [offsets, setOffsets] = React.useState<Point[]>(() =>
+    items.map(() => UNMEASURED),
+  );
+  // Scales how far shadows turn up or down.
+  const [shadowTilt, setShadowTilt] = React.useState(4);
   const refs = React.useRef<(HTMLDivElement | null)[]>([]);
   // Progress as of the last measurement, to spot arrivals at full size.
   const lastProgress = React.useRef(progress);
@@ -89,6 +139,14 @@ export function RevealPrototype({ items }: { items: RevealItem[] }) {
       // Keep the old array when nothing moved, so React can skip the render.
       setProgress((prev) =>
         next.every((p, i) => p === prev[i]) ? prev : next,
+      );
+      const nextOffsets = els.map((el) => (el ? fromLight(el) : UNMEASURED));
+      setOffsets((prev) =>
+        nextOffsets.every(
+          ([x, y], i) => x === prev[i]?.[0] && y === prev[i]?.[1],
+        )
+          ? prev
+          : nextOffsets,
       );
 
       // Placeholders that have just become fully visible pick new points and
@@ -154,6 +212,13 @@ export function RevealPrototype({ items }: { items: RevealItem[] }) {
               settings={itemSettings}
               seedOffset={seedOffset}
               scaleEasing={scaleEasing}
+              shadowOpacity={shadowOpacity}
+              shadowDistance={shadowDistance}
+              outShadowDistance={outShadowDistance}
+              shadowDirection={shadowDirection(
+                offsets[i] ?? UNMEASURED,
+                shadowTilt,
+              )}
             />
           );
         })}
@@ -177,6 +242,42 @@ export function RevealPrototype({ items }: { items: RevealItem[] }) {
           max={100}
           step={1}
           onChange={setGap}
+        />
+        <Range
+          label="Shadow opacity"
+          unit="fraction"
+          value={shadowOpacity}
+          min={0}
+          max={1}
+          step={0.01}
+          onChange={setShadowOpacity}
+        />
+        <Range
+          label="Shadow distance"
+          unit="px"
+          value={shadowDistance}
+          min={0}
+          max={80}
+          step={1}
+          onChange={setShadowDistance}
+        />
+        <Range
+          label="Shadow distance (out)"
+          unit="px"
+          value={outShadowDistance}
+          min={0}
+          max={80}
+          step={1}
+          onChange={setOutShadowDistance}
+        />
+        <Range
+          label="Shadow tilt"
+          unit="times"
+          value={shadowTilt}
+          min={0}
+          max={4}
+          step={0.05}
+          onChange={setShadowTilt}
         />
       </MorphControls>
     </>

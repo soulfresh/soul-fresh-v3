@@ -5,7 +5,7 @@ import React from "react";
 import { easings, type EasingName } from "../easings";
 import type { MorphSettings } from "../MorphControls";
 import { useMorphShape } from "../MorphingRect";
-import { toClipPolygon } from "../morph/morph";
+import { toClipPolygon, type Point } from "../morph/morph";
 import { PointsOverlay } from "../PointsOverlay";
 
 import type { VideoSource } from "./videoSources";
@@ -33,6 +33,18 @@ interface Props {
   seedOffset: number;
   /** Eases the placeholder's scale as it scrolls into view. */
   scaleEasing: EasingName;
+  /** Opacity of the shadow behind the clip shape, 0–1. */
+  shadowOpacity: number;
+  /**
+   * How far the shadow falls from the video at full size and when shrunk,
+   * in px before the placeholder's scale. It moves between the two as the
+   * placeholder scales, so a shorter distance when shrunk makes the
+   * placeholder seem to sink towards its shadow as it moves away.
+   */
+  shadowDistance: number;
+  outShadowDistance: number;
+  /** The direction the shadow falls in, as a unit vector. */
+  shadowDirection: Point;
   ref?: React.Ref<HTMLDivElement>;
 }
 
@@ -47,7 +59,11 @@ interface Props {
  *
  * The clip goes on a wrapper rather than the video, since a clip path
  * scales along with the element it clips. The point overlay sits outside
- * the clipped wrapper so its markers aren't cut off.
+ * the clipped wrapper so its markers aren't cut off. A copy of the clip
+ * shape sits behind the video, offset, as its shadow, with a box inside
+ * scaled and rounded like the video so the corners match. Its offset
+ * follows the scroll scale, from `outShadowDistance` when shrunk to
+ * `shadowDistance`, in `shadowDirection`.
  *
  * The scroll scale goes on an inner wrapper so the outer element, which the
  * caller measures for visibility, keeps its natural size; scaling what is
@@ -63,6 +79,10 @@ export function RevealVideo({
   settings,
   seedOffset,
   scaleEasing,
+  shadowOpacity,
+  shadowDistance,
+  outShadowDistance,
+  shadowDirection,
   ref,
 }: Props) {
   const videoRef = React.useRef<HTMLVideoElement>(null);
@@ -75,8 +95,21 @@ export function RevealVideo({
   );
 
   // Eased from shrunk (0) to full size (1), the reverse of `progress`.
-  const scale =
-    OUT_SCALE + (1 - OUT_SCALE) * easings[scaleEasing](1 - progress);
+  const lift = easings[scaleEasing](1 - progress);
+  const scale = OUT_SCALE + (1 - OUT_SCALE) * lift;
+  const shadowShift =
+    outShadowDistance + (shadowDistance - outShadowDistance) * lift;
+  const [dx, dy] = shadowDirection;
+  const shadowOffset = `translate(${dx * shadowShift}px, ${dy * shadowShift}px)`;
+
+  const clipPath = toClipPolygon(shape, width, height);
+  // The video's scale and rounded corners, which its shadow copies so the
+  // two have the same outline.
+  const cover: React.CSSProperties = {
+    transform: `scale(${coverScale})`,
+    // Both transforms scale the radius too, so undo them.
+    borderRadius: CORNER_RADIUS / (coverScale * scale),
+  };
 
   React.useEffect(() => {
     const video = videoRef.current;
@@ -100,9 +133,15 @@ export function RevealVideo({
     <div ref={ref} className={styles.placeholder} style={{ width, height }}>
       <div className={styles.scaler} style={{ transform: `scale(${scale})` }}>
         <div
-          className={styles.clip}
-          style={{ clipPath: toClipPolygon(shape, width, height) }}
+          className={styles.shadow}
+          style={{ clipPath, transform: shadowOffset }}
+          aria-hidden
         >
+          <div
+            style={{ ...cover, background: `rgb(0 0 0 / ${shadowOpacity})` }}
+          />
+        </div>
+        <div className={styles.clip} style={{ clipPath }}>
           <video
             ref={videoRef}
             width={width}
@@ -113,12 +152,7 @@ export function RevealVideo({
             loop
             playsInline
             preload="metadata"
-            style={{
-              transform: `scale(${coverScale})`,
-              opacity: 1 - (1 - OUT_OPACITY) * furthest,
-              // Both transforms scale the radius too, so undo them.
-              borderRadius: CORNER_RADIUS / (coverScale * scale),
-            }}
+            style={{ ...cover, opacity: 1 - (1 - OUT_OPACITY) * furthest }}
           >
             {sources.map((source) => (
               <source key={source.src} src={source.src} type={source.type} />
