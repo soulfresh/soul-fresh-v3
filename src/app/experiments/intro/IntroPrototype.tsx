@@ -5,6 +5,7 @@ import React from "react";
 import { shapePoints, toPathData } from "@/app/experiments/stretch/stretch";
 import { logos, placeLogo, type PlacedGlyph } from "@/logos";
 
+import { FullWindowDrawing } from "../FullWindowDrawing";
 import { Range } from "../Range";
 
 import { cornerTransform } from "./corner";
@@ -73,6 +74,11 @@ export function IntroPrototype() {
   const [cornerHeight, setCornerHeight] = React.useState(48);
   const [cornerMargin, setCornerMargin] = React.useState(24);
   const [taglineSettings, setTaglineSettings] = React.useState(DEFAULT_TAGLINE);
+  // How many times the background has been switched. The drawing shuffles
+  // its own order, so this counts through that.
+  const [drawing, setDrawing] = React.useState(0);
+  // Draw the logo white with a difference blend, inverting what's behind it.
+  const [difference, setDifference] = React.useState(false);
   const entrance = useTimeline(phaseSeconds(entranceSettings), true);
   const corner = useTimeline(phaseSeconds(cornerSettings));
   const windowSize = useWindowSize();
@@ -128,10 +134,16 @@ export function IntroPrototype() {
     .map((n) => n.toFixed(2))
     .join(" ");
 
-  // The tagline needs no window size, so it renders before mount.
-  const tagline = <Tagline settings={taglineSettings} />;
+  // The background and tagline need no window size, so they render before
+  // mount.
+  const page = (
+    <>
+      <FullWindowDrawing index={drawing} />
+      <Tagline settings={taglineSettings} />
+    </>
+  );
   // Where the window's edges are depends on its size.
-  if (!windowSize) return tagline;
+  if (!windowSize) return page;
 
   // The window's edges in viewBox units. With "meet" the viewBox is scaled to
   // fit and centered, so the window shows more of one axis than it covers.
@@ -201,9 +213,13 @@ export function IntroPrototype() {
 
   return (
     <>
-      {tagline}
+      {page}
       <svg
         className={styles.logo}
+        // The SVG is fixed, so it's a stacking context of its own and blends
+        // with the whole page behind it.
+        style={difference ? { mixBlendMode: "difference" } : undefined}
+        data-inverted={difference || undefined}
         viewBox={viewBox}
         preserveAspectRatio="xMidYMid meet"
         role="button"
@@ -271,6 +287,30 @@ export function IntroPrototype() {
         />
         <button type="button" onClick={entrance.replay}>
           Replay
+        </button>
+        <label className={styles.checkbox}>
+          <input
+            type="checkbox"
+            checked={difference}
+            onChange={(e) => setDifference(e.target.checked)}
+          />
+          Logo difference blend
+        </label>
+        <label className={styles.checkbox}>
+          <input
+            type="checkbox"
+            checked={taglineSettings.difference}
+            onChange={(e) =>
+              setTaglineSettings({
+                ...taglineSettings,
+                difference: e.target.checked,
+              })
+            }
+          />
+          Tagline difference blend
+        </label>
+        <button type="button" onClick={() => setDrawing((d) => d + 1)}>
+          Switch background
         </button>
       </form>
     </>

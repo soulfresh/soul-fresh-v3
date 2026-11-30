@@ -36,6 +36,8 @@ export interface TaglineSettings {
   progressEasing: EasingName;
   /** How each rising line splits and staggers. */
   motion: WordMotion;
+  /** Draw white with a difference blend, inverting what's behind it. */
+  difference: boolean;
 }
 
 export const DEFAULT_TAGLINE: TaglineSettings = {
@@ -52,6 +54,7 @@ export const DEFAULT_TAGLINE: TaglineSettings = {
     staggerEasing: "linear",
     reverse: false,
   },
+  difference: false,
 };
 
 /**
@@ -72,9 +75,11 @@ export function Tagline({ settings }: { settings: TaglineSettings }) {
       className={styles.tagline}
       role="img"
       aria-label={WORDS.join(" ")}
+      data-inverted={settings.difference || undefined}
       style={{
         marginTop: `${settings.top}vh`,
         fontSize: `${settings.fontSize}px`,
+        mixBlendMode: settings.difference ? "difference" : undefined,
       }}
     >
       {lines.map((line, i) => (

@@ -1,9 +1,17 @@
 @use 'variables' as *;
 
+// Positioned so the background gradient covers the whole page.
+.page {
+  position: relative;
+}
+
 .intro {
   // The logo is fixed behind this; only the link needs to catch clicks
   // above it.
   position: relative;
+  // Contains the tagline's top margin, which would otherwise collapse
+  // through this and push the whole page, background and all, down.
+  display: flow-root;
   // Room to scroll past the corner move's trigger.
   min-height: 400vh;
   font-family: $f-body;
@@ -24,10 +32,18 @@
 // Stacked under the logo in the page's flow, centred. Its top margin and
 // font size are set inline from the settings.
 .tagline {
+  // Positioned, so it paints above the background gradient and drawing,
+  // which are positioned too.
+  position: relative;
   display: flex;
   flex-direction: column;
   align-items: center;
   fill: #111;
+
+  // Difference with black changes nothing, so a blended tagline is white.
+  &[data-inverted] {
+    fill: #fff;
+  }
 }
 
 // One line of the tagline, one line-height tall. A rising line clips to it
@@ -51,6 +67,11 @@
   fill: #111;
   cursor: pointer;
   pointer-events: auto;
+
+  // Difference with black changes nothing, so a blended logo is white.
+  &[data-inverted] {
+    fill: #fff;
+  }
 }
 
 // Settings panel, styled like the stretch experiment's.
