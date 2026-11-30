@@ -10,6 +10,8 @@ const UNITS = {
   times: (v: number) => `${round(v)}×`,
   /** CSS pixels. */
   px: (v: number) => `${round(v)}px`,
+  /** Percent of the window's height. */
+  vh: (v: number) => `${round(v)}vh`,
   /** SVG viewBox units. */
   units: (v: number) => `${round(v)} units`,
   /** A plain count. */

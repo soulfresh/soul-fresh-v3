@@ -1,4 +1,5 @@
 import archivoBlack400Data from "./generated/archivoblack-400.json";
+import calSans400Data from "./generated/calsans-400.json";
 import playfairDisplay700ItalicData from "./generated/playfairdisplay-700-italic.json";
 import type { FontData } from "./types";
 
@@ -6,6 +7,7 @@ import type { FontData } from "./types";
 const font = (data: unknown) => data as FontData;
 
 export const archivoBlack400 = font(archivoBlack400Data);
+export const calSans400 = font(calSans400Data);
 export const playfairDisplay700Italic = font(playfairDisplay700ItalicData);
 
 export { layoutText, placeShape } from "./layout";

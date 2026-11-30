@@ -20,6 +20,7 @@ import {
   phaseStagger,
   type PhaseSettings,
 } from "./PhaseControls";
+import { DEFAULT_TAGLINE, Tagline, TaglineControls } from "./Tagline";
 import { useTimeline } from "./useTimeline";
 import { pieceStarts, type WordMotion } from "./WordMotion";
 
@@ -63,7 +64,8 @@ const DEFAULT_CORNER: PhaseSettings = {
  * and "Fresh" from off the bottom. Scrolling past a trigger stretches the
  * logo into the top-left corner at a smaller size, and scrolling back
  * stretches it out again. Click it to cycle through the saved logos, which
- * scrolls back to the top and replays the entrance.
+ * scrolls back to the top and replays the entrance. The tagline sits under
+ * the logo in the page, and scrolls away.
  */
 export function IntroPrototype() {
   const [index, setIndex] = React.useState(0);
@@ -75,6 +77,7 @@ export function IntroPrototype() {
   const [trigger, setTrigger] = React.useState(200);
   const [cornerHeight, setCornerHeight] = React.useState(48);
   const [cornerMargin, setCornerMargin] = React.useState(24);
+  const [taglineSettings, setTaglineSettings] = React.useState(DEFAULT_TAGLINE);
   const entrance = useTimeline(phaseSeconds(entranceSettings), true);
   const corner = useTimeline(phaseSeconds(cornerSettings));
   const windowSize = useWindowSize();
@@ -105,9 +108,6 @@ export function IntroPrototype() {
       </p>
     );
   }
-  // Where the window's edges are depends on its size.
-  if (!windowSize) return null;
-
   const placed = placeLogo(logo);
 
   // Back to the top with the logo in the middle, then enter again.
@@ -132,6 +132,11 @@ export function IntroPrototype() {
   const viewBox = [box.x, box.y, box.width, box.height]
     .map((n) => n.toFixed(2))
     .join(" ");
+
+  // The tagline needs no window size, so it renders before mount.
+  const tagline = <Tagline settings={taglineSettings} />;
+  // Where the window's edges are depends on its size.
+  if (!windowSize) return tagline;
 
   // The window's edges in viewBox units. With "meet" the viewBox is scaled to
   // fit and centered, so the window shows more of one axis than it covers.
@@ -201,6 +206,7 @@ export function IntroPrototype() {
 
   return (
     <>
+      {tagline}
       <svg
         className={styles.logo}
         viewBox={viewBox}
@@ -264,6 +270,10 @@ export function IntroPrototype() {
             onChange={setCornerMargin}
           />
         </PhaseControls>
+        <TaglineControls
+          settings={taglineSettings}
+          onChange={setTaglineSettings}
+        />
         <button type="button" onClick={entrance.replay}>
           Replay
         </button>
