@@ -4,6 +4,8 @@
   // The logo is fixed behind this; only the link needs to catch clicks
   // above it.
   position: relative;
+  // Room to scroll past the corner move's trigger.
+  min-height: 400vh;
   padding: 2rem;
   font-family: $f-body;
   pointer-events: none;
@@ -64,6 +66,19 @@
     align-items: center;
     gap: 0.5rem;
   }
+}
+
+// One phase's settings in the panel, collapsible.
+.phase summary {
+  font-weight: bold;
+  cursor: pointer;
+}
+
+.phaseBody {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  margin-top: 0.75rem;
 }
 
 // One word's settings in the panel.

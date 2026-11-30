@@ -55,15 +55,20 @@ export function stretchPoints(
  * With `controlsFollowAnchors`, each control point moves in step with the
  * anchor it belongs to rather than by its own position, which keeps curves
  * from bulging out as they stretch.
+ *
+ * Points are timed by their positions in `timingShape` if given, a shape
+ * with the same segments as `shape`, such as where its points rest while
+ * `shape` is mid-way through another move.
  */
 export function stretchShape(
   shape: Shape,
   progress: number,
   options: StretchOptions & { controlsFollowAnchors?: boolean },
+  timingShape?: Shape,
 ): Shape {
   const timing = options.controlsFollowAnchors
-    ? anchorTiming(shape)
-    : undefined;
+    ? anchorTiming(timingShape ?? shape)
+    : timingShape && shapePoints(timingShape);
   return mapPoints(shape, (points) =>
     stretchPoints(points, progress, options, timing),
   );

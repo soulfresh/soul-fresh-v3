@@ -8,6 +8,8 @@ const UNITS = {
   degrees: (v: number) => `${round(v)}°`,
   /** A multiplier. */
   times: (v: number) => `${round(v)}×`,
+  /** CSS pixels. */
+  px: (v: number) => `${round(v)}px`,
   /** SVG viewBox units. */
   units: (v: number) => `${round(v)} units`,
   /** A plain count. */

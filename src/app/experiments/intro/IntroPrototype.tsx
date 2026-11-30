@@ -3,98 +3,97 @@
 import React from "react";
 
 import {
-  easings,
   shapePoints,
   stretchShape,
   toPathData,
   translate,
-  type EasingName,
   type Shape,
 } from "@/app/experiments/stretch/stretch";
 import { logos, placeLogo, type PlacedGlyph } from "@/logos";
 
-import { EasingSelect } from "../EasingSelect";
 import { Range } from "../Range";
 
+import { cornerTransform } from "./corner";
 import {
-  pieceStarts,
-  staggerSpan,
-  WordMotionControls,
-  type WordMotion,
-} from "./WordMotion";
+  PhaseControls,
+  phaseSeconds,
+  phaseStagger,
+  type PhaseSettings,
+} from "./PhaseControls";
+import { useTimeline } from "./useTimeline";
+import { pieceStarts, type WordMotion } from "./WordMotion";
 
 import styles from "./intro.module.scss";
 
 /** Space around the logo in the viewBox, as a fraction of its larger side. */
 const PADDING = 0.5;
 
-// "Soul" stretches in as one word; "Fresh" letter by letter.
-const DEFAULT_SOUL: WordMotion = {
+const WHOLE_WORD: WordMotion = {
   split: "word",
   stagger: 0,
   staggerEasing: "linear",
   reverse: false,
 };
-const DEFAULT_FRESH: WordMotion = {
-  split: "letters",
-  stagger: 0.5,
-  staggerEasing: "easeOutCubic",
-  reverse: false,
+
+// "Soul" stretches in as one word; "Fresh" letter by letter.
+const DEFAULT_ENTRANCE: PhaseSettings = {
+  seconds: 2,
+  pointDuration: 0.3,
+  easing: "easeInOutCubic",
+  progressEasing: "linear",
+  soul: WHOLE_WORD,
+  fresh: {
+    split: "letters",
+    stagger: 0.5,
+    staggerEasing: "easeOutCubic",
+    reverse: false,
+  },
+  freshDelay: 0,
+};
+
+const DEFAULT_CORNER: PhaseSettings = {
+  ...DEFAULT_ENTRANCE,
+  seconds: 0.6,
+  fresh: WHOLE_WORD,
 };
 
 /**
  * Prototype of the intro: one saved logo drawn from its glyph shapes,
  * filling the window. "Soul" stretches in from off the left of the window
- * and "Fresh" from off the bottom. Click it to cycle through the saved
- * logos, which replays the animation.
+ * and "Fresh" from off the bottom. Scrolling past a trigger stretches the
+ * logo into the top-left corner at a smaller size, and scrolling back
+ * stretches it out again. Click it to cycle through the saved logos, which
+ * scrolls back to the top and replays the entrance.
  */
 export function IntroPrototype() {
   const [index, setIndex] = React.useState(0);
-  // Through the whole intro, 0–1: both words, including the delay before
-  // "Fresh" and the letters' staggers.
-  const [progress, setProgress] = React.useState(0);
-  const [pointDuration, setPointDuration] = React.useState(0.3);
-  // How long each word, or each letter of a split word, takes to arrive.
-  const [seconds, setSeconds] = React.useState(2);
-  const [easing, setEasing] = React.useState<EasingName>("easeInOutCubic");
-  const [progressEasing, setProgressEasing] =
-    React.useState<EasingName>("linear");
-  // How long after "Soul" starts "Fresh" starts, in seconds.
-  const [freshDelay, setFreshDelay] = React.useState(0);
-  const [soulMotion, setSoulMotion] = React.useState(DEFAULT_SOUL);
-  const [freshMotion, setFreshMotion] = React.useState(DEFAULT_FRESH);
-  // The run in progress, if any. A new object on every start, so starting
-  // again mid-play restarts the animation.
-  const [run, setRun] = React.useState<{ from: number; to: number } | null>(
-    () => ({ from: 0, to: 1 }),
-  );
+  const [entranceSettings, setEntranceSettings] =
+    React.useState(DEFAULT_ENTRANCE);
+  const [cornerSettings, setCornerSettings] = React.useState(DEFAULT_CORNER);
+  // How far down the page the corner move starts, and where it ends up, in
+  // CSS px.
+  const [trigger, setTrigger] = React.useState(200);
+  const [cornerHeight, setCornerHeight] = React.useState(48);
+  const [cornerMargin, setCornerMargin] = React.useState(24);
+  const entrance = useTimeline(phaseSeconds(entranceSettings), true);
+  const corner = useTimeline(phaseSeconds(cornerSettings));
   const windowSize = useWindowSize();
 
-  // The whole intro runs until the last piece of either word arrives.
-  const totalSeconds =
-    Math.max(staggerSpan(soulMotion), freshDelay + staggerSpan(freshMotion)) +
-    seconds;
-
-  // Animate progress from `run.from` to `run.to`. A full 0–1 run takes
-  // `totalSeconds`, so a partial run takes proportionally less.
+  // Which side of the trigger the page is scrolled to. Only crossing it
+  // plays the corner move, so scrolling further either way doesn't restart it.
+  const pastTrigger = React.useRef(false);
+  const { play: playCorner } = corner;
   React.useEffect(() => {
-    if (!run) return;
-    const { from, to } = run;
-    const duration = Math.abs(to - from) * totalSeconds * 1000;
-    let frame = 0;
-    const startTime = performance.now();
-    const tick = (now: number) => {
-      const t = duration > 0 ? Math.min(1, (now - startTime) / duration) : 1;
-      setProgress(from + (to - from) * t);
-      if (t < 1) {
-        frame = requestAnimationFrame(tick);
-      } else {
-        setRun(null);
-      }
+    const update = () => {
+      const past = window.scrollY > trigger;
+      if (past === pastTrigger.current) return;
+      pastTrigger.current = past;
+      playCorner(past ? 1 : 0);
     };
-    frame = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(frame);
-  }, [run, totalSeconds]);
+    update();
+    window.addEventListener("scroll", update, { passive: true });
+    return () => window.removeEventListener("scroll", update);
+  }, [trigger, playCorner]);
 
   const logo = logos.logos[index];
   // logos.json is built from saved.json, which can be emptied.
@@ -111,13 +110,13 @@ export function IntroPrototype() {
 
   const placed = placeLogo(logo);
 
-  const replay = () => {
-    setProgress(0);
-    setRun({ from: 0, to: 1 });
-  };
+  // Back to the top with the logo in the middle, then enter again.
   const next = () => {
+    window.scrollTo({ top: 0, behavior: "instant" });
+    pastTrigger.current = false;
+    corner.scrub(0);
     setIndex((i) => (i + 1) % logos.logos.length);
-    replay();
+    entrance.replay();
   };
 
   // The viewBox follows the logo's own bounds, so every logo fills the same
@@ -150,24 +149,54 @@ export function IntroPrototype() {
   const freshDistance =
     windowBottom - Math.min(...freshPoints.map(([, y]) => y));
 
-  const options = {
-    pointDuration,
-    easing: easings[easing],
-    progressEasing: easings[progressEasing],
-  };
-  // "Fresh" starts `freshDelay` after "Soul".
-  const elapsed = progress * totalSeconds;
-  const soul = stretchIn(placed.soul, soulMotion, elapsed, seconds, {
-    ...options,
-    angle: 0,
-    distance: soulDistance,
-  });
-  const fresh = stretchIn(
+  // The entrance: each word from offscreen to home. "Fresh" starts
+  // `freshDelay` after "Soul".
+  const entranceElapsed = entrance.progress * phaseSeconds(entranceSettings);
+  const entranceStagger = phaseStagger(entranceSettings);
+  const soulIn = stretchWord(
+    offset(placed.soul, 0, soulDistance),
+    placed.soul,
+    entranceSettings.soul,
+    entranceElapsed,
+    entranceSettings.seconds,
+    { ...entranceStagger, angle: 0, distance: soulDistance },
+  );
+  const freshIn = stretchWord(
+    offset(placed.fresh, 270, freshDistance),
     placed.fresh,
-    freshMotion,
-    elapsed - freshDelay,
-    seconds,
-    { ...options, angle: 270, distance: freshDistance },
+    entranceSettings.fresh,
+    entranceElapsed - entranceSettings.freshDelay,
+    entranceSettings.seconds,
+    { ...entranceStagger, angle: 270, distance: freshDistance },
+  );
+
+  // The corner move, from wherever the entrance has each point.
+  const toCorner = {
+    ...phaseStagger(cornerSettings),
+    ...cornerTransform({
+      bounds: placed.bounds,
+      box,
+      window: windowSize,
+      height: cornerHeight,
+      margin: cornerMargin,
+    }),
+  };
+  const cornerElapsed = corner.progress * phaseSeconds(cornerSettings);
+  const soul = stretchWord(
+    soulIn,
+    placed.soul,
+    cornerSettings.soul,
+    cornerElapsed,
+    cornerSettings.seconds,
+    toCorner,
+  );
+  const fresh = stretchWord(
+    freshIn,
+    placed.fresh,
+    cornerSettings.fresh,
+    cornerElapsed - cornerSettings.freshDelay,
+    cornerSettings.seconds,
+    toCorner,
   );
 
   return (
@@ -192,67 +221,50 @@ export function IntroPrototype() {
       </svg>
 
       <form className={styles.controls} onSubmit={(e) => e.preventDefault()}>
-        <Range
-          label="Progress"
-          unit="fraction"
-          value={progress}
-          min={0}
-          max={1}
-          step={0.001}
-          onChange={(v) => {
-            setRun(null);
-            setProgress(v);
-          }}
+        <PhaseControls
+          title="Entrance"
+          defaultOpen
+          settings={entranceSettings}
+          onChange={setEntranceSettings}
+          progress={entrance.progress}
+          onScrub={entrance.scrub}
         />
-        <EasingSelect
-          label="Progress easing"
-          value={progressEasing}
-          onChange={setProgressEasing}
-        />
-        <Range
-          label="Point duration"
-          unit="fraction"
-          value={pointDuration}
-          min={0.05}
-          max={1}
-          step={0.01}
-          onChange={setPointDuration}
-        />
-        <Range
-          label="Play length"
-          unit="seconds"
-          value={seconds}
-          min={0.25}
-          max={10}
-          step={0.25}
-          onChange={setSeconds}
-        />
-        <EasingSelect
-          label="Point easing"
-          value={easing}
-          onChange={setEasing}
-        />
-        <WordMotionControls
-          legend="Soul"
-          value={soulMotion}
-          onChange={setSoulMotion}
-        />
-        <WordMotionControls
-          legend="Fresh"
-          value={freshMotion}
-          onChange={setFreshMotion}
+        <PhaseControls
+          title="Corner"
+          settings={cornerSettings}
+          onChange={setCornerSettings}
+          progress={corner.progress}
+          onScrub={corner.scrub}
         >
           <Range
-            label="Delay"
-            unit="seconds"
-            value={freshDelay}
+            label="Scroll trigger"
+            unit="px"
+            value={trigger}
             min={0}
-            max={5}
-            step={0.05}
-            onChange={setFreshDelay}
+            max={1000}
+            step={10}
+            onChange={setTrigger}
           />
-        </WordMotionControls>
-        <button type="button" onClick={replay}>
+          <Range
+            label="Corner height"
+            unit="px"
+            value={cornerHeight}
+            min={16}
+            max={200}
+            step={1}
+            onChange={setCornerHeight}
+          />
+          <Range
+            label="Corner margin"
+            unit="px"
+            value={cornerMargin}
+            min={0}
+            max={100}
+            step={1}
+            onChange={setCornerMargin}
+          />
+        </PhaseControls>
+        <button type="button" onClick={entrance.replay}>
           Replay
         </button>
       </form>
@@ -260,38 +272,52 @@ export function IntroPrototype() {
   );
 }
 
-/**
- * A word's `glyphs` stretched in from `distance` back along `angle`,
- * `elapsed` seconds after the word starts. Each piece (the whole word, or
- * each letter if `motion` splits it) starts at its staggered time and
- * takes `seconds` to stretch home from that far away, its sweep running
- * across just that piece.
- */
-function stretchIn(
+/** `glyphs` moved `distance` back from `angle`, the way they will travel. */
+function offset(
   glyphs: PlacedGlyph[],
+  angle: number,
+  distance: number,
+): PlacedGlyph[] {
+  const radians = (angle * Math.PI) / 180;
+  const dx = -Math.cos(radians) * distance;
+  const dy = -Math.sin(radians) * distance;
+  return glyphs.map((glyph) => ({
+    ...glyph,
+    shape: translate(glyph.shape, dx, dy),
+  }));
+}
+
+/**
+ * A word's `glyphs` stretched by `options`, `elapsed` seconds after the
+ * word starts. Each piece (the whole word, or each letter if `motion`
+ * splits it) starts at its staggered time and takes `seconds`, its sweep
+ * running across just that piece. Points are timed by where they rest,
+ * in `home`, so the sweep is the same wherever they start.
+ */
+function stretchWord(
+  glyphs: PlacedGlyph[],
+  home: PlacedGlyph[],
   motion: WordMotion,
   elapsed: number,
   seconds: number,
   options: Parameters<typeof stretchShape>[2],
 ): PlacedGlyph[] {
-  const radians = (options.angle * Math.PI) / 180;
-  const dx = -Math.cos(radians) * options.distance;
-  const dy = -Math.sin(radians) * options.distance;
-  const pieces = motion.split === "letters" ? glyphs.map((g) => [g]) : [glyphs];
+  // Each piece as the indexes of its letters.
+  const all = glyphs.map((_, i) => i);
+  const pieces = motion.split === "letters" ? all.map((i) => [i]) : [all];
   const starts = pieceStarts(pieces.length, motion);
-  return pieces.flatMap((piece, i) => {
-    const shape: Shape = piece.flatMap((glyph) =>
-      translate(glyph.shape, dx, dy),
-    );
+  return pieces.flatMap((indexes, i) => {
+    const shape: Shape = indexes.flatMap((g) => glyphs[g].shape);
+    const timing: Shape = indexes.flatMap((g) => home[g].shape);
     const progress = clamp((elapsed - starts[i]) / seconds);
-    const stretched = stretchShape(shape, progress, options);
+    const stretched = stretchShape(shape, progress, options, timing);
     // Split the piece back into its letters.
     let start = 0;
-    return piece.map((glyph) => {
-      const end = start + glyph.shape.length;
+    return indexes.map((g) => {
+      const end = start + glyphs[g].shape.length;
       const letter = stretched.slice(start, end);
       start = end;
-      return { ...glyph, shape: letter };
+      return { ...glyphs[g], shape: letter };
     });
   });
 }
