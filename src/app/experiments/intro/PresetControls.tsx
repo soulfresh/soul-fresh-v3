@@ -1,0 +1,85 @@
+"use client";
+
+import React from "react";
+
+import { type IntroSettings, useIntroPresets } from "./useIntroPresets";
+
+import styles from "./intro.module.scss";
+
+/**
+ * Pick a saved preset to load it, or save the current settings under a name
+ * you're prompted for. Saving under an existing name replaces that preset.
+ * The first preset loads on mount.
+ */
+export function PresetControls({
+  settings,
+  onLoad,
+}: {
+  settings: IntroSettings;
+  onLoad: (settings: IntroSettings) => void;
+}) {
+  // The preset last loaded or saved, offered as the name for the next save.
+  const [selected, setSelected] = React.useState("");
+  // Start from the first preset, if there is one.
+  const { presets, loaded, error, save, retry } = useIntroPresets(
+    ([first]) => {
+      if (!first) return;
+      setSelected(first.name);
+      onLoad(first);
+    },
+  );
+
+  const load = (name: string) => {
+    const preset = presets.find((p) => p.name === name);
+    if (!preset) return;
+    setSelected(name);
+    onLoad(preset);
+  };
+
+  const saveAs = () => {
+    const name = window.prompt("Name this preset", selected)?.trim();
+    if (!name) return;
+    if (
+      name !== selected &&
+      presets.some((p) => p.name === name) &&
+      !window.confirm(`Replace the preset "${name}"?`)
+    ) {
+      return;
+    }
+    save({ name, ...settings });
+    setSelected(name);
+  };
+
+  return (
+    <>
+      <label>
+        Preset
+        <select
+          value={selected}
+          disabled={!loaded || presets.length === 0}
+          onChange={(e) => load(e.target.value)}
+        >
+          <option value="" disabled>
+            {presets.length === 0 ? "No presets saved" : "Choose a preset…"}
+          </option>
+          {presets.map((p) => (
+            <option key={p.name} value={p.name}>
+              {p.name}
+            </option>
+          ))}
+        </select>
+      </label>
+      <button type="button" disabled={!loaded} onClick={saveAs}>
+        Save snapshot
+      </button>
+      {error && (
+        <p className={styles.error} role="alert">
+          {error}{" "}
+          <button type="button" onClick={retry}>
+            Retry
+          </button>
+        </p>
+      )}
+    </>
+  );
+}

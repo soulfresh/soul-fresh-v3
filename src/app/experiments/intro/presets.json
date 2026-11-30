@@ -1,0 +1,65 @@
+[
+  {
+    "name": "Quickish",
+    "logo": "ffd3a71f-0e32-44bd-b3e0-f445cc33079b",
+    "entrance": {
+      "seconds": 1.15,
+      "pointDuration": 0.55,
+      "easing": "easeInOutCubic",
+      "progressEasing": "easeOutCubic",
+      "soul": {
+        "split": "word",
+        "stagger": 0,
+        "staggerEasing": "linear",
+        "reverse": false
+      },
+      "fresh": {
+        "split": "letters",
+        "stagger": 0.3,
+        "staggerEasing": "easeOutSine",
+        "reverse": false
+      },
+      "freshDelay": 0.3
+    },
+    "corner": {
+      "seconds": 0.6,
+      "pointDuration": 0.41,
+      "easing": "easeInOutExpo",
+      "progressEasing": "easeInOutQuad",
+      "soul": {
+        "split": "word",
+        "stagger": 0,
+        "staggerEasing": "linear",
+        "reverse": false
+      },
+      "fresh": {
+        "split": "word",
+        "stagger": 0,
+        "staggerEasing": "linear",
+        "reverse": false
+      },
+      "freshDelay": 0.3
+    },
+    "trigger": 120,
+    "cornerHeight": 31,
+    "cornerMargin": 24,
+    "tagline": {
+      "fontSize": 194,
+      "lineHeight": 1.35,
+      "top": 91,
+      "seconds": 0.6,
+      "pointDuration": 0.3,
+      "easing": "easeOutExpo",
+      "progressEasing": "linear",
+      "motion": {
+        "split": "letters",
+        "stagger": 0.35,
+        "staggerEasing": "easeOutSine",
+        "reverse": false
+      },
+      "difference": false
+    },
+    "startHue": 150,
+    "difference": true
+  }
+]

@@ -17,8 +17,10 @@ import {
   phaseStagger,
   type PhaseSettings,
 } from "./PhaseControls";
+import { PresetControls } from "./PresetControls";
 import { offset, stretchWord } from "./stretchWord";
 import { DEFAULT_TAGLINE, Tagline, TaglineControls } from "./Tagline";
+import type { IntroSettings } from "./useIntroPresets";
 import { useTimeline } from "./useTimeline";
 import type { WordMotion } from "./WordMotion";
 
@@ -59,6 +61,17 @@ const DEFAULT_CORNER: PhaseSettings = {
   fresh: WHOLE_WORD,
 };
 
+const DEFAULT_SETTINGS: Omit<IntroSettings, "logo"> = {
+  entrance: DEFAULT_ENTRANCE,
+  corner: DEFAULT_CORNER,
+  trigger: 200,
+  cornerHeight: 48,
+  cornerMargin: 24,
+  tagline: DEFAULT_TAGLINE,
+  startHue: DEFAULT_START_HUE,
+  difference: false,
+};
+
 /**
  * Prototype of the intro: one saved logo drawn from its glyph shapes,
  * filling the window. "Soul" stretches in from off the left of the window
@@ -70,23 +83,34 @@ const DEFAULT_CORNER: PhaseSettings = {
  */
 export function IntroPrototype() {
   const [index, setIndex] = React.useState(0);
-  const [entranceSettings, setEntranceSettings] =
-    React.useState(DEFAULT_ENTRANCE);
-  const [cornerSettings, setCornerSettings] = React.useState(DEFAULT_CORNER);
+  const [entranceSettings, setEntranceSettings] = React.useState(
+    DEFAULT_SETTINGS.entrance,
+  );
+  const [cornerSettings, setCornerSettings] = React.useState(
+    DEFAULT_SETTINGS.corner,
+  );
   // How far down the page the corner move starts, and where it ends up, in
   // CSS px.
-  const [trigger, setTrigger] = React.useState(200);
-  const [cornerHeight, setCornerHeight] = React.useState(48);
-  const [cornerMargin, setCornerMargin] = React.useState(24);
-  const [taglineSettings, setTaglineSettings] = React.useState(DEFAULT_TAGLINE);
+  const [trigger, setTrigger] = React.useState(DEFAULT_SETTINGS.trigger);
+  const [cornerHeight, setCornerHeight] = React.useState(
+    DEFAULT_SETTINGS.cornerHeight,
+  );
+  const [cornerMargin, setCornerMargin] = React.useState(
+    DEFAULT_SETTINGS.cornerMargin,
+  );
+  const [taglineSettings, setTaglineSettings] = React.useState(
+    DEFAULT_SETTINGS.tagline,
+  );
   // How many times the background has been switched. The drawing shuffles
   // its own order, so this counts through that.
   const [drawing, setDrawing] = React.useState(0);
   // The background gradient's first hue; the drawings turn with it.
-  const [startHue, setStartHue] = React.useState(DEFAULT_START_HUE);
+  const [startHue, setStartHue] = React.useState(DEFAULT_SETTINGS.startHue);
   const hueOffset = startHue - DEFAULT_START_HUE;
   // Draw the logo white with a difference blend, inverting what's behind it.
-  const [difference, setDifference] = React.useState(false);
+  const [difference, setDifference] = React.useState(
+    DEFAULT_SETTINGS.difference,
+  );
   const entrance = useTimeline(phaseSeconds(entranceSettings), true);
   const corner = useTimeline(phaseSeconds(cornerSettings));
   const windowSize = useWindowSize();
@@ -120,12 +144,40 @@ export function IntroPrototype() {
   const placed = placeLogo(logo);
 
   // Back to the top with the logo in the middle, then enter again.
-  const next = () => {
+  const restart = (logoIndex: number) => {
     window.scrollTo({ top: 0, behavior: "instant" });
     pastTrigger.current = false;
     corner.scrub(0);
-    setIndex((i) => (i + 1) % logos.logos.length);
+    setIndex(logoIndex);
     entrance.replay();
+  };
+  const next = () => restart((index + 1) % logos.logos.length);
+
+  const settings: IntroSettings = {
+    logo: logo.id,
+    entrance: entranceSettings,
+    corner: cornerSettings,
+    trigger,
+    cornerHeight,
+    cornerMargin,
+    tagline: taglineSettings,
+    startHue,
+    difference,
+  };
+  // Presets saved before a setting existed lack it, so fall back to the
+  // defaults. A preset whose logo is no longer saved keeps the current one.
+  const loadPreset = (preset: IntroSettings) => {
+    const loaded = { ...DEFAULT_SETTINGS, ...preset };
+    setEntranceSettings({ ...DEFAULT_SETTINGS.entrance, ...loaded.entrance });
+    setCornerSettings({ ...DEFAULT_SETTINGS.corner, ...loaded.corner });
+    setTrigger(loaded.trigger);
+    setCornerHeight(loaded.cornerHeight);
+    setCornerMargin(loaded.cornerMargin);
+    setTaglineSettings({ ...DEFAULT_SETTINGS.tagline, ...loaded.tagline });
+    setStartHue(loaded.startHue);
+    setDifference(loaded.difference);
+    const logoIndex = logos.logos.findIndex((l) => l.id === loaded.logo);
+    restart(logoIndex === -1 ? index : logoIndex);
   };
 
   // The viewBox follows the logo's own bounds, so every logo fills the same
@@ -250,6 +302,7 @@ export function IntroPrototype() {
       </svg>
 
       <form className={styles.controls} onSubmit={(e) => e.preventDefault()}>
+        <PresetControls settings={settings} onLoad={loadPreset} />
         <PhaseControls
           title="Entrance"
           defaultOpen
