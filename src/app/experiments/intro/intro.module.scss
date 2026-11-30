@@ -24,10 +24,22 @@
 // Stacked under the logo in the page's flow, centred. Its top margin and
 // font size are set inline from the settings.
 .tagline {
-  display: block;
-  margin-right: auto;
-  margin-left: auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
   fill: #111;
+}
+
+// One line of the tagline, one line-height tall. A rising line clips to it
+// so it appears as it moves up; the first line doesn't, so nothing of it is
+// cut off.
+.taglineLine {
+  display: block;
+  overflow: hidden;
+
+  &:not([data-rises]) {
+    overflow: visible;
+  }
 }
 
 // The whole window, so the logo has room to move around later.

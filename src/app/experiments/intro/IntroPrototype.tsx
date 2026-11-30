@@ -2,13 +2,7 @@
 
 import React from "react";
 
-import {
-  shapePoints,
-  stretchShape,
-  toPathData,
-  translate,
-  type Shape,
-} from "@/app/experiments/stretch/stretch";
+import { shapePoints, toPathData } from "@/app/experiments/stretch/stretch";
 import { logos, placeLogo, type PlacedGlyph } from "@/logos";
 
 import { Range } from "../Range";
@@ -20,9 +14,10 @@ import {
   phaseStagger,
   type PhaseSettings,
 } from "./PhaseControls";
+import { offset, stretchWord } from "./stretchWord";
 import { DEFAULT_TAGLINE, Tagline, TaglineControls } from "./Tagline";
 import { useTimeline } from "./useTimeline";
-import { pieceStarts, type WordMotion } from "./WordMotion";
+import type { WordMotion } from "./WordMotion";
 
 import styles from "./intro.module.scss";
 
@@ -280,60 +275,6 @@ export function IntroPrototype() {
       </form>
     </>
   );
-}
-
-/** `glyphs` moved `distance` back from `angle`, the way they will travel. */
-function offset(
-  glyphs: PlacedGlyph[],
-  angle: number,
-  distance: number,
-): PlacedGlyph[] {
-  const radians = (angle * Math.PI) / 180;
-  const dx = -Math.cos(radians) * distance;
-  const dy = -Math.sin(radians) * distance;
-  return glyphs.map((glyph) => ({
-    ...glyph,
-    shape: translate(glyph.shape, dx, dy),
-  }));
-}
-
-/**
- * A word's `glyphs` stretched by `options`, `elapsed` seconds after the
- * word starts. Each piece (the whole word, or each letter if `motion`
- * splits it) starts at its staggered time and takes `seconds`, its sweep
- * running across just that piece. Points are timed by where they rest,
- * in `home`, so the sweep is the same wherever they start.
- */
-function stretchWord(
-  glyphs: PlacedGlyph[],
-  home: PlacedGlyph[],
-  motion: WordMotion,
-  elapsed: number,
-  seconds: number,
-  options: Parameters<typeof stretchShape>[2],
-): PlacedGlyph[] {
-  // Each piece as the indexes of its letters.
-  const all = glyphs.map((_, i) => i);
-  const pieces = motion.split === "letters" ? all.map((i) => [i]) : [all];
-  const starts = pieceStarts(pieces.length, motion);
-  return pieces.flatMap((indexes, i) => {
-    const shape: Shape = indexes.flatMap((g) => glyphs[g].shape);
-    const timing: Shape = indexes.flatMap((g) => home[g].shape);
-    const progress = clamp((elapsed - starts[i]) / seconds);
-    const stretched = stretchShape(shape, progress, options, timing);
-    // Split the piece back into its letters.
-    let start = 0;
-    return indexes.map((g) => {
-      const end = start + glyphs[g].shape.length;
-      const letter = stretched.slice(start, end);
-      start = end;
-      return { ...glyphs[g], shape: letter };
-    });
-  });
-}
-
-function clamp(n: number) {
-  return Math.min(1, Math.max(0, n));
 }
 
 /** The window's size, or null until mounted. */
