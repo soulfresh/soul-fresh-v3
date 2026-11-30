@@ -16,10 +16,31 @@ import { logos, placeLogo, type PlacedGlyph } from "@/logos";
 import { EasingSelect } from "../EasingSelect";
 import { Range } from "../Range";
 
+import {
+  pieceStarts,
+  staggerSpan,
+  WordMotionControls,
+  type WordMotion,
+} from "./WordMotion";
+
 import styles from "./intro.module.scss";
 
 /** Space around the logo in the viewBox, as a fraction of its larger side. */
 const PADDING = 0.5;
+
+// "Soul" stretches in as one word; "Fresh" letter by letter.
+const DEFAULT_SOUL: WordMotion = {
+  split: "word",
+  stagger: 0,
+  staggerEasing: "linear",
+  reverse: false,
+};
+const DEFAULT_FRESH: WordMotion = {
+  split: "letters",
+  stagger: 0.5,
+  staggerEasing: "easeOutCubic",
+  reverse: false,
+};
 
 /**
  * Prototype of the intro: one saved logo drawn from its glyph shapes,
@@ -30,16 +51,18 @@ const PADDING = 0.5;
 export function IntroPrototype() {
   const [index, setIndex] = React.useState(0);
   // Through the whole intro, 0–1: both words, including the delay before
-  // "Fresh".
+  // "Fresh" and the letters' staggers.
   const [progress, setProgress] = React.useState(0);
   const [pointDuration, setPointDuration] = React.useState(0.3);
-  // How long each word takes to arrive.
+  // How long each word, or each letter of a split word, takes to arrive.
   const [seconds, setSeconds] = React.useState(2);
   const [easing, setEasing] = React.useState<EasingName>("easeInOutCubic");
   const [progressEasing, setProgressEasing] =
     React.useState<EasingName>("linear");
   // How long after "Soul" starts "Fresh" starts, in seconds.
   const [freshDelay, setFreshDelay] = React.useState(0);
+  const [soulMotion, setSoulMotion] = React.useState(DEFAULT_SOUL);
+  const [freshMotion, setFreshMotion] = React.useState(DEFAULT_FRESH);
   // The run in progress, if any. A new object on every start, so starting
   // again mid-play restarts the animation.
   const [run, setRun] = React.useState<{ from: number; to: number } | null>(
@@ -47,8 +70,10 @@ export function IntroPrototype() {
   );
   const windowSize = useWindowSize();
 
-  // The whole intro runs until "Fresh" arrives.
-  const totalSeconds = seconds + freshDelay;
+  // The whole intro runs until the last piece of either word arrives.
+  const totalSeconds =
+    Math.max(staggerSpan(soulMotion), freshDelay + staggerSpan(freshMotion)) +
+    seconds;
 
   // Animate progress from `run.from` to `run.to`. A full 0–1 run takes
   // `totalSeconds`, so a partial run takes proportionally less.
@@ -130,20 +155,20 @@ export function IntroPrototype() {
     easing: easings[easing],
     progressEasing: easings[progressEasing],
   };
-  // Each word takes `seconds` from its own start, "Fresh" starting
-  // `freshDelay` after "Soul".
+  // "Fresh" starts `freshDelay` after "Soul".
   const elapsed = progress * totalSeconds;
-  const soul = stretchIn(placed.soul, Math.min(1, elapsed / seconds), {
+  const soul = stretchIn(placed.soul, soulMotion, elapsed, seconds, {
     ...options,
     angle: 0,
     distance: soulDistance,
   });
-  const freshProgress = clamp((elapsed - freshDelay) / seconds);
-  const fresh = stretchIn(placed.fresh, freshProgress, {
-    ...options,
-    angle: 270,
-    distance: freshDistance,
-  });
+  const fresh = stretchIn(
+    placed.fresh,
+    freshMotion,
+    elapsed - freshDelay,
+    seconds,
+    { ...options, angle: 270, distance: freshDistance },
+  );
 
   return (
     <>
@@ -202,20 +227,31 @@ export function IntroPrototype() {
           step={0.25}
           onChange={setSeconds}
         />
-        <Range
-          label="Fresh delay"
-          unit="seconds"
-          value={freshDelay}
-          min={0}
-          max={5}
-          step={0.05}
-          onChange={setFreshDelay}
-        />
         <EasingSelect
           label="Point easing"
           value={easing}
           onChange={setEasing}
         />
+        <WordMotionControls
+          legend="Soul"
+          value={soulMotion}
+          onChange={setSoulMotion}
+        />
+        <WordMotionControls
+          legend="Fresh"
+          value={freshMotion}
+          onChange={setFreshMotion}
+        >
+          <Range
+            label="Delay"
+            unit="seconds"
+            value={freshDelay}
+            min={0}
+            max={5}
+            step={0.05}
+            onChange={setFreshDelay}
+          />
+        </WordMotionControls>
         <button type="button" onClick={replay}>
           Replay
         </button>
@@ -225,27 +261,38 @@ export function IntroPrototype() {
 }
 
 /**
- * `glyphs` stretched in from `distance` back along `angle`: at progress 0
- * they sit that far away, and at 1 they are home. The word stretches as one
- * shape, so the sweep runs across its letters.
+ * A word's `glyphs` stretched in from `distance` back along `angle`,
+ * `elapsed` seconds after the word starts. Each piece (the whole word, or
+ * each letter if `motion` splits it) starts at its staggered time and
+ * takes `seconds` to stretch home from that far away, its sweep running
+ * across just that piece.
  */
 function stretchIn(
   glyphs: PlacedGlyph[],
-  progress: number,
+  motion: WordMotion,
+  elapsed: number,
+  seconds: number,
   options: Parameters<typeof stretchShape>[2],
 ): PlacedGlyph[] {
   const radians = (options.angle * Math.PI) / 180;
   const dx = -Math.cos(radians) * options.distance;
   const dy = -Math.sin(radians) * options.distance;
-  const word: Shape = glyphs.flatMap((glyph) => translate(glyph.shape, dx, dy));
-  const stretched = stretchShape(word, progress, options);
-  // Split the word back into its letters.
-  let start = 0;
-  return glyphs.map((glyph) => {
-    const end = start + glyph.shape.length;
-    const shape = stretched.slice(start, end);
-    start = end;
-    return { ...glyph, shape };
+  const pieces = motion.split === "letters" ? glyphs.map((g) => [g]) : [glyphs];
+  const starts = pieceStarts(pieces.length, motion);
+  return pieces.flatMap((piece, i) => {
+    const shape: Shape = piece.flatMap((glyph) =>
+      translate(glyph.shape, dx, dy),
+    );
+    const progress = clamp((elapsed - starts[i]) / seconds);
+    const stretched = stretchShape(shape, progress, options);
+    // Split the piece back into its letters.
+    let start = 0;
+    return piece.map((glyph) => {
+      const end = start + glyph.shape.length;
+      const letter = stretched.slice(start, end);
+      start = end;
+      return { ...glyph, shape: letter };
+    });
   });
 }
 
