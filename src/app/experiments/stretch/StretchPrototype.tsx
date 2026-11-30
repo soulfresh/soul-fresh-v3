@@ -18,6 +18,7 @@ import {
   type EasingName,
   type Shape,
 } from "./stretch";
+import { EasingSelect } from "../EasingSelect";
 import { FullWindowDrawing } from "../FullWindowDrawing";
 import { PointsOverlay } from "../PointsOverlay";
 import { Range } from "../Range";
@@ -216,19 +217,7 @@ export function StretchPrototype() {
           step={0.25}
           onChange={setSeconds}
         />
-        <label>
-          Easing
-          <select
-            value={easing}
-            onChange={(e) => setEasing(e.target.value as EasingName)}
-          >
-            {Object.keys(easings).map((name) => (
-              <option key={name} value={name}>
-                {name}
-              </option>
-            ))}
-          </select>
-        </label>
+        <EasingSelect value={easing} onChange={setEasing} />
         <label>
           Blend mode
           <select

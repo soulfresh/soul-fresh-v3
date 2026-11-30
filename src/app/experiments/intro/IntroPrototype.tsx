@@ -8,10 +8,12 @@ import {
   stretchShape,
   toPathData,
   translate,
+  type EasingName,
   type Shape,
 } from "@/app/experiments/stretch/stretch";
 import { logos, placeLogo, type PlacedGlyph } from "@/logos";
 
+import { EasingSelect } from "../EasingSelect";
 import { Range } from "../Range";
 
 import styles from "./intro.module.scss";
@@ -30,6 +32,7 @@ export function IntroPrototype() {
   const [progress, setProgress] = React.useState(0);
   const [pointDuration, setPointDuration] = React.useState(0.3);
   const [seconds, setSeconds] = React.useState(2);
+  const [easing, setEasing] = React.useState<EasingName>("easeInOutCubic");
   // How far into the play length "Fresh" starts, as a fraction of it.
   const [freshDelay, setFreshDelay] = React.useState(0);
   // The run in progress, if any. A new object on every start, so starting
@@ -114,7 +117,7 @@ export function IntroPrototype() {
   const freshDistance =
     windowBottom - Math.min(...freshPoints.map(([, y]) => y));
 
-  const options = { pointDuration, easing: easings.easeInOutCubic };
+  const options = { pointDuration, easing: easings[easing] };
   const soul = stretchIn(placed.soul, progress, {
     ...options,
     angle: 0,
@@ -189,6 +192,7 @@ export function IntroPrototype() {
           step={0.01}
           onChange={setFreshDelay}
         />
+        <EasingSelect value={easing} onChange={setEasing} />
         <button type="button" onClick={replay}>
           Replay
         </button>

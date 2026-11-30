@@ -1,6 +1,7 @@
 "use client";
 
-import { easings, type EasingName } from "./morph/morph";
+import { EasingSelect } from "./EasingSelect";
+import type { EasingName } from "./morph/morph";
 import { Range } from "./Range";
 import styles from "./morph-controls.module.scss";
 
@@ -153,19 +154,10 @@ export function MorphControls({
           onChange={onSecondsChange}
         />
       )}
-      <label>
-        Easing
-        <select
-          value={settings.easing}
-          onChange={(e) => set("easing", e.target.value as EasingName)}
-        >
-          {Object.keys(easings).map((name) => (
-            <option key={name} value={name}>
-              {name}
-            </option>
-          ))}
-        </select>
-      </label>
+      <EasingSelect
+        value={settings.easing}
+        onChange={(v) => set("easing", v)}
+      />
       <label className={styles.checkbox}>
         <input
           type="checkbox"

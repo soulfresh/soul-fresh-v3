@@ -3,7 +3,7 @@ import type { Point, Segment, Shape } from "@/fonts/types";
 import { staggeredProgress, type StaggerOptions } from "../stagger";
 
 export type { Point, Segment, Shape };
-export { easings, type Easing, type EasingName } from "../stagger";
+export { easings, type Easing, type EasingName } from "../easings";
 
 /**
  * `angle` is the direction of travel. A small `pointDuration` stretches the
