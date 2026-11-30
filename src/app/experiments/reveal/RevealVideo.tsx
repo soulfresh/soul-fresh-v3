@@ -45,6 +45,13 @@ interface Props {
   outShadowDistance: number;
   /** The direction the shadow falls in, as a unit vector. */
   shadowDirection: Point;
+  /**
+   * How much the shadow is stretched vertically when shrunk, away from the
+   * light; 1 leaves it unstretched. It eases back to 1 as the placeholder
+   * scales up, so the shadow spreads as the placeholder moves away from the
+   * light.
+   */
+  outShadowStretch: number;
   ref?: React.Ref<HTMLDivElement>;
 }
 
@@ -63,7 +70,8 @@ interface Props {
  * shape sits behind the video, offset, as its shadow, with a box inside
  * scaled and rounded like the video so the corners match. Its offset
  * follows the scroll scale, from `outShadowDistance` when shrunk to
- * `shadowDistance`, in `shadowDirection`.
+ * `shadowDistance`, in `shadowDirection`, and it is stretched
+ * vertically by up to `outShadowStretch`.
  *
  * The scroll scale goes on an inner wrapper so the outer element, which the
  * caller measures for visibility, keeps its natural size; scaling what is
@@ -83,6 +91,7 @@ export function RevealVideo({
   shadowDistance,
   outShadowDistance,
   shadowDirection,
+  outShadowStretch,
   ref,
 }: Props) {
   const videoRef = React.useRef<HTMLVideoElement>(null);
@@ -100,7 +109,13 @@ export function RevealVideo({
   const shadowShift =
     outShadowDistance + (shadowDistance - outShadowDistance) * lift;
   const [dx, dy] = shadowDirection;
-  const shadowOffset = `translate(${dx * shadowShift}px, ${dy * shadowShift}px)`;
+  const shadowStretch = outShadowStretch + (1 - outShadowStretch) * lift;
+  const shadowTransform = `translate(${dx * shadowShift}px, ${dy * shadowShift}px) scaleY(${shadowStretch})`;
+  // Stretch from the edge nearest the light: the top when the shadow falls
+  // straight down, the bottom when straight up, and in between otherwise,
+  // so the anchor slides rather than jumps as the placeholder passes the
+  // light.
+  const shadowOrigin = `50% ${50 * (1 - dy)}%`;
 
   const clipPath = toClipPolygon(shape, width, height);
   // The video's scale and rounded corners, which its shadow copies so the
@@ -134,7 +149,11 @@ export function RevealVideo({
       <div className={styles.scaler} style={{ transform: `scale(${scale})` }}>
         <div
           className={styles.shadow}
-          style={{ clipPath, transform: shadowOffset }}
+          style={{
+            clipPath,
+            transform: shadowTransform,
+            transformOrigin: shadowOrigin,
+          }}
           aria-hidden
         >
           <div

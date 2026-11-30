@@ -17,6 +17,7 @@ import type { Point } from "../morph/morph";
 import { RevealVideo } from "./RevealVideo";
 import type { VideoSource } from "./videoSources";
 import type { Size } from "./videoSize";
+import controlStyles from "../morph-controls.module.scss";
 import styles from "./reveal.module.scss";
 
 /** What a placeholder picks for itself each time it is fully visible. */
@@ -97,7 +98,7 @@ function morphProgress(visible: number): number {
  * scrolling and the rest are picked per placeholder, so it leaves out the
  * progress, points and direction sliders and the Randomize button, and
  * adds the easing for each placeholder's scroll scale, the gap between
- * placeholders and their shadow's opacity, distances and tilt.
+ * placeholders and their shadow's opacity, distances, tilt and stretch.
  */
 export function RevealPrototype({ items }: { items: RevealItem[] }) {
   const [settings, setSettings] = React.useState<MorphSettings>({
@@ -124,6 +125,9 @@ export function RevealPrototype({ items }: { items: RevealItem[] }) {
   );
   // Scales how far shadows turn up or down.
   const [shadowTilt, setShadowTilt] = React.useState(4);
+  // Vertical stretch of the shadow when shrunk, used only while switched on.
+  const [stretchShadow, setStretchShadow] = React.useState(true);
+  const [outShadowStretch, setOutShadowStretch] = React.useState(1.5);
   const refs = React.useRef<(HTMLDivElement | null)[]>([]);
   // Progress as of the last measurement, to spot arrivals at full size.
   const lastProgress = React.useRef(progress);
@@ -215,6 +219,7 @@ export function RevealPrototype({ items }: { items: RevealItem[] }) {
               shadowOpacity={shadowOpacity}
               shadowDistance={shadowDistance}
               outShadowDistance={outShadowDistance}
+              outShadowStretch={stretchShadow ? outShadowStretch : 1}
               shadowDirection={shadowDirection(
                 offsets[i] ?? UNMEASURED,
                 shadowTilt,
@@ -279,6 +284,25 @@ export function RevealPrototype({ items }: { items: RevealItem[] }) {
           step={0.05}
           onChange={setShadowTilt}
         />
+        <label className={controlStyles.checkbox}>
+          <input
+            type="checkbox"
+            checked={stretchShadow}
+            onChange={(e) => setStretchShadow(e.target.checked)}
+          />
+          Stretch shadow
+        </label>
+        {stretchShadow && (
+          <Range
+            label="Shadow stretch (out)"
+            unit="times"
+            value={outShadowStretch}
+            min={1}
+            max={3}
+            step={0.05}
+            onChange={setOutShadowStretch}
+          />
+        )}
       </MorphControls>
     </>
   );
