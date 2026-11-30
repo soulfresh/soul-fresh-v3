@@ -75,6 +75,8 @@ interface Props {
   hideDirection?: boolean;
   /** The Randomize button shows only with this. */
   onRandomize?: () => void;
+  /** Extra controls an experiment adds, after the shared ones. */
+  children?: React.ReactNode;
 }
 
 /** Settings panel for a morphing rectangle, pinned to the top right. */
@@ -88,6 +90,7 @@ export function MorphControls({
   hidePoints,
   hideDirection,
   onRandomize,
+  children,
 }: Props) {
   const set = <K extends keyof MorphSettings>(
     key: K,
@@ -176,6 +179,7 @@ export function MorphControls({
         />
         Show points
       </label>
+      {children}
       {onRandomize && (
         <button type="button" onClick={onRandomize}>
           Randomize

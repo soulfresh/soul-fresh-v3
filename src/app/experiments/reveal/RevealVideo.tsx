@@ -2,6 +2,7 @@
 
 import React from "react";
 
+import { easings, type EasingName } from "../easings";
 import type { MorphSettings } from "../MorphControls";
 import { useMorphShape } from "../MorphingRect";
 import { toClipPolygon } from "../morph/morph";
@@ -12,6 +13,9 @@ import styles from "./reveal.module.scss";
 
 /** The video's opacity at its shrunk ("out") size. */
 const OUT_OPACITY = 0.5;
+
+/** The placeholder's scale while at most half of it is on screen. */
+const OUT_SCALE = 0.5;
 
 /** Corner radius of the video on screen, in px, whatever its scale. */
 const CORNER_RADIUS = 5;
@@ -27,6 +31,8 @@ interface Props {
   progress: number;
   settings: MorphSettings;
   seedOffset: number;
+  /** Eases the placeholder's scale as it scrolls into view. */
+  scaleEasing: EasingName;
   ref?: React.Ref<HTMLDivElement>;
 }
 
@@ -35,12 +41,17 @@ interface Props {
  * morph is always uncovering video: half size while the mask is shrunk,
  * growing to its natural size in step with the point that has moved
  * furthest. Its opacity follows the same timing, from `OUT_OPACITY` when
- * shrunk to fully opaque. It plays, muted, only while some of it is on
- * screen.
+ * shrunk to fully opaque. The whole placeholder also scales from
+ * `OUT_SCALE` to full size as it scrolls into view, following `progress`
+ * through `scaleEasing`. It plays, muted, only while some of it is on screen.
  *
  * The clip goes on a wrapper rather than the video, since a clip path
  * scales along with the element it clips. The point overlay sits outside
  * the clipped wrapper so its markers aren't cut off.
+ *
+ * The scroll scale goes on an inner wrapper so the outer element, which the
+ * caller measures for visibility, keeps its natural size; scaling what is
+ * measured would feed back into the progress.
  */
 export function RevealVideo({
   width,
@@ -51,6 +62,7 @@ export function RevealVideo({
   progress,
   settings,
   seedOffset,
+  scaleEasing,
   ref,
 }: Props) {
   const videoRef = React.useRef<HTMLVideoElement>(null);
@@ -61,6 +73,10 @@ export function RevealVideo({
     settings,
     seedOffset,
   );
+
+  // Eased from shrunk (0) to full size (1), the reverse of `progress`.
+  const scale =
+    OUT_SCALE + (1 - OUT_SCALE) * easings[scaleEasing](1 - progress);
 
   React.useEffect(() => {
     const video = videoRef.current;
@@ -82,41 +98,43 @@ export function RevealVideo({
 
   return (
     <div ref={ref} className={styles.placeholder} style={{ width, height }}>
-      <div
-        className={styles.clip}
-        style={{ clipPath: toClipPolygon(shape, width, height) }}
-      >
-        <video
-          ref={videoRef}
-          width={width}
-          height={height}
-          poster={poster}
-          title={title}
-          muted
-          loop
-          playsInline
-          preload="metadata"
-          style={{
-            transform: `scale(${coverScale})`,
-            opacity: 1 - (1 - OUT_OPACITY) * furthest,
-            // The transform scales the radius too, so undo it.
-            borderRadius: CORNER_RADIUS / coverScale,
-          }}
+      <div className={styles.scaler} style={{ transform: `scale(${scale})` }}>
+        <div
+          className={styles.clip}
+          style={{ clipPath: toClipPolygon(shape, width, height) }}
         >
-          {sources.map((source) => (
-            <source key={source.src} src={source.src} type={source.type} />
-          ))}
-        </video>
+          <video
+            ref={videoRef}
+            width={width}
+            height={height}
+            poster={poster}
+            title={title}
+            muted
+            loop
+            playsInline
+            preload="metadata"
+            style={{
+              transform: `scale(${coverScale})`,
+              opacity: 1 - (1 - OUT_OPACITY) * furthest,
+              // Both transforms scale the radius too, so undo them.
+              borderRadius: CORNER_RADIUS / (coverScale * scale),
+            }}
+          >
+            {sources.map((source) => (
+              <source key={source.src} src={source.src} type={source.type} />
+            ))}
+          </video>
+        </div>
+        {settings.showPoints && (
+          <svg
+            className={styles.points}
+            viewBox={`0 0 ${width} ${height}`}
+            aria-hidden
+          >
+            <PointsOverlay shape={shape} />
+          </svg>
+        )}
       </div>
-      {settings.showPoints && (
-        <svg
-          className={styles.points}
-          viewBox={`0 0 ${width} ${height}`}
-          aria-hidden
-        >
-          <PointsOverlay shape={shape} />
-        </svg>
-      )}
     </div>
   );
 }

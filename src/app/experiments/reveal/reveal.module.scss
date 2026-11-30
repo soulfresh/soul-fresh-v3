@@ -35,6 +35,13 @@
   flex: none;
 }
 
+// Scales the placeholder's contents as it scrolls into view, about its
+// centre, leaving the placeholder itself unscaled for measuring.
+.scaler {
+  width: 100%;
+  height: 100%;
+}
+
 // Clipped to the morphing shape inline. The video inside scales about its
 // centre; grey shows through until it loads.
 .clip {

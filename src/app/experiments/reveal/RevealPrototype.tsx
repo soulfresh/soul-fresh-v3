@@ -10,6 +10,8 @@ import {
   type MorphSettings,
   type PointLayout,
 } from "../MorphControls";
+import { EasingSelect } from "../EasingSelect";
+import type { EasingName } from "../easings";
 import { RevealVideo } from "./RevealVideo";
 import type { VideoSource } from "./videoSources";
 import type { Size } from "./videoSize";
@@ -58,16 +60,16 @@ function morphProgress(visible: number): number {
  *
  * The panel holds the settings every placeholder shares. Progress follows
  * scrolling and the rest are picked per placeholder, so it leaves out the
- * progress, points and direction sliders and the Randomize button.
+ * progress, points and direction sliders and the Randomize button, and
+ * adds the easing for each placeholder's scroll scale.
  */
 export function RevealPrototype({ items }: { items: RevealItem[] }) {
   const [settings, setSettings] = React.useState(defaultMorphSettings);
+  const [scaleEasing, setScaleEasing] = React.useState<EasingName>("linear");
   // Each placeholder's progress; shrunk until measured after mounting.
   const [progress, setProgress] = React.useState(() => items.map(() => 1));
   // Each placeholder's own points and direction, once it has picked them.
-  const [variants, setVariants] = React.useState<(Variant | undefined)[]>(
-    [],
-  );
+  const [variants, setVariants] = React.useState<(Variant | undefined)[]>([]);
   const refs = React.useRef<(HTMLDivElement | null)[]>([]);
   // Progress as of the last measurement, to spot arrivals at full size.
   const lastProgress = React.useRef(progress);
@@ -93,9 +95,10 @@ export function RevealPrototype({ items }: { items: RevealItem[] }) {
         p === 0 && before[i] !== 0 ? [i] : [],
       );
       if (arrived.length > 0) {
-        const fresh = arrived.map(
-          (): Variant => ({ ...randomPointLayout(), angle: randomAngle() }),
-        );
+        const fresh = arrived.map((): Variant => ({
+          ...randomPointLayout(),
+          angle: randomAngle(),
+        }));
         setVariants((prev) => {
           const updated = [...prev];
           arrived.forEach((i, j) => (updated[i] = fresh[j]));
@@ -144,6 +147,7 @@ export function RevealPrototype({ items }: { items: RevealItem[] }) {
               progress={progress[i] ?? 1}
               settings={itemSettings}
               seedOffset={seedOffset}
+              scaleEasing={scaleEasing}
             />
           );
         })}
@@ -153,7 +157,13 @@ export function RevealPrototype({ items }: { items: RevealItem[] }) {
         onChange={setSettings}
         hidePoints
         hideDirection
-      />
+      >
+        <EasingSelect
+          label="Scale easing"
+          value={scaleEasing}
+          onChange={setScaleEasing}
+        />
+      </MorphControls>
     </>
   );
 }
