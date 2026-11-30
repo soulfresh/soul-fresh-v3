@@ -3,18 +3,25 @@
 import React from "react";
 
 /**
- * A value persisted as JSON through one of the experiment's dev-only route
+ * A value persisted as JSON through one of the experiments' dev-only route
  * handlers. Changes apply locally at once and are written after. A failed
  * write (the dev server being down, say) leaves the local state in place
  * and reports through `error`; `retry` writes the current state again.
+ * `onLoaded`, if given, is called with the stored value once it arrives.
  */
-export function useJsonFile<T>(endpoint: string, initial: T) {
+export function useJsonFile<T>(
+  endpoint: string,
+  initial: T,
+  onLoaded?: (stored: T) => void,
+) {
   const [value, setValue] = React.useState(initial);
   const [loaded, setLoaded] = React.useState(false);
   const [error, setError] = React.useState<string | null>(null);
   // Writes replace the whole file, so they must land in order: each one
   // waits for the previous to finish.
   const writes = React.useRef(Promise.resolve());
+  // Not a dependency of the fetch, so a new callback doesn't fetch again.
+  const notifyLoaded = React.useEffectEvent((stored: T) => onLoaded?.(stored));
 
   React.useEffect(() => {
     fetch(endpoint)
@@ -25,6 +32,7 @@ export function useJsonFile<T>(endpoint: string, initial: T) {
       .then((stored) => {
         setValue(stored);
         setLoaded(true);
+        notifyLoaded(stored);
       })
       .catch((e: unknown) => {
         console.error(e);

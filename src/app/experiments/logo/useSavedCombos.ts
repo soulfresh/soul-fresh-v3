@@ -1,7 +1,7 @@
 "use client";
 
 import { type SavedCombo, sameCombo } from "./savedCombo";
-import { useJsonFile } from "./useJsonFile";
+import { useJsonFile } from "../useJsonFile";
 
 export {
   DEFAULT_SIZE,
