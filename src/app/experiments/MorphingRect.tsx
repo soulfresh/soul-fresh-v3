@@ -92,6 +92,7 @@ export function useMorphShape(
     angle: settings.angle,
     pointDuration: settings.pointDuration,
     easing: easings[settings.easing],
+    progressEasing: easings[settings.progressEasing],
   };
   // Every point moves straight towards the centre, so the one that has
   // moved furthest is the one that needs the largest scale to cover it.

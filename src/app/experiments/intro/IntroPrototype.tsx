@@ -33,6 +33,8 @@ export function IntroPrototype() {
   const [pointDuration, setPointDuration] = React.useState(0.3);
   const [seconds, setSeconds] = React.useState(2);
   const [easing, setEasing] = React.useState<EasingName>("easeInOutCubic");
+  const [progressEasing, setProgressEasing] =
+    React.useState<EasingName>("linear");
   // How far into the play length "Fresh" starts, as a fraction of it.
   const [freshDelay, setFreshDelay] = React.useState(0);
   // The run in progress, if any. A new object on every start, so starting
@@ -117,7 +119,11 @@ export function IntroPrototype() {
   const freshDistance =
     windowBottom - Math.min(...freshPoints.map(([, y]) => y));
 
-  const options = { pointDuration, easing: easings[easing] };
+  const options = {
+    pointDuration,
+    easing: easings[easing],
+    progressEasing: easings[progressEasing],
+  };
   const soul = stretchIn(placed.soul, progress, {
     ...options,
     angle: 0,
@@ -165,6 +171,11 @@ export function IntroPrototype() {
             setProgress(v);
           }}
         />
+        <EasingSelect
+          label="Progress easing"
+          value={progressEasing}
+          onChange={setProgressEasing}
+        />
         <Range
           label="Point duration"
           unit="fraction"
@@ -192,7 +203,11 @@ export function IntroPrototype() {
           step={0.01}
           onChange={setFreshDelay}
         />
-        <EasingSelect value={easing} onChange={setEasing} />
+        <EasingSelect
+          label="Point easing"
+          value={easing}
+          onChange={setEasing}
+        />
         <button type="button" onClick={replay}>
           Replay
         </button>

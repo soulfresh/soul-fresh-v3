@@ -83,6 +83,8 @@ export function StretchPrototype() {
   const [scale, setScale] = React.useState(1);
   const [pointDuration, setPointDuration] = React.useState(0.3);
   const [easing, setEasing] = React.useState<EasingName>("easeInOutCubic");
+  const [progressEasing, setProgressEasing] =
+    React.useState<EasingName>("linear");
   const [seconds, setSeconds] = React.useState(1);
   // The run in progress, if any. A new object on every click, so a click
   // mid-play restarts the animation from wherever it is.
@@ -133,6 +135,7 @@ export function StretchPrototype() {
     scale,
     pointDuration,
     easing: easings[easing],
+    progressEasing: easings[progressEasing],
     controlsFollowAnchors,
   });
 
@@ -171,6 +174,11 @@ export function StretchPrototype() {
             setRun(null);
             setProgress(v);
           }}
+        />
+        <EasingSelect
+          label="Progress easing"
+          value={progressEasing}
+          onChange={setProgressEasing}
         />
         <Range
           label="Direction"
@@ -217,7 +225,11 @@ export function StretchPrototype() {
           step={0.25}
           onChange={setSeconds}
         />
-        <EasingSelect value={easing} onChange={setEasing} />
+        <EasingSelect
+          label="Point easing"
+          value={easing}
+          onChange={setEasing}
+        />
         <label>
           Blend mode
           <select

@@ -19,7 +19,10 @@ export interface MorphSettings {
   angle: number;
   /** How much of the timeline (0–1] each point spends moving. */
   pointDuration: number;
+  /** How each point eases through its own move. */
   easing: EasingName;
+  /** Eases the whole timeline, spreading the points' moves out over it. */
+  progressEasing: EasingName;
   showPoints: boolean;
   /** Seeds the random placement of the extra points. */
   seed: number;
@@ -31,6 +34,7 @@ export const defaultMorphSettings: MorphSettings = {
   angle: 180,
   pointDuration: 0.3,
   easing: "easeInOutCubic",
+  progressEasing: "linear",
   showPoints: false,
   seed: 1,
 };
@@ -103,6 +107,11 @@ export function MorphControls({
           onChange={onProgressChange}
         />
       )}
+      <EasingSelect
+        label="Progress easing"
+        value={settings.progressEasing}
+        onChange={(v) => set("progressEasing", v)}
+      />
       {!hidePoints && (
         <Range
           label="Points"
@@ -155,6 +164,7 @@ export function MorphControls({
         />
       )}
       <EasingSelect
+        label="Point easing"
         value={settings.easing}
         onChange={(v) => set("easing", v)}
       />
