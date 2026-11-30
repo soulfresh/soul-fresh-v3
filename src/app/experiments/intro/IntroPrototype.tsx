@@ -29,13 +29,16 @@ const PADDING = 0.5;
  */
 export function IntroPrototype() {
   const [index, setIndex] = React.useState(0);
+  // Through the whole intro, 0–1: both words, including the delay before
+  // "Fresh".
   const [progress, setProgress] = React.useState(0);
   const [pointDuration, setPointDuration] = React.useState(0.3);
+  // How long each word takes to arrive.
   const [seconds, setSeconds] = React.useState(2);
   const [easing, setEasing] = React.useState<EasingName>("easeInOutCubic");
   const [progressEasing, setProgressEasing] =
     React.useState<EasingName>("linear");
-  // How far into the play length "Fresh" starts, as a fraction of it.
+  // How long after "Soul" starts "Fresh" starts, in seconds.
   const [freshDelay, setFreshDelay] = React.useState(0);
   // The run in progress, if any. A new object on every start, so starting
   // again mid-play restarts the animation.
@@ -44,12 +47,15 @@ export function IntroPrototype() {
   );
   const windowSize = useWindowSize();
 
-  // Animate progress from `run.from` to `run.to`. `seconds` is the length of a
-  // full 0–1 run, so a partial run takes proportionally less.
+  // The whole intro runs until "Fresh" arrives.
+  const totalSeconds = seconds + freshDelay;
+
+  // Animate progress from `run.from` to `run.to`. A full 0–1 run takes
+  // `totalSeconds`, so a partial run takes proportionally less.
   React.useEffect(() => {
     if (!run) return;
     const { from, to } = run;
-    const duration = Math.abs(to - from) * seconds * 1000;
+    const duration = Math.abs(to - from) * totalSeconds * 1000;
     let frame = 0;
     const startTime = performance.now();
     const tick = (now: number) => {
@@ -63,7 +69,7 @@ export function IntroPrototype() {
     };
     frame = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(frame);
-  }, [run, seconds]);
+  }, [run, totalSeconds]);
 
   const logo = logos.logos[index];
   // logos.json is built from saved.json, which can be emptied.
@@ -124,13 +130,15 @@ export function IntroPrototype() {
     easing: easings[easing],
     progressEasing: easings[progressEasing],
   };
-  const soul = stretchIn(placed.soul, progress, {
+  // Each word takes `seconds` from its own start, "Fresh" starting
+  // `freshDelay` after "Soul".
+  const elapsed = progress * totalSeconds;
+  const soul = stretchIn(placed.soul, Math.min(1, elapsed / seconds), {
     ...options,
     angle: 0,
     distance: soulDistance,
   });
-  // "Fresh" waits out its delay, then runs in the time that's left.
-  const freshProgress = Math.max(0, (progress - freshDelay) / (1 - freshDelay));
+  const freshProgress = clamp((elapsed - freshDelay) / seconds);
   const fresh = stretchIn(placed.fresh, freshProgress, {
     ...options,
     angle: 270,
@@ -196,11 +204,11 @@ export function IntroPrototype() {
         />
         <Range
           label="Fresh delay"
-          unit="fraction"
+          unit="seconds"
           value={freshDelay}
           min={0}
-          max={0.9}
-          step={0.01}
+          max={5}
+          step={0.05}
           onChange={setFreshDelay}
         />
         <EasingSelect
@@ -239,6 +247,10 @@ function stretchIn(
     start = end;
     return { ...glyph, shape };
   });
+}
+
+function clamp(n: number) {
+  return Math.min(1, Math.max(0, n));
 }
 
 /** The window's size, or null until mounted. */
