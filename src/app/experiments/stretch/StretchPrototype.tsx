@@ -18,6 +18,7 @@ import {
   type EasingName,
   type Shape,
 } from "./stretch";
+import { FullWindowDrawing } from "../FullWindowDrawing";
 import { PointsOverlay } from "../PointsOverlay";
 import { Range } from "../Range";
 
@@ -77,23 +78,26 @@ const VIEW_BOX = (() => {
 export function StretchPrototype() {
   const [progress, setProgress] = React.useState(0);
   const [angle, setAngle] = React.useState(180);
-  const [distance, setDistance] = React.useState(300);
+  const [distance, setDistance] = React.useState(MAX_DISTANCE);
   const [scale, setScale] = React.useState(1);
   const [pointDuration, setPointDuration] = React.useState(0.3);
   const [easing, setEasing] = React.useState<EasingName>("easeInOutCubic");
-  const [seconds, setSeconds] = React.useState(2);
-  // The run in progress, if any. A new object on every Play click, so a click
+  const [seconds, setSeconds] = React.useState(1);
+  // The run in progress, if any. A new object on every click, so a click
   // mid-play restarts the animation from wherever it is.
   const [run, setRun] = React.useState<{ from: number; to: number } | null>(
     null,
   );
-  // Whether the next Play click runs toward 1. Flips on every click, so
-  // every other click animates back to the beginning.
+  // Whether the next click runs toward 1. Flips on every click, so every
+  // other click animates back to the beginning.
   const [forward, setForward] = React.useState(true);
   const [showPoints, setShowPoints] = React.useState(false);
   const [controlsFollowAnchors, setControlsFollowAnchors] =
     React.useState(false);
   const [blendMode, setBlendMode] = React.useState<BlendMode>("normal");
+  // How many times the background has been switched. The drawing shuffles
+  // its own order, so this counts through that.
+  const [drawing, setDrawing] = React.useState(0);
 
   // Animate progress from `run.from` to `run.to`. `seconds` is the length of a
   // full 0–1 run, so a partial run takes proportionally less.
@@ -116,6 +120,12 @@ export function StretchPrototype() {
     return () => cancelAnimationFrame(frame);
   }, [run, seconds]);
 
+  // Run toward the end, or back to the beginning on every other click.
+  const play = () => {
+    setRun({ from: progress, to: forward ? 1 : 0 });
+    setForward(!forward);
+  };
+
   const shape = stretchShape(LETTERS, progress, {
     angle,
     distance,
@@ -127,10 +137,17 @@ export function StretchPrototype() {
 
   return (
     <>
+      <FullWindowDrawing index={drawing} />
+
       {/* The stage is fixed, which makes it a stacking context, so the blend
           mode goes on it rather than the SVG or it would only blend with the
-          stage's own transparent backdrop. */}
-      <div className={styles.stage} style={{ mixBlendMode: blendMode }}>
+          stage's own transparent backdrop. It fills the window, so a click
+          anywhere plays the animation. */}
+      <div
+        className={styles.stage}
+        style={{ mixBlendMode: blendMode }}
+        onClick={play}
+      >
         <svg
           className={styles.stretchSvg}
           viewBox={VIEW_BOX}
@@ -144,6 +161,7 @@ export function StretchPrototype() {
       <form className={styles.controls} onSubmit={(e) => e.preventDefault()}>
         <Range
           label="Progress"
+          unit="fraction"
           value={progress}
           min={0}
           max={1}
@@ -154,7 +172,8 @@ export function StretchPrototype() {
           }}
         />
         <Range
-          label="Direction (°)"
+          label="Direction"
+          unit="degrees"
           value={angle}
           min={0}
           max={359}
@@ -163,6 +182,7 @@ export function StretchPrototype() {
         />
         <Range
           label="Distance"
+          unit="units"
           value={distance}
           min={0}
           max={MAX_DISTANCE}
@@ -171,6 +191,7 @@ export function StretchPrototype() {
         />
         <Range
           label="Scale"
+          unit="times"
           value={scale}
           min={0.1}
           max={MAX_SCALE}
@@ -179,6 +200,7 @@ export function StretchPrototype() {
         />
         <Range
           label="Point duration"
+          unit="fraction"
           value={pointDuration}
           min={0.05}
           max={1}
@@ -186,7 +208,8 @@ export function StretchPrototype() {
           onChange={setPointDuration}
         />
         <Range
-          label="Play length (s)"
+          label="Play length"
+          unit="seconds"
           value={seconds}
           min={0.25}
           max={10}
@@ -235,14 +258,8 @@ export function StretchPrototype() {
           />
           Show points
         </label>
-        <button
-          type="button"
-          onClick={() => {
-            setRun({ from: progress, to: forward ? 1 : 0 });
-            setForward(!forward);
-          }}
-        >
-          {forward ? "Play" : "Reverse"}
+        <button type="button" onClick={() => setDrawing((d) => d + 1)}>
+          Switch background
         </button>
       </form>
     </>

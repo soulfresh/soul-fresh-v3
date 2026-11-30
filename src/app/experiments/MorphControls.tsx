@@ -94,6 +94,7 @@ export function MorphControls({
       {progress !== undefined && onProgressChange && (
         <Range
           label="Progress"
+          unit="fraction"
           value={progress}
           min={0}
           max={1}
@@ -104,6 +105,7 @@ export function MorphControls({
       {!hidePoints && (
         <Range
           label="Points"
+          unit="count"
           value={settings.pointCount}
           min={MIN_POINTS}
           max={MAX_POINTS}
@@ -112,7 +114,8 @@ export function MorphControls({
         />
       )}
       <Range
-        label="Min spacing (% of perimeter)"
+        label="Min spacing (of perimeter)"
+        unit="percent"
         value={settings.spacing}
         min={0}
         max={15}
@@ -121,7 +124,8 @@ export function MorphControls({
       />
       {!hideDirection && (
         <Range
-          label="Direction (°)"
+          label="Direction"
+          unit="degrees"
           value={settings.angle}
           min={0}
           max={359}
@@ -131,6 +135,7 @@ export function MorphControls({
       )}
       <Range
         label="Point duration"
+        unit="fraction"
         value={settings.pointDuration}
         min={0.05}
         max={1}
@@ -139,7 +144,8 @@ export function MorphControls({
       />
       {seconds !== undefined && onSecondsChange && (
         <Range
-          label="Play length (s)"
+          label="Play length"
+          unit="seconds"
           value={seconds}
           min={0.25}
           max={10}
