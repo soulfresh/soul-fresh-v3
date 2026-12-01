@@ -8,7 +8,6 @@ import type { StaggerOptions } from "../../stagger";
 
 import { staggerSpan, WordMotionControls, type WordMotion } from "./WordMotion";
 
-
 /** How one phase of the intro moves the logo. */
 export interface PhaseSettings {
   /** How long each word, or each letter of a split word, takes. */

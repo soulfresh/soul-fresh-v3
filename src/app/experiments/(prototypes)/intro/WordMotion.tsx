@@ -2,9 +2,9 @@ import React from "react";
 
 import { EasingSelect } from "../../EasingSelect";
 import { easings, type Easing, type EasingName } from "../../easings";
+import panelStyles from "../../panel.module.scss";
 import { Range } from "../../Range";
 
-import panelStyles from "../../panel.module.scss";
 import styles from "./intro.module.scss";
 
 /** How one word of the logo enters. */
