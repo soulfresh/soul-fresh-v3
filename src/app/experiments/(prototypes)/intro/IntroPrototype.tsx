@@ -8,6 +8,8 @@ import { BackgroundGradient } from "@/components/background-gradient";
 import { logos, placeLogo, type PlacedGlyph } from "@/logos";
 
 import { FullWindowDrawing } from "../../FullWindowDrawing";
+import { Panel } from "../../Panel";
+import panelStyles from "../../panel.module.scss";
 import { Range } from "../../Range";
 
 import { cornerTransform } from "./corner";
@@ -301,7 +303,7 @@ export function IntroPrototype() {
         <Word name="fresh" glyphs={fresh} />
       </svg>
 
-      <form className={styles.controls} onSubmit={(e) => e.preventDefault()}>
+      <Panel>
         <PresetControls settings={settings} onLoad={loadPreset} />
         <PhaseControls
           title="Entrance"
@@ -353,7 +355,7 @@ export function IntroPrototype() {
         <button type="button" onClick={entrance.replay}>
           Replay
         </button>
-        <label className={styles.checkbox}>
+        <label className={panelStyles.checkbox}>
           <input
             type="checkbox"
             checked={difference}
@@ -361,7 +363,7 @@ export function IntroPrototype() {
           />
           Logo difference blend
         </label>
-        <label className={styles.checkbox}>
+        <label className={panelStyles.checkbox}>
           <input
             type="checkbox"
             checked={taglineSettings.difference}
@@ -386,7 +388,7 @@ export function IntroPrototype() {
         <button type="button" onClick={() => setDrawing((d) => d + 1)}>
           Switch background
         </button>
-      </form>
+      </Panel>
     </>
   );
 }

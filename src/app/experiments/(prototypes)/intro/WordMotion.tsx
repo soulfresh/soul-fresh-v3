@@ -4,6 +4,7 @@ import { EasingSelect } from "../../EasingSelect";
 import { easings, type Easing, type EasingName } from "../../easings";
 import { Range } from "../../Range";
 
+import panelStyles from "../../panel.module.scss";
 import styles from "./intro.module.scss";
 
 /** How one word of the logo enters. */
@@ -86,7 +87,7 @@ export function WordMotionControls({
     <fieldset className={styles.word}>
       <legend>{legend}</legend>
       {children}
-      <label>
+      <label className={panelStyles.field}>
         Split
         <select
           value={value.split}
@@ -112,7 +113,7 @@ export function WordMotionControls({
             value={value.staggerEasing}
             onChange={(v) => set("staggerEasing", v)}
           />
-          <label className={styles.checkbox}>
+          <label className={panelStyles.checkbox}>
             <input
               type="checkbox"
               checked={value.reverse}

@@ -2,12 +2,12 @@ import React from "react";
 
 import { EasingSelect } from "../../EasingSelect";
 import { easings, type EasingName } from "../../easings";
+import { PanelSection } from "../../PanelSection";
 import { Range } from "../../Range";
 import type { StaggerOptions } from "../../stagger";
 
 import { staggerSpan, WordMotionControls, type WordMotion } from "./WordMotion";
 
-import styles from "./intro.module.scss";
 
 /** How one phase of the intro moves the logo. */
 export interface PhaseSettings {
@@ -70,68 +70,65 @@ export function PhaseControls({
     onChange({ ...settings, [key]: v });
 
   return (
-    <details className={styles.phase} open={defaultOpen}>
-      <summary>{title}</summary>
-      <div className={styles.phaseBody}>
-        {children}
+    <PanelSection title={title} defaultOpen={defaultOpen}>
+      {children}
+      <Range
+        label="Progress"
+        unit="fraction"
+        value={progress}
+        min={0}
+        max={1}
+        step={0.001}
+        onChange={onScrub}
+      />
+      <EasingSelect
+        label="Progress easing"
+        value={settings.progressEasing}
+        onChange={(v) => set("progressEasing", v)}
+      />
+      <Range
+        label="Point duration"
+        unit="fraction"
+        value={settings.pointDuration}
+        min={0.05}
+        max={1}
+        step={0.01}
+        onChange={(v) => set("pointDuration", v)}
+      />
+      <Range
+        label="Play length"
+        unit="seconds"
+        value={settings.seconds}
+        min={0.25}
+        max={10}
+        step={0.05}
+        onChange={(v) => set("seconds", v)}
+      />
+      <EasingSelect
+        label="Point easing"
+        value={settings.easing}
+        onChange={(v) => set("easing", v)}
+      />
+      <WordMotionControls
+        legend="Soul"
+        value={settings.soul}
+        onChange={(v) => set("soul", v)}
+      />
+      <WordMotionControls
+        legend="Fresh"
+        value={settings.fresh}
+        onChange={(v) => set("fresh", v)}
+      >
         <Range
-          label="Progress"
-          unit="fraction"
-          value={progress}
-          min={0}
-          max={1}
-          step={0.001}
-          onChange={onScrub}
-        />
-        <EasingSelect
-          label="Progress easing"
-          value={settings.progressEasing}
-          onChange={(v) => set("progressEasing", v)}
-        />
-        <Range
-          label="Point duration"
-          unit="fraction"
-          value={settings.pointDuration}
-          min={0.05}
-          max={1}
-          step={0.01}
-          onChange={(v) => set("pointDuration", v)}
-        />
-        <Range
-          label="Play length"
+          label="Delay"
           unit="seconds"
-          value={settings.seconds}
-          min={0.25}
-          max={10}
+          value={settings.freshDelay}
+          min={0}
+          max={5}
           step={0.05}
-          onChange={(v) => set("seconds", v)}
+          onChange={(v) => set("freshDelay", v)}
         />
-        <EasingSelect
-          label="Point easing"
-          value={settings.easing}
-          onChange={(v) => set("easing", v)}
-        />
-        <WordMotionControls
-          legend="Soul"
-          value={settings.soul}
-          onChange={(v) => set("soul", v)}
-        />
-        <WordMotionControls
-          legend="Fresh"
-          value={settings.fresh}
-          onChange={(v) => set("fresh", v)}
-        >
-          <Range
-            label="Delay"
-            unit="seconds"
-            value={settings.freshDelay}
-            min={0}
-            max={5}
-            step={0.05}
-            onChange={(v) => set("freshDelay", v)}
-          />
-        </WordMotionControls>
-      </div>
-    </details>
+      </WordMotionControls>
+    </PanelSection>
   );
 }
