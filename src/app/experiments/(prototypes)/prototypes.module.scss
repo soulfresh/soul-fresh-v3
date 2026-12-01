@@ -1,0 +1,12 @@
+@use 'variables' as *;
+
+// In the top left corner of the page, out of the flow so it doesn't push
+// the prototype down, and scrolling away with it. Above the prototypes'
+// settings panels and fixed drawings, which would otherwise take the click.
+.back {
+  position: absolute;
+  top: 2rem;
+  left: 2rem;
+  z-index: 2;
+  font-family: $f-body;
+}

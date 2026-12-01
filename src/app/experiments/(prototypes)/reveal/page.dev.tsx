@@ -1,7 +1,7 @@
 import { visibleProjects } from "@/app/projects";
 import { BackgroundGradient } from "@/components/background-gradient";
 
-import { FullWindowDrawing } from "../FullWindowDrawing";
+import { FullWindowDrawing } from "../../FullWindowDrawing";
 
 import { RevealPrototype, type RevealItem } from "./RevealPrototype";
 import { posterFrame, videoSources } from "./videoSources";
@@ -26,7 +26,6 @@ export default function RevealExperiment() {
       <BackgroundGradient count={visibleProjects.length} />
       <FullWindowDrawing />
       <main className={styles.reveal}>
-        <a href="/experiments">&larr; Experiments</a>
         <RevealPrototype items={items} />
       </main>
     </div>

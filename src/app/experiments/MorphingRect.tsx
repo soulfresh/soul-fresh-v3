@@ -13,7 +13,7 @@ import {
   seededRandom,
   toPathData,
   type Shape,
-} from "./morph/morph";
+} from "./(prototypes)/morph/morph";
 import { PointsOverlay } from "./PointsOverlay";
 
 /** How small the rectangle gets at progress 1, about its centre. */

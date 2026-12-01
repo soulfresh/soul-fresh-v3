@@ -2,9 +2,9 @@ import React from "react";
 
 import { calSans400, layoutText, type FontData } from "@/fonts";
 
-import { EasingSelect } from "../EasingSelect";
-import { easings, type EasingName } from "../easings";
-import { Range } from "../Range";
+import { EasingSelect } from "../../EasingSelect";
+import { easings, type EasingName } from "../../easings";
+import { Range } from "../../Range";
 import { shapePoints, toPathData } from "../stretch/stretch";
 
 import { offset, stretchWord, type Glyph } from "./stretchWord";

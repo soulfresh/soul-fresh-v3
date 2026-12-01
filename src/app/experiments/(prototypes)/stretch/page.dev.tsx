@@ -9,7 +9,6 @@ export default function StretchExperiment() {
     <div className={styles.page}>
       <BackgroundGradient count={visibleProjects.length} />
       <main className={styles.stretch}>
-        <a href="/experiments">&larr; Experiments</a>
         <StretchPrototype />
       </main>
     </div>

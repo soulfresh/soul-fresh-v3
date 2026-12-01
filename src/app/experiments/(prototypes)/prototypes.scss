@@ -1,0 +1,5 @@
+// The browser's default body margin would leave a gap around each
+// prototype, so they couldn't be tried right up to the window's edges.
+body {
+  margin: 0;
+}

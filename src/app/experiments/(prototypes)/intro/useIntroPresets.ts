@@ -1,6 +1,6 @@
 "use client";
 
-import { useJsonFile } from "../useJsonFile";
+import { useJsonFile } from "../../useJsonFile";
 
 import type { PhaseSettings } from "./PhaseControls";
 import type { TaglineSettings } from "./Tagline";

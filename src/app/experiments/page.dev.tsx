@@ -2,6 +2,8 @@ import styles from "./experiments.module.scss";
 
 // Add new experiments here. Each experiment lives in its own folder
 // with a `page.dev.tsx` so it is only available during development.
+// Prototypes go in `(prototypes)/`, whose layout removes the body margin and
+// adds the back link; the folder name isn't part of the URL.
 const experiments = [
   { slug: "logo", name: "Logo" },
   { slug: "stretch", name: "Stretch" },

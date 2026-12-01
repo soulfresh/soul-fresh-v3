@@ -1,8 +1,8 @@
 import React from "react";
 
-import { EasingSelect } from "../EasingSelect";
-import { easings, type Easing, type EasingName } from "../easings";
-import { Range } from "../Range";
+import { EasingSelect } from "../../EasingSelect";
+import { easings, type Easing, type EasingName } from "../../easings";
+import { Range } from "../../Range";
 
 import styles from "./intro.module.scss";
 

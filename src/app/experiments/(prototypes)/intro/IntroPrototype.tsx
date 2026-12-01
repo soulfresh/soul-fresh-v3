@@ -2,13 +2,13 @@
 
 import React from "react";
 
-import { shapePoints, toPathData } from "@/app/experiments/stretch/stretch";
+import { shapePoints, toPathData } from "@/app/experiments/(prototypes)/stretch/stretch";
 import { visibleProjects } from "@/app/projects";
 import { BackgroundGradient } from "@/components/background-gradient";
 import { logos, placeLogo, type PlacedGlyph } from "@/logos";
 
-import { FullWindowDrawing } from "../FullWindowDrawing";
-import { Range } from "../Range";
+import { FullWindowDrawing } from "../../FullWindowDrawing";
+import { Range } from "../../Range";
 
 import { cornerTransform } from "./corner";
 import {
