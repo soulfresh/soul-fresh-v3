@@ -10,6 +10,7 @@ import { logos, placeLogo, type PlacedGlyph } from "@/logos";
 import { FullWindowDrawing } from "../../FullWindowDrawing";
 import { Panel } from "../../Panel";
 import panelStyles from "../../panel.module.scss";
+import { PresetControls } from "../../PresetControls";
 import { Range } from "../../Range";
 
 import { cornerTransform } from "./corner";
@@ -19,10 +20,9 @@ import {
   phaseStagger,
   type PhaseSettings,
 } from "./PhaseControls";
-import { PresetControls } from "./PresetControls";
 import { offset, stretchWord } from "./stretchWord";
 import { DEFAULT_TAGLINE, Tagline, TaglineControls } from "./Tagline";
-import type { IntroSettings } from "./useIntroPresets";
+import type { IntroSettings } from "./settings";
 import { useTimeline } from "./useTimeline";
 import type { WordMotion } from "./WordMotion";
 
@@ -304,7 +304,11 @@ export function IntroPrototype() {
       </svg>
 
       <Panel>
-        <PresetControls settings={settings} onLoad={loadPreset} />
+        <PresetControls
+          endpoint="/experiments/intro/presets"
+          settings={settings}
+          onLoad={loadPreset}
+        />
         <PhaseControls
           title="Entrance"
           defaultOpen
