@@ -8,6 +8,7 @@ import {
   randomizeSettings,
 } from "../../MorphControls";
 import { MorphingRect } from "../../MorphingRect";
+import { Panel } from "../../Panel";
 
 import styles from "./morph.module.scss";
 
@@ -84,21 +85,23 @@ export function MorphPrototype() {
         title="Toggle size"
         onClick={toggle}
       />
-      <MorphControls
-        settings={settings}
-        onChange={setSettings}
-        progress={progress}
-        onProgressChange={scrub}
-        seconds={seconds}
-        onSecondsChange={setSeconds}
-        // New points and direction, then a run to the other size. At rest
-        // the points all sit on the rectangle's edges, so moving them
-        // doesn't change the outline before the run starts.
-        onRandomize={() => {
-          setSettings(randomizeSettings);
-          toggle();
-        }}
-      />
+      <Panel>
+        <MorphControls
+          settings={settings}
+          onChange={setSettings}
+          progress={progress}
+          onProgressChange={scrub}
+          seconds={seconds}
+          onSecondsChange={setSeconds}
+          // New points and direction, then a run to the other size. At rest
+          // the points all sit on the rectangle's edges, so moving them
+          // doesn't change the outline before the run starts.
+          onRandomize={() => {
+            setSettings(randomizeSettings);
+            toggle();
+          }}
+        />
+      </Panel>
     </>
   );
 }
