@@ -1,0 +1,150 @@
+@use 'variables' as *;
+
+// How far down the page, as a share of its scroll range, the logo switches
+// from the large one in the hero to the small one in the header.
+$logo-switch: 10%;
+
+// The tagline's font size, which is also each of its lines' height.
+$tagline-size: clamp(3rem, 17vw, 9.5rem);
+// How much of the tagline's first line shows in the first screen, in ems of
+// its font size, measured down from the tops of the letters. "Quality," is
+// about 0.94em from those to the bottoms of its descenders, so this shows
+// about 40% of it.
+$tagline-peek: 0.375;
+
+.home {
+  // The background gradient fills this.
+  position: relative;
+  // Tall enough to scroll the hero away and see the header logo stay put.
+  min-height: 300vh;
+  font-family: $f-body;
+  fill: #111;
+}
+
+// The small logo, fixed in the top-left corner. Above the hero, which is
+// positioned so it paints over the gradient.
+.header {
+  position: fixed;
+  top: 1.5rem;
+  left: 1.5rem;
+  z-index: 1;
+  // Exclusion with black changes nothing, so the blended logos are white.
+  // Blended here, as the header's stacking context, so the logo blends with
+  // the page behind it.
+  fill: #fff;
+  mix-blend-mode: exclusion;
+
+  // Hidden until the logo switch, while the hero logo shows. Browsers
+  // without scroll-driven animations always show it.
+  @supports (animation-timeline: scroll()) {
+    animation: show steps(1, end) both;
+    animation-timeline: scroll(root);
+    animation-range: 0% $logo-switch;
+  }
+}
+
+// Switches visibility at the end of the animation's range.
+@keyframes show {
+  from {
+    visibility: hidden;
+  }
+
+  to {
+    visibility: visible;
+  }
+}
+
+@keyframes hide {
+  from {
+    visibility: visible;
+  }
+
+  to {
+    visibility: hidden;
+  }
+}
+
+.headerLink {
+  display: block;
+  line-height: 0;
+}
+
+.headerLogo {
+  height: 2rem;
+  width: auto;
+}
+
+// The large logo centred in the first screen, with the tagline under it, in
+// the flow, so it scrolls away. The first row is the small viewport height,
+// so the logo doesn't move as a phone's toolbars show and hide, less enough
+// to show the top of the tagline under it. That puts the logo slightly above
+// centre.
+.hero {
+  position: relative;
+  display: grid;
+  grid-template-rows: calc(100svh - #{$tagline-peek} * #{$tagline-size}) auto;
+  justify-items: center;
+  padding: 0 1.5rem 6rem;
+}
+
+// The logo's box in the flow. Its aspect ratio is set inline from the
+// logo's bounds, so it keeps its space once the logo is fixed.
+.heroTitle {
+  align-self: center;
+  margin: 0;
+  width: min(80vw, 50rem);
+  line-height: 0;
+}
+
+// Fills the heading's box until mounted, then the whole window, so the
+// letters can stretch anywhere in it. Painted above the tagline, which
+// scrolls up under it.
+.heroLogo {
+  display: block;
+  width: 100%;
+  height: 100%;
+  fill: #fff;
+  mix-blend-mode: exclusion;
+
+  // Hidden at the logo switch, as the header logo shows, so the logo seems
+  // to move to the corner. Browsers without scroll-driven animations always
+  // show it.
+  @supports (animation-timeline: scroll()) {
+    animation: hide steps(1, end) both;
+    animation-timeline: scroll(root);
+    animation-range: 0% $logo-switch;
+  }
+
+  &[data-fixed] {
+    position: fixed;
+    inset: 0;
+    // Lets clicks through to the page under the window-sized SVG.
+    pointer-events: none;
+  }
+}
+
+.tagline {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  // In ems, so it scales with the tagline.
+  gap: 0.7em;
+  margin: 0;
+  font-size: $tagline-size;
+}
+
+.taglineLine {
+  display: block;
+  // The first line's tail and comma reach past its slot.
+  overflow: visible;
+}
+
+// Previous and Next side by side in the settings panel.
+.logoButtons {
+  display: flex;
+  gap: 0.5rem;
+
+  button {
+    flex: 1;
+  }
+}
