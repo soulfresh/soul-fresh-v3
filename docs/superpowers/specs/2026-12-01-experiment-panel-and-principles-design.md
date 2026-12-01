@@ -96,7 +96,8 @@ interface PanelProps {
 
 - Renders a `<form onSubmit={preventDefault}>` so Enter in a field never
   submits. Inside, a header `<button aria-expanded>` with the title and a
-  ▾/▸ marker toggles `collapsed`; children render only while expanded.
+  ▾/▸ marker toggles `collapsed`; children stay mounted and are hidden with CSS while
+  collapsed, so their state survives.
   This is the logo panel's behaviour, now on every panel.
 - The `avoid` overlap detection moves from `logo/ControlsPanel.tsx`
   (scroll listener and `ResizeObserver` on body, comparing the element's

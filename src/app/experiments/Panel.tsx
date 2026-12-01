@@ -19,7 +19,8 @@ interface Props {
 
 /**
  * The experiments' settings panel, fixed to the top right. A header button
- * collapses it to just the header. It is hidden below the shared breakpoint
+ * collapses it to just the header (the children stay mounted, hidden by CSS,
+ * so their state survives). It is hidden below the shared breakpoint
  * (see panel.module.scss) and, with `avoid`, while that element overlaps it.
  */
 export function Panel({ title = "Controls", wide, avoid, children }: Props) {
@@ -37,7 +38,9 @@ export function Panel({ title = "Controls", wide, avoid, children }: Props) {
       const panel = panelRef.current;
       const other = avoid.current;
       if (!panel) return;
-      if (!hidden && !collapsed) {
+      // Not while the breakpoint hides the panel (offsetHeight is 0 and the
+      // measurement would store a bogus 0).
+      if (!hidden && !collapsed && panel.offsetHeight > 0) {
         expandedBottom.current =
           panel.getBoundingClientRect().top + panel.offsetHeight;
       }
@@ -81,7 +84,7 @@ export function Panel({ title = "Controls", wide, avoid, children }: Props) {
         <span>{title}</span>
         <span aria-hidden="true">{collapsed ? "▸" : "▾"}</span>
       </button>
-      {!collapsed && children}
+      {children}
     </form>
   );
 }

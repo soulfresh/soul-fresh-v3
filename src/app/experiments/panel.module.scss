@@ -39,6 +39,12 @@
   padding: 0.5rem 0.75rem;
 }
 
+// Everything but the header is hidden while collapsed. The children stay
+// mounted, so their state (a chosen preset, an open section) survives.
+.collapsed > :not(.toggle) {
+  display: none;
+}
+
 // Out of the way while the element it avoids scrolls under it.
 .hidden {
   display: none;

@@ -20,10 +20,10 @@ import {
 } from "./stretch";
 import { EasingSelect } from "../../EasingSelect";
 import { FullWindowDrawing } from "../../FullWindowDrawing";
-import { PointsOverlay } from "../../PointsOverlay";
-import { Range } from "../../Range";
 import { Panel } from "../../Panel";
 import panelStyles from "../../panel.module.scss";
+import { PointsOverlay } from "../../PointsOverlay";
+import { Range } from "../../Range";
 
 import styles from "./stretch.module.scss";
 

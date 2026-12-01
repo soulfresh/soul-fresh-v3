@@ -32,7 +32,7 @@ the commands in `scripts/commands/`.
   route handler needs `export const dynamic = "force-static"` even in dev.
   Experiments live under `src/app/experiments/`.
 - Purely decorative, random output (the background drawings) renders `null`
-  until mounted, to avoid hydration mismatches. Page content never does; see
+  until mounted, to avoid hydration mismatches. Page content must not; see
   "Experiments and the new homepage".
 
 ## Fonts and glyphs
@@ -54,7 +54,8 @@ every font used by the logo experiment's `saved.json` (these need no export in
 The intro and reveal prototypes under `src/app/experiments/(prototypes)/`
 will become the homepage, replacing the jQuery code in `src/app/init.ts` and
 `src/components/*-interactivity.js`. Every experiment, and the homepage,
-follows these rules:
+must follow these rules. The intro and reveal prototypes are still being
+brought into line (see `docs/superpowers/specs/`):
 
 - **The server renders the resting state.** Content (logo, tagline,
   projects) is complete and laid out with JavaScript disabled. JS animates
