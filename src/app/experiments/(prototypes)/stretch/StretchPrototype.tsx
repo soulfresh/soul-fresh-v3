@@ -22,6 +22,8 @@ import { EasingSelect } from "../../EasingSelect";
 import { FullWindowDrawing } from "../../FullWindowDrawing";
 import { PointsOverlay } from "../../PointsOverlay";
 import { Range } from "../../Range";
+import { Panel } from "../../Panel";
+import panelStyles from "../../panel.module.scss";
 
 import styles from "./stretch.module.scss";
 
@@ -162,7 +164,7 @@ export function StretchPrototype() {
         </svg>
       </div>
 
-      <form className={styles.controls} onSubmit={(e) => e.preventDefault()}>
+      <Panel>
         <Range
           label="Progress"
           unit="fraction"
@@ -230,7 +232,7 @@ export function StretchPrototype() {
           value={easing}
           onChange={setEasing}
         />
-        <label>
+        <label className={panelStyles.field}>
           Blend mode
           <select
             value={blendMode}
@@ -243,7 +245,7 @@ export function StretchPrototype() {
             ))}
           </select>
         </label>
-        <label className={styles.checkbox}>
+        <label className={panelStyles.checkbox}>
           <input
             type="checkbox"
             checked={controlsFollowAnchors}
@@ -251,7 +253,7 @@ export function StretchPrototype() {
           />
           Control points follow anchors
         </label>
-        <label className={styles.checkbox}>
+        <label className={panelStyles.checkbox}>
           <input
             type="checkbox"
             checked={showPoints}
@@ -262,7 +264,7 @@ export function StretchPrototype() {
         <button type="button" onClick={() => setDrawing((d) => d + 1)}>
           Switch background
         </button>
-      </form>
+      </Panel>
     </>
   );
 }
