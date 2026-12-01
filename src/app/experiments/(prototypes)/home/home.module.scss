@@ -133,10 +133,44 @@ $tagline-peek: 0.375;
   font-size: $tagline-size;
 }
 
+// One line of the text tagline, one line-height tall like the SVG lines.
+.taglineText {
+  display: block;
+  line-height: 1;
+  white-space: nowrap;
+}
+
 .taglineLine {
   display: block;
   // The first line's tail and comma reach past its slot.
   overflow: visible;
+}
+
+// The tagline's font select with its favorite star beside it.
+.fontRow {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+
+  select {
+    flex: 1;
+    min-width: 0;
+  }
+}
+
+// Filled and coloured when the selected font is a favorite.
+.star {
+  padding: 0 0.25rem;
+  border: 0;
+  background: none;
+  font-size: 1.25rem;
+  line-height: 1.4;
+  color: #888;
+  cursor: pointer;
+
+  &[aria-pressed='true'] {
+    color: #d9a400;
+  }
 }
 
 // Previous and Next side by side in the settings panel.

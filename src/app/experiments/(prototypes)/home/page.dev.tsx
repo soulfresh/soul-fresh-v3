@@ -22,7 +22,7 @@ export default function HomeExperiment() {
     );
   }
 
-  // The tagline doesn't change with the logo, so it stays a server
+  // The SVG tagline doesn't change with the settings, so it stays a server
   // component, passed through the client one.
   return <Home tagline={<Tagline className={styles.tagline} />} />;
 }

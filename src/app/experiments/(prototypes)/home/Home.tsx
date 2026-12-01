@@ -11,16 +11,29 @@ import panelStyles from "../../panel.module.scss";
 
 import { HeroLogo } from "./HeroLogo";
 import { LogoMark } from "./LogoMark";
+import {
+  DEFAULT_TAGLINE_FILTER,
+  DEFAULT_TAGLINE_FONT,
+  TaglineControls,
+  TextTagline,
+} from "./TextTagline";
 
 import styles from "./home.module.scss";
 
 /**
  * The page around a saved logo: the small logo in the fixed header and the
  * large one in the hero, with the tagline under it. The server renders the
- * first saved logo; the settings panel switches between them.
+ * first saved logo and the SVG tagline; the settings panel switches between
+ * logos, and swaps the tagline for a text one to try other fonts.
  */
 export function Home({ tagline }: { tagline: React.ReactNode }) {
   const [index, setIndex] = React.useState(0);
+  // Text in any Google font instead of the SVG tagline.
+  const [fontTester, setFontTester] = React.useState(false);
+  const [taglineFont, setTaglineFont] = React.useState(DEFAULT_TAGLINE_FONT);
+  const [taglineFilter, setTaglineFilter] = React.useState(
+    DEFAULT_TAGLINE_FILTER,
+  );
   const logo = logos.logos[index];
   const count = logos.logos.length;
   const step = (by: number) => setIndex((i) => (i + by + count) % count);
@@ -48,7 +61,12 @@ export function Home({ tagline }: { tagline: React.ReactNode }) {
             className={styles.heroTitle}
             svgClassName={styles.heroLogo}
           />
-          {tagline}
+          {/* Text tries any Google font without building its outlines. */}
+          {fontTester ? (
+            <TextTagline font={taglineFont} className={styles.tagline} />
+          ) : (
+            tagline
+          )}
         </section>
       </main>
 
@@ -74,6 +92,14 @@ export function Home({ tagline }: { tagline: React.ReactNode }) {
             Next
           </button>
         </div>
+        <TaglineControls
+          fontTester={fontTester}
+          onFontTesterChange={setFontTester}
+          font={taglineFont}
+          filter={taglineFilter}
+          onFontChange={setTaglineFont}
+          onFilterChange={setTaglineFilter}
+        />
       </Panel>
     </>
   );
