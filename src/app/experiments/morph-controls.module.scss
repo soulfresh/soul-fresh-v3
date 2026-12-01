@@ -32,3 +32,12 @@
     gap: 0.5rem;
   }
 }
+
+// Added to the panel to hide it on small screens, so a prototype can be
+// tried at those sizes without the panel covering it. After `.controls`, so
+// it wins over its display.
+.hideWhenNarrow {
+  @media (max-width: 1299px) {
+    display: none;
+  }
+}

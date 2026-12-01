@@ -1,7 +1,7 @@
 "use client";
 
 import { EasingSelect } from "./EasingSelect";
-import type { EasingName } from "./morph/morph";
+import type { EasingName } from "./(prototypes)/morph/morph";
 import { Range } from "./Range";
 import styles from "./morph-controls.module.scss";
 
@@ -77,6 +77,8 @@ interface Props {
   onRandomize?: () => void;
   /** Extra controls an experiment adds, after the shared ones. */
   children?: React.ReactNode;
+  /** Added to the panel's own class, e.g. to hide it on small screens. */
+  className?: string;
 }
 
 /** Settings panel for a morphing rectangle, pinned to the top right. */
@@ -91,6 +93,7 @@ export function MorphControls({
   hideDirection,
   onRandomize,
   children,
+  className,
 }: Props) {
   const set = <K extends keyof MorphSettings>(
     key: K,
@@ -98,7 +101,12 @@ export function MorphControls({
   ) => onChange({ ...settings, [key]: value });
 
   return (
-    <form className={styles.controls} onSubmit={(e) => e.preventDefault()}>
+    <form
+      className={
+        className ? `${styles.controls} ${className}` : styles.controls
+      }
+      onSubmit={(e) => e.preventDefault()}
+    >
       {progress !== undefined && onProgressChange && (
         <Range
           label="Progress"

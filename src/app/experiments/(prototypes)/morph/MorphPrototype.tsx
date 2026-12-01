@@ -6,8 +6,8 @@ import {
   defaultMorphSettings,
   MorphControls,
   randomizeSettings,
-} from "../MorphControls";
-import { MorphingRect } from "../MorphingRect";
+} from "../../MorphControls";
+import { MorphingRect } from "../../MorphingRect";
 
 import styles from "./morph.module.scss";
 

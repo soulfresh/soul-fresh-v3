@@ -1,20 +1,12 @@
 @use 'variables' as *;
 
-// Pinned to the viewport, so the default body margin can't add a scrollbar,
-// with the shape centred in it.
+// Pinned to the viewport, with the shape centred in it.
 .morph {
   position: fixed;
   inset: 0;
   display: grid;
   place-items: center;
   font-family: $f-body;
-}
-
-// Sits in the corner so it doesn't push the shape off centre.
-.back {
-  position: absolute;
-  top: 2rem;
-  left: 2rem;
 }
 
 // As large as fits within 40% of the viewport either way, keeping 16:9.

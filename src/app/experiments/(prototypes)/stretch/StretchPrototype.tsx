@@ -18,10 +18,10 @@ import {
   type EasingName,
   type Shape,
 } from "./stretch";
-import { EasingSelect } from "../EasingSelect";
-import { FullWindowDrawing } from "../FullWindowDrawing";
-import { PointsOverlay } from "../PointsOverlay";
-import { Range } from "../Range";
+import { EasingSelect } from "../../EasingSelect";
+import { FullWindowDrawing } from "../../FullWindowDrawing";
+import { PointsOverlay } from "../../PointsOverlay";
+import { Range } from "../../Range";
 
 import styles from "./stretch.module.scss";
 

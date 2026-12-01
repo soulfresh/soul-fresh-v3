@@ -9,18 +9,10 @@
 
 .stretch {
   // Paint above the fixed background, but let clicks through to it so the
-  // drawing can still be cycled. Interactive children opt back in.
+  // drawing can still be cycled.
   position: relative;
   pointer-events: none;
-  padding: 2rem;
   font-family: $f-body;
-
-  // Above the fixed stage, which would otherwise take the click.
-  a {
-    position: relative;
-    z-index: 1;
-    pointer-events: auto;
-  }
 }
 
 // Stretch animation prototype. Takes clicks anywhere in the window to play.

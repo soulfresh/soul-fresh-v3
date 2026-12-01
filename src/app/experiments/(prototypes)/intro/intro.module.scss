@@ -1,8 +1,8 @@
 @use 'variables' as *;
 
 .intro {
-  // The logo is fixed behind this; only the link needs to catch clicks
-  // above it. Positioned so the background gradient covers the whole page.
+  // Lets clicks through to the fixed logo behind it. Positioned so the
+  // background gradient covers the whole page.
   position: relative;
   // Contains the tagline's top margin, which would otherwise collapse
   // through this and push the whole page, background and all, down.
@@ -12,17 +12,6 @@
   min-height: 800vh;
   font-family: $f-body;
   pointer-events: none;
-
-  // Out of the flow, so the tagline is placed from the top of the page as
-  // it would be on the homepage. Above the fixed logo, which comes later in
-  // the DOM and would otherwise take the click.
-  > a {
-    position: absolute;
-    top: 2rem;
-    left: 2rem;
-    z-index: 1;
-    pointer-events: auto;
-  }
 }
 
 // Stacked under the logo in the page's flow, centred. Its top margin and
@@ -89,6 +78,12 @@
   background: rgba(255, 255, 255, 0.85);
   font-size: 0.875rem;
   pointer-events: auto;
+
+  // Hidden on small screens, so the prototype can be tried at those sizes
+  // without the panel covering it.
+  @media (max-width: 1299px) {
+    display: none;
+  }
 
   label {
     display: flex;

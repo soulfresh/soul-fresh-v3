@@ -1,9 +1,9 @@
 import React from "react";
 
-import { EasingSelect } from "../EasingSelect";
-import { easings, type EasingName } from "../easings";
-import { Range } from "../Range";
-import type { StaggerOptions } from "../stagger";
+import { EasingSelect } from "../../EasingSelect";
+import { easings, type EasingName } from "../../easings";
+import { Range } from "../../Range";
+import type { StaggerOptions } from "../../stagger";
 
 import { staggerSpan, WordMotionControls, type WordMotion } from "./WordMotion";
 

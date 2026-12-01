@@ -2,7 +2,7 @@
 
 import React from "react";
 
-import { toPathData } from "@/app/experiments/stretch/stretch";
+import { toPathData } from "@/app/experiments/(prototypes)/stretch/stretch";
 import { type Logo, logos, placeLogo } from "@/logos";
 
 import { type FontVariant, googleFontsUrl } from "../catalog";

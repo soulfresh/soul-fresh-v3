@@ -9,15 +9,15 @@ import {
   randomPointLayout,
   type MorphSettings,
   type PointLayout,
-} from "../MorphControls";
-import { EasingSelect } from "../EasingSelect";
-import { Range } from "../Range";
-import type { EasingName } from "../easings";
+} from "../../MorphControls";
+import { EasingSelect } from "../../EasingSelect";
+import { Range } from "../../Range";
+import type { EasingName } from "../../easings";
 import type { Point } from "../morph/morph";
 import { RevealVideo } from "./RevealVideo";
 import type { VideoSource } from "./videoSources";
 import type { Size } from "./videoSize";
-import controlStyles from "../morph-controls.module.scss";
+import controlStyles from "../../morph-controls.module.scss";
 import styles from "./reveal.module.scss";
 
 /** What a placeholder picks for itself each time it is fully visible. */
@@ -229,6 +229,7 @@ export function RevealPrototype({ items }: { items: RevealItem[] }) {
         })}
       </section>
       <MorphControls
+        className={controlStyles.hideWhenNarrow}
         settings={settings}
         onChange={setSettings}
         hidePoints

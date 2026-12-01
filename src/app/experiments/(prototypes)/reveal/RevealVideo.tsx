@@ -2,11 +2,11 @@
 
 import React from "react";
 
-import { easings, type EasingName } from "../easings";
-import type { MorphSettings } from "../MorphControls";
-import { useMorphShape } from "../MorphingRect";
+import { easings, type EasingName } from "../../easings";
+import type { MorphSettings } from "../../MorphControls";
+import { useMorphShape } from "../../MorphingRect";
 import { toClipPolygon, type Point } from "../morph/morph";
-import { PointsOverlay } from "../PointsOverlay";
+import { PointsOverlay } from "../../PointsOverlay";
 
 import type { VideoSource } from "./videoSources";
 import styles from "./reveal.module.scss";
