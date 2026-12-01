@@ -14,7 +14,9 @@ const LINE_HEIGHT = 1;
 /**
  * "Quality, Creative Software." stacked and centred, drawn as letter paths.
  * Each line is its own SVG sized in ems, so the tagline scales with the
- * font size its parent sets.
+ * font size its parent sets. The sentence is in the paragraph as hidden
+ * text, so assistive tech, search and translation read it as text,
+ * whatever the drawn lines are doing.
  */
 export function Tagline({ className }: { className?: string }) {
   const lines = WORDS.map((word) => layoutText(calSans400, word, { size: EM }));
@@ -27,7 +29,8 @@ export function Tagline({ className }: { className?: string }) {
   const slot = LINE_HEIGHT * EM;
 
   return (
-    <p className={className} role="img" aria-label={WORDS.join(" ")}>
+    <p className={className}>
+      <span className={styles.visuallyHidden}>{WORDS.join(" ")}</span>
       {lines.map((line, i) => (
         <svg
           key={i}
