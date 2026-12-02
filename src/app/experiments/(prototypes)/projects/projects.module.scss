@@ -1,0 +1,78 @@
+@use 'variables' as *;
+
+// The most of the window's height a video may take, so the whole of it can
+// be on screen at once, which is when it's fully revealed.
+$max-video-height: 80svh;
+// Corner radius of the videos and their shadows.
+$corner-radius: 5px;
+
+// Positioned so the gradient covers the full scrolling height. Clips the
+// shadows, which fall past the window's right edge on narrow screens,
+// rather than letting them scroll the page sideways. `clip`, unlike
+// `hidden`, doesn't make a scroll container, so nothing inside stops
+// scrolling with the window.
+.page {
+  position: relative;
+  overflow-x: clip;
+}
+
+// Paints above the gradient and the drawings, but lets clicks through to
+// the drawings so they can still be cycled.
+.projects {
+  position: relative;
+  pointer-events: none;
+  font-family: $f-body;
+}
+
+// For screen readers, which otherwise meet the videos with no heading.
+.heading {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+// One video per project, stacked and centred, with room around each to
+// scroll through them. The gap comes from the preset, inline.
+.list {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--gap);
+  margin: 0;
+  padding: 25vh 4rem;
+  list-style: none;
+
+  li {
+    display: contents;
+  }
+}
+
+// As wide as fits: the list's width, the video's natural width, or the
+// width at which its height reaches $max-video-height. `--width` and
+// `--aspect` come from the video, inline.
+.video {
+  position: relative;
+  width: min(100%, var(--width), #{$max-video-height} * var(--aspect));
+
+  video {
+    position: relative;
+    display: block;
+    width: 100%;
+    height: auto;
+    border-radius: $corner-radius;
+    // Shows until the poster loads.
+    background: #999;
+  }
+}
+
+// A copy of the video's outline behind it, offset away from the light.
+.shadow {
+  position: absolute;
+  inset: 0;
+  border-radius: $corner-radius;
+  background: rgb(0 0 0 / var(--shadow-opacity));
+  transform: translateX(var(--shadow-distance));
+}
