@@ -25,8 +25,13 @@ interface Props {
   seedOffset: number;
   /** Eases the placeholder's scale as it scrolls into view. */
   scaleEasing: EasingName;
-  /** Opacity of the shadow behind the clip shape, 0–1. */
+  /**
+   * Opacity of the shadow behind the clip shape at full size and when
+   * shrunk, 0–1. It moves between the two as the placeholder scales, so a
+   * darker shadow when shrunk makes it seem closer to the placeholder.
+   */
   shadowOpacity: number;
+  outShadowOpacity: number;
   /**
    * How far the shadow falls from the video at full size and when shrunk,
    * in px before the placeholder's scale. It moves between the two as the
@@ -61,7 +66,8 @@ interface Props {
  * shape sits behind the video, offset, as its shadow, with a box inside
  * scaled and rounded like the video so the corners match. Its offset
  * follows the scroll scale, from `outShadowDistance` when shrunk to
- * `shadowDistance`, in `shadowDirection`, and it is stretched
+ * `shadowDistance`, in `shadowDirection`, its opacity from
+ * `outShadowOpacity` to `shadowOpacity`, and it is stretched
  * vertically by up to `outShadowStretch`.
  *
  * The scroll scale goes on an inner wrapper so the outer element, which the
@@ -79,6 +85,7 @@ export function RevealVideo({
   seedOffset,
   scaleEasing,
   shadowOpacity,
+  outShadowOpacity,
   shadowDistance,
   outShadowDistance,
   shadowDirection,
@@ -88,17 +95,15 @@ export function RevealVideo({
   const videoRef = React.useRef<HTMLVideoElement>(null);
   const morph = useMorphShape(width, height, progress, settings, seedOffset);
   const { shape, coverScale } = morph;
-  const { scale, cornerRadius, shadowTransform, shadowOrigin } = revealLook(
-    progress,
-    morph,
-    shadowDirection,
-    {
+  const { scale, cornerRadius, shadowTransform, shadowOrigin, ...look } =
+    revealLook(progress, morph, shadowDirection, {
       scaleEasing,
+      shadowOpacity,
+      outShadowOpacity,
       shadowDistance,
       outShadowDistance,
       outShadowStretch,
-    },
-  );
+    });
 
   const clipPath = toClipPolygon(shape, width, height);
   // The video's scale and rounded corners, which its shadow copies so the
@@ -139,7 +144,10 @@ export function RevealVideo({
           aria-hidden
         >
           <div
-            style={{ ...cover, background: `rgb(0 0 0 / ${shadowOpacity})` }}
+            style={{
+              ...cover,
+              background: `rgb(0 0 0 / ${look.shadowOpacity})`,
+            }}
           />
         </div>
         <div className={styles.clip} style={{ clipPath }}>

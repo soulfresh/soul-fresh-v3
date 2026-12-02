@@ -12,7 +12,10 @@ export interface RevealSettings {
   scaleEasing: EasingName;
   /** Space between placeholders, in vh. */
   gap: number;
+  /** The shadow's opacity at full size, 0–1. */
   shadowOpacity: number;
+  /** The shadow's opacity when shrunk, 0–1. */
+  outShadowOpacity: number;
   /** How far the shadow falls at full size, in px. */
   shadowDistance: number;
   /** How far the shadow falls when shrunk, in px. */
@@ -39,6 +42,7 @@ export const DEFAULT_SETTINGS: RevealSettings = {
   scaleEasing: "easeInOutSine",
   gap: 16,
   shadowOpacity: 0.17,
+  outShadowOpacity: 0.3,
   shadowDistance: 80,
   outShadowDistance: 12,
   shadowTilt: 4,

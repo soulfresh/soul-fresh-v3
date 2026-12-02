@@ -30,7 +30,8 @@ import type { RevealSettings } from "../reveal/settings";
  * size and its clip morphs from the shrunk rectangle to the full video.
  * Its shadow falls away from a light at
  * the left of the window, halfway down, so it turns up or down as the
- * video scrolls past, and lengthens and unstretches as the video grows.
+ * video scrolls past, and lengthens, lightens and unstretches as the video
+ * grows.
  * Each time the video is fully revealed it picks a new point count, layout
  * and direction, so its next morph moves differently. Renders nothing.
  *
@@ -105,6 +106,7 @@ export function VideoMotion({
         "--video-clip": toClipPolygon(shape.shape, width, height),
         "--video-cover": `${shape.coverScale}`,
         "--video-radius": `${look.cornerRadius}px`,
+        "--shadow-motion-opacity": `${look.shadowOpacity}`,
         "--shadow-transform": look.shadowTransform,
         "--shadow-origin": look.shadowOrigin,
       };
@@ -137,6 +139,7 @@ const MOTION_VARS = [
   "--video-clip",
   "--video-cover",
   "--video-radius",
+  "--shadow-motion-opacity",
   "--shadow-transform",
   "--shadow-origin",
 ];

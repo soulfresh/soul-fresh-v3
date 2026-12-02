@@ -14,6 +14,7 @@
     "scaleEasing": "easeInOutSine",
     "gap": 16,
     "shadowOpacity": 0.17,
+    "outShadowOpacity": 0.3,
     "shadowDistance": 80,
     "outShadowDistance": 12,
     "shadowTilt": 4,
@@ -33,12 +34,13 @@
     },
     "scaleEasing": "easeInOutSine",
     "gap": 16,
-    "shadowOpacity": 0.17,
-    "shadowDistance": 80,
-    "outShadowDistance": 12,
+    "shadowOpacity": 0.05,
+    "outShadowOpacity": 0.2,
+    "shadowDistance": 199,
+    "outShadowDistance": 35,
     "shadowTilt": 4,
     "stretchShadow": true,
-    "outShadowStretch": 1.5,
+    "outShadowStretch": 1.15,
     "name": "Standard"
   }
 ]

@@ -65,6 +65,7 @@ export function RevealPrototype({ items }: { items: RevealItem[] }) {
     scaleEasing,
     gap,
     shadowOpacity,
+    outShadowOpacity,
     shadowDistance,
     outShadowDistance,
     shadowTilt,
@@ -178,6 +179,7 @@ export function RevealPrototype({ items }: { items: RevealItem[] }) {
               seedOffset={seedOffset}
               scaleEasing={scaleEasing}
               shadowOpacity={shadowOpacity}
+              outShadowOpacity={outShadowOpacity}
               shadowDistance={shadowDistance}
               outShadowDistance={outShadowDistance}
               outShadowStretch={stretchShadow ? outShadowStretch : 1}
@@ -225,11 +227,20 @@ export function RevealPrototype({ items }: { items: RevealItem[] }) {
             onChange={(v) => update({ shadowOpacity: v })}
           />
           <Range
+            label="Shadow opacity (out)"
+            unit="fraction"
+            value={outShadowOpacity}
+            min={0}
+            max={1}
+            step={0.01}
+            onChange={(v) => update({ outShadowOpacity: v })}
+          />
+          <Range
             label="Shadow distance"
             unit="px"
             value={shadowDistance}
             min={0}
-            max={80}
+            max={400}
             step={1}
             onChange={(v) => update({ shadowDistance: v })}
           />
@@ -238,7 +249,7 @@ export function RevealPrototype({ items }: { items: RevealItem[] }) {
             unit="px"
             value={outShadowDistance}
             min={0}
-            max={80}
+            max={400}
             step={1}
             onChange={(v) => update({ outShadowDistance: v })}
           />

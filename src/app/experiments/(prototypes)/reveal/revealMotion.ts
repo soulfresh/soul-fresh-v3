@@ -68,6 +68,14 @@ export interface LookSettings {
   /** Eases the placeholder's scale as it scrolls into view. */
   scaleEasing: EasingName;
   /**
+   * The shadow's opacity at full size and when shrunk. It moves between
+   * the two as the placeholder scales, with its distance, so a darker
+   * shadow when shrunk makes it seem closer to the placeholder, as real
+   * shadows darken nearer the object casting them.
+   */
+  shadowOpacity: number;
+  outShadowOpacity: number;
+  /**
    * How far the shadow falls from the video at full size and when shrunk,
    * in px before the placeholder's scale. It moves between the two as the
    * placeholder scales, so a shorter distance when shrunk makes the
@@ -88,7 +96,7 @@ export interface LookSettings {
  * How a placeholder looks at `progress` (0 full size, 1 shrunk), given its
  * morph's `furthest` and `coverScale` (see `morphFrame`) and the
  * `direction` its shadow falls in: its eased `lift` (0 shrunk to 1 full
- * size), scale, the video's corner radius, and the shadow's
+ * size), scale, the video's corner radius, and the shadow's opacity,
  * transform and transform origin. Shared by the reveal prototype and the
  * prototypes built from it, so they move the same way.
  */
@@ -104,6 +112,9 @@ export function revealLook(
   const shadowShift =
     settings.outShadowDistance +
     (settings.shadowDistance - settings.outShadowDistance) * lift;
+  const shadowOpacity =
+    settings.outShadowOpacity +
+    (settings.shadowOpacity - settings.outShadowOpacity) * lift;
   const shadowStretch =
     settings.outShadowStretch + (1 - settings.outShadowStretch) * lift;
   return {
@@ -112,6 +123,7 @@ export function revealLook(
     // Both the placeholder's and the cover scale shrink the radius, so
     // undo them.
     cornerRadius: CORNER_RADIUS / (coverScale * scale),
+    shadowOpacity,
     shadowTransform: `translate(${dx * shadowShift}px, ${dy * shadowShift}px) scaleY(${shadowStretch})`,
     // Stretch from the edge nearest the light: the top when the shadow
     // falls straight down, the bottom when straight up, and in between

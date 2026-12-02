@@ -71,6 +71,8 @@ $corner-radius: 5px;
 // - `--video-cover` scales the video inside the clip so the morph is always
 //   uncovering it.
 // - `--video-radius` rounds the corners so they look the same at any scale.
+// - `--shadow-motion-opacity` shades the shadow, in place of
+//   `--shadow-opacity`.
 // - `--shadow-transform` and `--shadow-origin` move the shadow.
 .video {
   --corner-radius: var(--video-radius, #{$corner-radius});
@@ -111,7 +113,9 @@ $corner-radius: 5px;
     width: 100%;
     height: 100%;
     border-radius: var(--corner-radius);
-    background: rgb(0 0 0 / var(--shadow-opacity));
+    background: rgb(
+      0 0 0 / var(--shadow-motion-opacity, var(--shadow-opacity))
+    );
     transform: var(--cover);
   }
 }
