@@ -70,17 +70,35 @@ $corner-radius: 5px;
     display: block;
     width: 100%;
     height: auto;
-    border-radius: $corner-radius;
+    border-radius: var(--corner-radius);
     // Shows until the poster loads.
     background: #999;
   }
 }
 
-// A copy of the video's outline behind it, offset away from the light.
+// Scales the video and its shadow about their centre, from `--video-scale`,
+// which `VideoMotion` sets on the video or an ancestor. The video's own box keeps its
+// size, so measuring it doesn't feed back into the scale. The corners are
+// rounded by the radius over the scale, so they look the same at any size.
+.scaler {
+  --corner-radius: calc(#{$corner-radius} / var(--video-scale, 1));
+
+  position: relative;
+  transform: scale(var(--video-scale, 1));
+}
+
+// A copy of the video's outline behind it, offset away from the light. At
+// rest it falls straight across; `VideoMotion` moves it by setting the
+// `--shadow-*` properties on the video or an ancestor.
 .shadow {
   position: absolute;
   inset: 0;
-  border-radius: $corner-radius;
+  border-radius: var(--corner-radius);
   background: rgb(0 0 0 / var(--shadow-opacity));
-  transform: translateX(var(--shadow-distance));
+  transform: translate(
+      var(--shadow-x, var(--shadow-distance)),
+      var(--shadow-y, 0px)
+    )
+    scaleY(var(--shadow-stretch, 1));
+  transform-origin: var(--shadow-origin, 50% 50%);
 }

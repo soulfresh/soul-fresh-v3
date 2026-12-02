@@ -8,14 +8,12 @@ import { useMorphShape } from "../../MorphingRect";
 import { toClipPolygon, type Point } from "../morph/morph";
 import { PointsOverlay } from "../../PointsOverlay";
 
+import { OUT_SCALE } from "./revealMotion";
 import type { VideoSource } from "./videoSources";
 import styles from "./reveal.module.scss";
 
 /** The video's opacity at its shrunk ("out") size. */
 const OUT_OPACITY = 0.5;
-
-/** The placeholder's scale while at most half of it is on screen. */
-const OUT_SCALE = 0.5;
 
 /** Corner radius of the video on screen, in px, whatever its scale. */
 const CORNER_RADIUS = 5;

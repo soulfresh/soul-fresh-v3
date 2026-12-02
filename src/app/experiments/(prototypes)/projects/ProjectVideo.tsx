@@ -41,21 +41,23 @@ export function ProjectVideo({ item, settings, id }: Props) {
         } as React.CSSProperties
       }
     >
-      <div className={styles.shadow} aria-hidden />
-      <video
-        width={width}
-        height={height}
-        poster={poster}
-        aria-label={name}
-        muted
-        loop
-        playsInline
-        preload="metadata"
-      >
-        {sources.map((source) => (
-          <source key={source.src} src={source.src} type={source.type} />
-        ))}
-      </video>
+      <div className={styles.scaler}>
+        <div className={styles.shadow} aria-hidden />
+        <video
+          width={width}
+          height={height}
+          poster={poster}
+          aria-label={name}
+          muted
+          loop
+          playsInline
+          preload="metadata"
+        >
+          {sources.map((source) => (
+            <source key={source.src} src={source.src} type={source.type} />
+          ))}
+        </video>
+      </div>
     </div>
   );
 }

@@ -32,11 +32,13 @@ $inset-breakpoint: 650px;
 }
 
 // The title over the video and the details under it, as wide as the video
-// so they line up with its left edge.
+// so they line up with its left edge. A container, so the title can find
+// the video's centre from its width (`cqw`).
 .project {
   // How far the title and details are inset from the left.
   --inset-x: 0px;
 
+  container-type: inline-size;
   display: flex;
   flex-direction: column;
   align-items: flex-start;
@@ -89,9 +91,18 @@ $inset-breakpoint: 650px;
 // the background behind it.
 // Padded below by `--title-gap`, set inline, so it sits that far above the
 // video.
+// Shrinks and grows with the video, from `--video-scale`, which
+// `VideoMotion` sets on the project, about the video's centre: half the
+// project's width across, less the title's inset, and half the video's
+// height below the title, which ends at the video's top. So the title
+// stays the same distance above the video, and its clip stays at the
+// video's top edge.
 .title {
   margin: 0 0 0 var(--inset-x);
   padding-bottom: var(--title-gap);
+  transform: scale(var(--video-scale, 1));
+  transform-origin: calc(50cqw - var(--inset-x))
+    calc(100% + 50cqw / var(--aspect));
   font-size: clamp(2.5rem, 8vw, 5rem);
   line-height: 1;
   fill: #fff;
