@@ -22,8 +22,8 @@ const project = visibleProjects.find((p) => p.preview?.type === "video");
  * it, or beside it on large screens, as on the homepage, all lined up
  * with the video's left edge, with a window's height of space
  * above and below it so it scrolls fully into and out of view. Once
- * mounted, the video shrinks and grows, and its shadow moves, as the
- * reveal prototype's do, without the morph, and the details trail the
+ * mounted, the video morphs, shrinks and grows, and its shadow moves, as
+ * the reveal prototype's do, and the details trail the
  * scroll on springs. A solid
  * background stands in for the gradient.
  */
@@ -55,6 +55,8 @@ export default function DetailsExperiment() {
           <VideoMotion
             videoId={videoId}
             scopeId={projectId}
+            width={item.width}
+            height={item.height}
             settings={PRESETS[0]}
           />
           <ProjectDetails project={project} />

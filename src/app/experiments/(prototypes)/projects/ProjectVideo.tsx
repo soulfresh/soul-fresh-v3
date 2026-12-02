@@ -25,7 +25,8 @@ interface Props {
  * A project video at rest: fully revealed, as large as it fits up to its
  * natural size, with its shadow falling straight across from the light at
  * the left of the viewport, as it does once the video is centred in the
- * window.
+ * window. Built like the reveal prototype's `RevealVideo`, so `VideoMotion`
+ * can morph, scale and shade it the same way through custom properties.
  */
 export function ProjectVideo({ item, settings, id }: Props) {
   const { width, height, sources, poster, name } = item;
@@ -42,21 +43,25 @@ export function ProjectVideo({ item, settings, id }: Props) {
       }
     >
       <div className={styles.scaler}>
-        <div className={styles.shadow} aria-hidden />
-        <video
-          width={width}
-          height={height}
-          poster={poster}
-          aria-label={name}
-          muted
-          loop
-          playsInline
-          preload="metadata"
-        >
-          {sources.map((source) => (
-            <source key={source.src} src={source.src} type={source.type} />
-          ))}
-        </video>
+        <div className={styles.shadow} aria-hidden>
+          <div />
+        </div>
+        <div className={styles.clip}>
+          <video
+            width={width}
+            height={height}
+            poster={poster}
+            aria-label={name}
+            muted
+            loop
+            playsInline
+            preload="metadata"
+          >
+            {sources.map((source) => (
+              <source key={source.src} src={source.src} type={source.type} />
+            ))}
+          </video>
+        </div>
       </div>
     </div>
   );

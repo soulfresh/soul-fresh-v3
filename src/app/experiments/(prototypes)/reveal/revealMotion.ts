@@ -1,3 +1,4 @@
+import { easings, type EasingName } from "../../easings";
 import type { Point } from "../morph/morph";
 
 /**
@@ -58,3 +59,68 @@ export function morphProgress(visible: number): number {
 
 /** A placeholder's scale while at most half of it is on screen. */
 export const OUT_SCALE = 0.5;
+
+/** The video's opacity at its shrunk ("out") size. */
+export const OUT_OPACITY = 0.5;
+
+/** Corner radius of the video on screen, in px, whatever its scale. */
+export const CORNER_RADIUS = 5;
+
+/** How a placeholder moves as it comes into view, besides its morph. */
+export interface LookSettings {
+  /** Eases the placeholder's scale as it scrolls into view. */
+  scaleEasing: EasingName;
+  /**
+   * How far the shadow falls from the video at full size and when shrunk,
+   * in px before the placeholder's scale. It moves between the two as the
+   * placeholder scales, so a shorter distance when shrunk makes the
+   * placeholder seem to sink towards its shadow as it moves away.
+   */
+  shadowDistance: number;
+  outShadowDistance: number;
+  /**
+   * How much the shadow is stretched vertically when shrunk, away from the
+   * light; 1 leaves it unstretched. It eases back to 1 as the placeholder
+   * scales up, so the shadow spreads as the placeholder moves away from the
+   * light.
+   */
+  outShadowStretch: number;
+}
+
+/**
+ * How a placeholder looks at `progress` (0 full size, 1 shrunk), given its
+ * morph's `furthest` and `coverScale` (see `morphFrame`) and the
+ * `direction` its shadow falls in: its eased `lift` (0 shrunk to 1 full
+ * size), scale, the video's opacity and corner radius, and the shadow's
+ * transform and transform origin. Shared by the reveal prototype and the
+ * prototypes built from it, so they move the same way.
+ */
+export function revealLook(
+  progress: number,
+  { furthest, coverScale }: { furthest: number; coverScale: number },
+  [dx, dy]: Point,
+  settings: LookSettings,
+) {
+  // Eased from shrunk (0) to full size (1), the reverse of `progress`.
+  const lift = easings[settings.scaleEasing](1 - progress);
+  const scale = OUT_SCALE + (1 - OUT_SCALE) * lift;
+  const shadowShift =
+    settings.outShadowDistance +
+    (settings.shadowDistance - settings.outShadowDistance) * lift;
+  const shadowStretch =
+    settings.outShadowStretch + (1 - settings.outShadowStretch) * lift;
+  return {
+    lift,
+    scale,
+    videoOpacity: 1 - (1 - OUT_OPACITY) * furthest,
+    // Both the placeholder's and the cover scale shrink the radius, so
+    // undo them.
+    cornerRadius: CORNER_RADIUS / (coverScale * scale),
+    shadowTransform: `translate(${dx * shadowShift}px, ${dy * shadowShift}px) scaleY(${shadowStretch})`,
+    // Stretch from the edge nearest the light: the top when the shadow
+    // falls straight down, the bottom when straight up, and in between
+    // otherwise, so the anchor slides rather than jumps as the placeholder
+    // passes the light.
+    shadowOrigin: `50% ${50 * (1 - dy)}%`,
+  };
+}

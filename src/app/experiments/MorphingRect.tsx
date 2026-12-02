@@ -60,34 +60,51 @@ export interface MorphState {
   furthest: number;
 }
 
+/** The settings that decide a morph's outlines. */
+export type OutlineSettings = Pick<
+  MorphSettings,
+  "pointCount" | "spacing" | "seed"
+>;
+
+/** A rectangle's full-size outline and the shrunk one it morphs to. */
+export interface MorphOutlines {
+  large: Shape;
+  small: Shape;
+}
+
 /**
- * The shape of a `width` x `height` rectangle that shrinks to half size as
- * `progress` goes from 0 to 1, its points moving on the stretch
- * experiment's staggered timeline. Extra points beyond the corners sit at
- * seeded random positions around the outline, offset by `seedOffset`.
+ * The outlines of a `width` x `height` rectangle at full size and shrunk to
+ * half size about its centre. Extra points beyond the corners sit at seeded
+ * random positions around the outline, offset by `seedOffset`. Only the
+ * point count, spacing and seed matter, so they can be kept while those
+ * stay the same.
  */
-export function useMorphShape(
+export function morphOutlines(
   width: number,
   height: number,
+  { pointCount, spacing, seed }: OutlineSettings,
+  seedOffset = 0,
+): MorphOutlines {
+  const extras = placePoints(
+    pointCount - MIN_POINTS,
+    spacing / 100,
+    width,
+    height,
+    seededRandom(seed + seedOffset),
+  );
+  const large = rectangle(width, height, extras);
+  return { large, small: scale(large, SHRINK, [width / 2, height / 2]) };
+}
+
+/**
+ * The shape between `outlines` at `progress`, 0 full size to 1 shrunk, its
+ * points moving on the stretch experiment's staggered timeline.
+ */
+export function morphFrame(
+  { large, small }: MorphOutlines,
   progress: number,
   settings: MorphSettings,
-  seedOffset = 0,
 ): MorphState {
-  const { pointCount, spacing, seed } = settings;
-
-  // The full-size rectangle and the shrunk one it morphs to.
-  const [large, small] = React.useMemo(() => {
-    const extras = placePoints(
-      pointCount - MIN_POINTS,
-      spacing / 100,
-      width,
-      height,
-      seededRandom(seed + seedOffset),
-    );
-    const full = rectangle(width, height, extras);
-    return [full, scale(full, SHRINK, [width / 2, height / 2])];
-  }, [pointCount, spacing, seed, seedOffset, width, height]);
-
   const options = {
     angle: settings.angle,
     pointDuration: settings.pointDuration,
@@ -102,6 +119,26 @@ export function useMorphShape(
     coverScale: 1 - (1 - SHRINK) * furthest,
     furthest,
   };
+}
+
+/**
+ * `morphFrame` for a `width` x `height` rectangle, keeping its outlines
+ * while their settings stay the same.
+ */
+export function useMorphShape(
+  width: number,
+  height: number,
+  progress: number,
+  settings: MorphSettings,
+  seedOffset = 0,
+): MorphState {
+  const { pointCount, spacing, seed } = settings;
+  const outlines = React.useMemo(
+    () =>
+      morphOutlines(width, height, { pointCount, spacing, seed }, seedOffset),
+    [pointCount, spacing, seed, seedOffset, width, height],
+  );
+  return morphFrame(outlines, progress, settings);
 }
 
 /**
