@@ -1,0 +1,57 @@
+"use client";
+
+import { useEnhanced } from "../../NoJsToggle";
+
+import { ProjectTitle } from "./ProjectTitle";
+import { useProjectSettings } from "./ProjectSettings";
+import { ScrollSpring } from "./ScrollSpring";
+import { VideoMotion } from "./VideoMotion";
+
+/**
+ * A project's motion, with the settings of the `ProjectSettings` around
+ * it: its title, rising with the intro preset's tagline motion (the server
+ * renders the first preset's), the video's motion and shadow from the
+ * reveal preset, and the springs the details in `scopeId` trail the scroll
+ * on, where its CSS turns them on.
+ *
+ * `width` and `height` are the video's natural size, for its morph.
+ */
+export function ProjectMotion({
+  name,
+  videoId,
+  scopeId,
+  width,
+  height,
+}: {
+  name: string;
+  /** The video the title rises over. */
+  videoId: string;
+  /** The project, which holds the details. */
+  scopeId: string;
+  width: number;
+  height: number;
+}) {
+  const { introPreset, tagline, reveal, spring } = useProjectSettings();
+  const { enhanced } = useEnhanced();
+
+  return (
+    <>
+      {/* Keyed by preset, so choosing one rises afresh. */}
+      <ProjectTitle
+        key={introPreset}
+        name={name}
+        videoId={videoId}
+        motion={tagline}
+        enhanced={enhanced}
+      />
+      <VideoMotion
+        videoId={videoId}
+        scopeId={scopeId}
+        width={width}
+        height={height}
+        settings={reveal}
+      />
+      <ScrollSpring scopeId={scopeId} spring={spring} />
+    </>
+  );
+}

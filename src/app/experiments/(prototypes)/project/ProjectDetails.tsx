@@ -1,6 +1,6 @@
 import type { Project } from "@/app/data";
 
-import styles from "./details.module.scss";
+import styles from "./project.module.scss";
 
 /**
  * A project's company, roles, team, tools, clients, description and links,

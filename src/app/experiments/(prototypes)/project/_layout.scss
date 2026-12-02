@@ -1,0 +1,28 @@
+// The project's breakpoints, and the side padding a page of projects needs
+// around them, for the pages that show projects to share.
+
+// From this width the details sit to the right of the video, as on the
+// homepage, rather than under it.
+$details-beside: 1200px;
+$details-width: 22rem;
+// Less than the shadow's distance, so the details overlap the shadow and
+// it seems to pass behind them.
+$details-gap: 2rem;
+// How far the title and details are inset from the video's edge. The title
+// is inset from its left edge; the details are too when under it, and down
+// from its top when beside it. Below $inset-breakpoint there's too little
+// room, so nothing is inset from the left.
+// Below it, the details also stop trailing the scroll on a spring, as on a
+// small screen there's already a lot moving, and fading in with the video,
+// and the page's side padding halves, so the content isn't squeezed.
+$details-inset: 2rem;
+$inset-breakpoint: 650px;
+
+// The side padding around a page's projects, halved on small screens.
+@mixin side-padding {
+  padding-inline: 2rem;
+
+  @media (min-width: $inset-breakpoint) {
+    padding-inline: 4rem;
+  }
+}

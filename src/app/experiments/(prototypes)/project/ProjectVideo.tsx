@@ -2,7 +2,7 @@ import type { RevealSettings } from "../reveal/settings";
 import type { RevealItem } from "../reveal/RevealPrototype";
 import { restingShadow } from "../reveal/revealMotion";
 
-import styles from "./projects.module.scss";
+import styles from "./project.module.scss";
 
 /**
  * The custom properties `styles.sized` sizes a video's box from, for

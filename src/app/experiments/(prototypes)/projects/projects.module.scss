@@ -1,10 +1,5 @@
 @use 'variables' as *;
-
-// The most of the window's height a video may take, so the whole of it can
-// be on screen at once, which is when it's fully revealed.
-$max-video-height: 80svh;
-// Corner radius of the videos and their shadows.
-$corner-radius: 5px;
+@use '../project/layout';
 
 // Positioned so the gradient covers the full scrolling height. Clips the
 // shadows, which fall past the window's right edge on narrow screens,
@@ -34,103 +29,20 @@ $corner-radius: 5px;
   white-space: nowrap;
 }
 
-// One video per project, stacked and centred, with room around each to
+// One project per item, stacked and centred, with room around each to
 // scroll through them. The gap comes from the preset, inline.
 .list {
+  @include layout.side-padding;
+
   display: flex;
   flex-direction: column;
   align-items: center;
   gap: var(--gap);
   margin: 0;
-  padding: 25vh 4rem;
+  padding-block: 25vh;
   list-style: none;
 
   li {
     display: contents;
-  }
-}
-
-// As wide as fits: the container's width, or `--available` if set, the
-// video's natural width, or the width at which its height reaches
-// $max-video-height. `--width` and `--aspect` come from the video, inline
-// (see `videoSizeVars`).
-.sized {
-  width: min(
-    var(--available, 100%),
-    var(--width),
-    #{$max-video-height} * var(--aspect)
-  );
-}
-
-// The reveal's motion, as `VideoMotion` sets it on the video or an
-// ancestor; without it, the video is at rest:
-// - `--video-scale` scales the video and its shadow about their centre.
-//   The video's own box keeps its size, so measuring it doesn't feed back
-//   into the scale.
-// - `--video-clip` clips both to the morphing shape.
-// - `--video-cover` scales the video inside the clip so the morph is always
-//   uncovering it.
-// - `--video-radius` rounds the corners so they look the same at any scale.
-// - `--shadow-motion-opacity` shades the shadow, in place of
-//   `--shadow-opacity`.
-// - `--shadow-transform` moves and sizes the shadow, in place of
-//   `--shadow-rest`.
-.video {
-  --corner-radius: var(--video-radius, #{$corner-radius});
-  --cover: scale(var(--video-cover, 1));
-
-  position: relative;
-}
-
-// The shadow and the video each scale in their own layer, so the video can
-// sit above things nearby, such as text, while its shadow stays below them.
-.scaler {
-  transform: scale(var(--video-scale, 1));
-}
-
-// The shadow's layer, over the video's box, below anything after it.
-.behind {
-  position: absolute;
-  inset: 0;
-}
-
-// The video's layer, in the flow, above anything near it.
-.front {
-  position: relative;
-  z-index: 1;
-}
-
-// A copy of the clip shape behind the video, offset away from the light,
-// with a box inside scaled and rounded like the video so the corners match.
-// At rest it falls as the light casts it with the video centred.
-.shadow {
-  position: absolute;
-  inset: 0;
-  clip-path: var(--video-clip, none);
-  transform: var(--shadow-transform, var(--shadow-rest));
-
-  div {
-    width: 100%;
-    height: 100%;
-    border-radius: var(--corner-radius);
-    background: rgb(
-      0 0 0 / var(--shadow-motion-opacity, var(--shadow-opacity))
-    );
-    transform: var(--cover);
-  }
-}
-
-// Clipped to the morphing shape.
-.clip {
-  clip-path: var(--video-clip, none);
-
-  video {
-    display: block;
-    width: 100%;
-    height: auto;
-    border-radius: var(--corner-radius);
-    transform: var(--cover);
-    // Shows until the poster loads.
-    background: #999;
   }
 }

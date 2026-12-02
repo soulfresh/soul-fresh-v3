@@ -10,7 +10,7 @@ import type { Point } from "../morph/morph";
 import { OUT_SCALE } from "../reveal/revealMotion";
 import { toPathData } from "../stretch/stretch";
 
-import styles from "./details.module.scss";
+import styles from "./project.module.scss";
 
 const FONT = calSans400;
 // Layout units per em. Paths are rounded to 0.01 units, so this keeps the

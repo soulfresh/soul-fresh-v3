@@ -1,0 +1,59 @@
+import type { Project as ProjectData } from "@/app/data";
+
+import type { RevealItem } from "../reveal/RevealPrototype";
+import { posterFrame, videoSources } from "../reveal/videoSources";
+import { videoSize } from "../reveal/videoSize";
+
+import { PRESETS } from "./presets";
+import { ProjectDetails } from "./ProjectDetails";
+import { ProjectMotion } from "./ProjectMotion";
+import { ProjectVideo, videoSizeVars } from "./ProjectVideo";
+
+import styles from "./project.module.scss";
+
+/**
+ * A project as the homepage will show it: its title over its video, and
+ * its details under it, or beside it on large screens, as on the current
+ * homepage, all lined up with the video's left edge. The details and
+ * projects prototypes both show projects with this, so they look and move
+ * the same.
+ *
+ * The server renders it at rest, with the first reveal preset's shadow.
+ * Once mounted, the title rises over the video, the video morphs, shrinks
+ * and grows, and its shadow moves, as the reveal prototype's do, and the
+ * details trail the scroll on springs, all with the settings of the
+ * `ProjectSettings` it must be inside.
+ *
+ * `project` must have a video preview, and there must be a reveal preset.
+ */
+export function Project({ project }: { project: ProjectData }) {
+  const projectId = `${project.id}-project`;
+  const videoId = `${project.id}-video`;
+  const item: RevealItem = {
+    id: project.id,
+    name: project.name,
+    ...videoSize(project),
+    sources: videoSources(project),
+    poster: posterFrame(project),
+  };
+
+  return (
+    <article
+      id={projectId}
+      className={`${styles.project} ${styles.sized}`}
+      style={videoSizeVars(item)}
+    >
+      <ProjectMotion
+        name={item.name}
+        videoId={videoId}
+        scopeId={projectId}
+        width={item.width}
+        height={item.height}
+      />
+      <div className={styles.media}>
+        <ProjectVideo item={item} settings={PRESETS[0]} id={videoId} />
+        <ProjectDetails project={project} />
+      </div>
+    </article>
+  );
+}
