@@ -2,7 +2,7 @@
 
 import React from "react";
 
-import { shapePoints, toPathData } from "@/app/experiments/(prototypes)/stretch/stretch";
+import { toPathData } from "@/app/experiments/(prototypes)/stretch/stretch";
 import { visibleProjects } from "@/app/projects";
 import { BackgroundGradient } from "@/components/background-gradient";
 import { logos, placeLogo, type PlacedGlyph } from "@/logos";
@@ -13,14 +13,12 @@ import panelStyles from "../../panel.module.scss";
 import { PresetControls } from "../../PresetControls";
 import { Range } from "../../Range";
 
-import { cornerTransform } from "./corner";
+import { cornerTransform, entranceDistances, logoFrame } from "./logoMotion";
 import {
   PhaseControls,
   phaseSeconds,
-  phaseStagger,
   type PhaseSettings,
 } from "./PhaseControls";
-import { offset, stretchWord } from "./stretchWord";
 import { DEFAULT_TAGLINE, Tagline, TaglineControls } from "./Tagline";
 import type { IntroSettings } from "./settings";
 import { useTimeline } from "./useTimeline";
@@ -220,61 +218,25 @@ export function IntroPrototype() {
   const windowLeft = box.x + box.width / 2 - windowSize.width / fit / 2;
   const windowBottom = box.y + box.height / 2 + windowSize.height / fit / 2;
 
-  // Each word starts just past its window edge, then stretches home.
-  const soulPoints = placed.soul.flatMap((glyph) => shapePoints(glyph.shape));
-  const soulDistance = Math.max(...soulPoints.map(([x]) => x)) - windowLeft;
-  const freshPoints = placed.fresh.flatMap((glyph) => shapePoints(glyph.shape));
-  const freshDistance =
-    windowBottom - Math.min(...freshPoints.map(([, y]) => y));
-
-  // The entrance: each word from offscreen to home. "Fresh" starts
-  // `freshDelay` after "Soul".
-  const entranceElapsed = entrance.progress * phaseSeconds(entranceSettings);
-  const entranceStagger = phaseStagger(entranceSettings);
-  const soulIn = stretchWord(
-    offset(placed.soul, 0, soulDistance),
-    placed.soul,
-    entranceSettings.soul,
-    entranceElapsed,
-    entranceSettings.seconds,
-    { ...entranceStagger, angle: 0, distance: soulDistance },
-  );
-  const freshIn = stretchWord(
-    offset(placed.fresh, 270, freshDistance),
-    placed.fresh,
-    entranceSettings.fresh,
-    entranceElapsed - entranceSettings.freshDelay,
-    entranceSettings.seconds,
-    { ...entranceStagger, angle: 270, distance: freshDistance },
-  );
-
-  // The corner move, from wherever the entrance has each point.
-  const toCorner = {
-    ...phaseStagger(cornerSettings),
-    ...cornerTransform({
-      bounds: placed.bounds,
-      box,
-      window: windowSize,
-      height: cornerHeight,
-      margin: cornerMargin,
+  // The corner's top-left, `cornerMargin` in from the window's, in logo
+  // coordinates.
+  const geometry = {
+    ...entranceDistances(placed, windowLeft, windowBottom),
+    corner: cornerTransform(placed.bounds, {
+      x: box.x + box.width / 2 + (cornerMargin - windowSize.width / 2) / fit,
+      y: box.y + box.height / 2 + (cornerMargin - windowSize.height / 2) / fit,
+      height: cornerHeight / fit,
     }),
   };
-  const cornerElapsed = corner.progress * phaseSeconds(cornerSettings);
-  const soul = stretchWord(
-    soulIn,
-    placed.soul,
-    cornerSettings.soul,
-    cornerElapsed,
-    cornerSettings.seconds,
-    toCorner,
-  );
-  const fresh = stretchWord(
-    freshIn,
-    placed.fresh,
-    cornerSettings.fresh,
-    cornerElapsed - cornerSettings.freshDelay,
-    cornerSettings.seconds,
-    toCorner,
+  const { soul, fresh } = logoFrame(
+    placed,
+    {
+      entrance: entranceSettings,
+      corner: cornerSettings,
+      entranceProgress: entrance.progress,
+      cornerProgress: corner.progress,
+    },
+    geometry,
   );
 
   return (
