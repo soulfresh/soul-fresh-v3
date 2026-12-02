@@ -15,8 +15,8 @@ $details-gap: 2rem;
 // from its top when beside it. Below $inset-breakpoint there's too little
 // room, so nothing is inset from the left.
 // Below it, the details also stop trailing the scroll on a spring, as on a
-// small screen there's already a lot moving, and the page's side padding
-// halves, so the content isn't squeezed.
+// small screen there's already a lot moving, and fading in with the video,
+// and the page's side padding halves, so the content isn't squeezed.
 $details-inset: 2rem;
 $inset-breakpoint: 650px;
 
@@ -159,9 +159,13 @@ $inset-breakpoint: 650px;
 }
 
 // Each group fades in as the video grows, by `--video-lift`, which
-// `VideoMotion` sets on the project. Without it the group is fully opaque.
+// `VideoMotion` sets on the project. Without it, or below
+// $inset-breakpoint, where the details sit under the video and the fade
+// would hide them before they're legible, the group is fully opaque.
 .group {
-  opacity: var(--video-lift, 1);
+  @media (min-width: $inset-breakpoint) {
+    opacity: var(--video-lift, 1);
+  }
 }
 
 // The white box behind each detail, as wide as its text. A block rather
