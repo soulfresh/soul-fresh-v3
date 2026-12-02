@@ -19,7 +19,6 @@ import {
   fromLight,
   morphProgress,
   revealLook,
-  shadowDirection,
   visibleFraction,
 } from "../reveal/revealMotion";
 import type { RevealSettings } from "../reveal/settings";
@@ -29,10 +28,9 @@ import type { RevealSettings } from "../reveal/settings";
  * moves its placeholders, with the same shared maths, so tuning the reveal
  * tunes this too. As the video comes fully into view it grows from half
  * size and its clip morphs from the shrunk rectangle to the full video.
- * Its shadow falls away from a light at
- * the left of the window, halfway down, so it turns up or down as the
- * video scrolls past, and lengthens, lightens and unstretches as the video
- * grows.
+ * Its shadow is cast by a point light above the page, so it falls away
+ * from the light and passes smoothly under the video as the video passes
+ * it, and falls further and lightens as the video grows and rises.
  * Each time the video is fully revealed it picks a new point count, layout
  * and direction, so its next morph moves differently. Renders nothing.
  *
@@ -48,8 +46,7 @@ import type { RevealSettings } from "../reveal/settings";
  * for anything that fades with it.
  *
  * The server renders the video at rest: full size and unclipped, with its
- * shadow straight across at `shadowDistance`, as it is when the video is
- * centred in the window. This only sets the custom properties the video's
+ * shadow as the light casts it when the video is centred in the window. This only sets the custom properties the video's
  * CSS reads, once enhanced and without reduced motion, so it stays at rest
  * otherwise.
  */
@@ -104,13 +101,8 @@ export function VideoMotion({
       const look = revealLook(
         progress,
         shape,
-        shadowDirection(fromLight(video), settings.shadowTilt),
-        {
-          ...settings,
-          outShadowStretch: settings.stretchShadow
-            ? settings.outShadowStretch
-            : 1,
-        },
+        fromLight(video, [settings.lightX, settings.lightY]),
+        settings,
       );
       const vars = {
         "--video-lift": `${look.lift}`,
@@ -120,7 +112,6 @@ export function VideoMotion({
         "--video-radius": `${look.cornerRadius}px`,
         "--shadow-motion-opacity": `${look.shadowOpacity}`,
         "--shadow-transform": look.shadowTransform,
-        "--shadow-origin": look.shadowOrigin,
       };
       for (const [name, value] of Object.entries(vars)) {
         scope.style.setProperty(name, value);
@@ -160,5 +151,4 @@ const MOTION_VARS = [
   "--video-radius",
   "--shadow-motion-opacity",
   "--shadow-transform",
-  "--shadow-origin",
 ];

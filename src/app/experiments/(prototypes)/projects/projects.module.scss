@@ -73,7 +73,8 @@ $corner-radius: 5px;
 // - `--video-radius` rounds the corners so they look the same at any scale.
 // - `--shadow-motion-opacity` shades the shadow, in place of
 //   `--shadow-opacity`.
-// - `--shadow-transform` and `--shadow-origin` move the shadow.
+// - `--shadow-transform` moves and sizes the shadow, in place of
+//   `--shadow-rest`.
 .video {
   --corner-radius: var(--video-radius, #{$corner-radius});
   --cover: scale(var(--video-cover, 1));
@@ -101,13 +102,12 @@ $corner-radius: 5px;
 
 // A copy of the clip shape behind the video, offset away from the light,
 // with a box inside scaled and rounded like the video so the corners match.
-// At rest it falls straight across.
+// At rest it falls as the light casts it with the video centred.
 .shadow {
   position: absolute;
   inset: 0;
   clip-path: var(--video-clip, none);
-  transform: var(--shadow-transform, translateX(var(--shadow-distance)));
-  transform-origin: var(--shadow-origin, 50% 50%);
+  transform: var(--shadow-transform, var(--shadow-rest));
 
   div {
     width: 100%;

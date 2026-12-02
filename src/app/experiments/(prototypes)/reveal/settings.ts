@@ -16,16 +16,18 @@ export interface RevealSettings {
   shadowOpacity: number;
   /** The shadow's opacity when shrunk, 0–1. */
   outShadowOpacity: number;
-  /** How far the shadow falls at full size, in px. */
-  shadowDistance: number;
-  /** How far the shadow falls when shrunk, in px. */
-  outShadowDistance: number;
-  /** Scales how far shadows turn up or down. */
-  shadowTilt: number;
-  /** Stretch the shadow vertically when shrunk. */
-  stretchShadow: boolean;
-  /** The shadow's vertical stretch when shrunk, used only with `stretchShadow`. */
-  outShadowStretch: number;
+  /**
+   * Where the light that casts the shadows is over the page, as fractions
+   * of the viewport's width and height; it may sit outside it.
+   */
+  lightX: number;
+  lightY: number;
+  /** How high the light is above the page, in px. */
+  lightHeight: number;
+  /** How high the placeholders float above the page at full size, in px. */
+  elevation: number;
+  /** How high the placeholders float above the page when shrunk, in px. */
+  outElevation: number;
 }
 
 export interface RevealPreset extends RevealSettings {
@@ -43,9 +45,9 @@ export const DEFAULT_SETTINGS: RevealSettings = {
   gap: 16,
   shadowOpacity: 0.17,
   outShadowOpacity: 0.3,
-  shadowDistance: 80,
-  outShadowDistance: 12,
-  shadowTilt: 4,
-  stretchShadow: true,
-  outShadowStretch: 1.5,
+  lightX: 0,
+  lightY: 0.5,
+  lightHeight: 1200,
+  elevation: 120,
+  outElevation: 20,
 };
