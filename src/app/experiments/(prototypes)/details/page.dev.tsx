@@ -5,7 +5,6 @@ import { posterFrame, videoSources } from "../reveal/videoSources";
 import { videoSize } from "../reveal/videoSize";
 import { PRESETS } from "../projects/presets";
 import { ProjectVideo, videoSizeVars } from "../projects/ProjectVideo";
-import { VideoMotion } from "../projects/VideoMotion";
 import projectStyles from "../projects/projects.module.scss";
 
 import { DetailsMotion } from "./DetailsMotion";
@@ -21,9 +20,11 @@ const project = visibleProjects.find((p) => p.preview?.type === "video");
  * its video at rest, as in the projects prototype, and its details under
  * it, or beside it on large screens, as on the homepage, all lined up
  * with the video's left edge, with a window's height of space
- * above and below it so it scrolls fully into and out of view. Once
+ * above and below it so it scrolls fully into and out of view. The server
+ * renders the video at rest with the first reveal preset's shadow. Once
  * mounted, the video morphs, shrinks and grows, and its shadow moves, as
- * the reveal prototype's do, and the details trail the
+ * the reveal prototype's do with the reveal preset chosen in the panel,
+ * and the details trail the
  * scroll on springs. A solid
  * background stands in for the gradient.
  */
@@ -49,16 +50,15 @@ export default function DetailsExperiment() {
         className={`${styles.project} ${projectStyles.sized}`}
         style={videoSizeVars(item)}
       >
-        <DetailsMotion name={item.name} videoId={videoId} scopeId={projectId} />
+        <DetailsMotion
+          name={item.name}
+          videoId={videoId}
+          scopeId={projectId}
+          width={item.width}
+          height={item.height}
+        />
         <div className={styles.media}>
           <ProjectVideo item={item} settings={PRESETS[0]} id={videoId} />
-          <VideoMotion
-            videoId={videoId}
-            scopeId={projectId}
-            width={item.width}
-            height={item.height}
-            settings={PRESETS[0]}
-          />
           <ProjectDetails project={project} />
         </div>
       </article>
