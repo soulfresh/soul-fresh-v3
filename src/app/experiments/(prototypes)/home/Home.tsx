@@ -35,13 +35,21 @@ import styles from "./home.module.scss";
  */
 export function Home() {
   const [preset, setPreset] = React.useState(PRESETS[0]);
-  // Hydrated, so JavaScript animates the logo instead of the CSS swapping
-  // it. False on the server and while hydrating, true after.
-  const enhanced = React.useSyncExternalStore(
+  // False on the server and while hydrating, true after.
+  const hydrated = React.useSyncExternalStore(
     noSubscribe,
     () => true,
     () => false,
   );
+  // The panel's No JS, which shows the page as it is without JavaScript.
+  const jsOff = React.useSyncExternalStore(
+    noSubscribe,
+    () => new URLSearchParams(window.location.search).get(JS_PARAM) === "off",
+    () => false,
+  );
+  // JavaScript animates the logo and tagline instead of the CSS swapping
+  // the logos.
+  const enhanced = hydrated && !jsOff;
   const cornerRef = React.useRef<SVGSVGElement>(null);
   // Text in any Google font instead of the SVG tagline.
   const [fontTester, setFontTester] = React.useState(false);
@@ -100,6 +108,14 @@ export function Home() {
       </main>
 
       <Panel>
+        <label className={panelStyles.checkbox}>
+          <input
+            type="checkbox"
+            checked={jsOff}
+            onChange={(e) => toggleJs(e.target.checked)}
+          />
+          No JS
+        </label>
         <label className={panelStyles.field}>
           Preset
           <select
@@ -130,5 +146,17 @@ export function Home() {
   );
 }
 
-// Whether the page is hydrated never changes, so there's nothing to watch.
+// Neither hydration nor the URL's query changes without a reload, so
+// there's nothing to watch.
 const noSubscribe = () => () => {};
+
+/** The query parameter that, set to "off", shows the page without its JS. */
+const JS_PARAM = "js";
+
+/** Reload with the page's JavaScript on or off. */
+function toggleJs(off: boolean) {
+  const url = new URL(window.location.href);
+  if (off) url.searchParams.set(JS_PARAM, "off");
+  else url.searchParams.delete(JS_PARAM);
+  window.location.assign(url);
+}
