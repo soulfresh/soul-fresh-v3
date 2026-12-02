@@ -76,11 +76,17 @@ export function layoutLines() {
 }
 
 /**
- * One line's letters as it rises into its slot, `ref`, one slot height
- * (`slot`) tall. A rising line waits a slot below, so the slot's clip hides
- * it, and plays up when the slot is fully in view, and back down when the
- * slot drops below the bottom of the window. Leaving through the top leaves
- * it in place. A line that doesn't rise is always at home.
+ * One line's letters as it rises into its slot, one slot height (`slot`)
+ * tall. A rising line waits a slot below, so the slot's clip hides it, and
+ * plays up when `ref` is in view, and back down when `ref` drops below the
+ * bottom of the window. Leaving through the top leaves it in place. A line
+ * that doesn't rise is always at home.
+ *
+ * `ref` is usually the slot, and "in view" means `threshold` of it is: all
+ * of it by default, allowing for sub-pixel edges.
+ *
+ * `angle` is the direction the line travels into place, in degrees, y
+ * down: up (270) by default, waiting `slot` back from it.
  */
 export function useRisingLine(
   ref: React.RefObject<Element | null>,
@@ -88,6 +94,8 @@ export function useRisingLine(
   slot: number,
   rises: boolean,
   settings: TaglineSettings,
+  threshold = 0.99,
+  angle = 270,
 ): Glyph[] {
   const length = staggerSpan(settings.motion) + settings.seconds;
   const timeline = useTimeline(length);
@@ -98,8 +106,7 @@ export function useRisingLine(
     if (!rises || !element) return;
     const observer = new IntersectionObserver(
       ([entry]) => {
-        // Allow for sub-pixel edges.
-        if (entry.intersectionRatio >= 0.99) {
+        if (entry.intersectionRatio >= threshold) {
           play(1);
         } else if (
           entry.boundingClientRect.bottom >
@@ -108,21 +115,21 @@ export function useRisingLine(
           play(0);
         }
       },
-      { threshold: [0.99] },
+      { threshold: [threshold] },
     );
     observer.observe(element);
     return () => observer.disconnect();
-  }, [ref, rises, play]);
+  }, [ref, rises, play, threshold]);
 
   if (!rises) return glyphs;
   return stretchWord(
-    offset(glyphs, 270, slot),
+    offset(glyphs, angle, slot),
     glyphs,
     settings.motion,
     timeline.progress * length,
     settings.seconds,
     {
-      angle: 270,
+      angle,
       distance: slot,
       pointDuration: settings.pointDuration,
       easing: easings[settings.easing],

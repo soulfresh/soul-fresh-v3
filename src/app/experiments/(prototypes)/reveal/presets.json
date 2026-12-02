@@ -1,0 +1,44 @@
+[
+  {
+    "name": "Default",
+    "morph": {
+      "pointCount": 4,
+      "spacing": 2,
+      "angle": 180,
+      "pointDuration": 0.3,
+      "easing": "easeInOutCubic",
+      "progressEasing": "linear",
+      "showPoints": false,
+      "seed": 1
+    },
+    "scaleEasing": "easeInOutSine",
+    "gap": 16,
+    "shadowOpacity": 0.17,
+    "shadowDistance": 80,
+    "outShadowDistance": 12,
+    "shadowTilt": 4,
+    "stretchShadow": true,
+    "outShadowStretch": 1.5
+  },
+  {
+    "morph": {
+      "pointCount": 4,
+      "spacing": 2,
+      "angle": 180,
+      "pointDuration": 0.3,
+      "easing": "easeInOutCubic",
+      "progressEasing": "linear",
+      "showPoints": false,
+      "seed": 1
+    },
+    "scaleEasing": "easeInOutSine",
+    "gap": 16,
+    "shadowOpacity": 0.17,
+    "shadowDistance": 80,
+    "outShadowDistance": 12,
+    "shadowTilt": 4,
+    "stretchShadow": true,
+    "outShadowStretch": 1.5,
+    "name": "Standard"
+  }
+]

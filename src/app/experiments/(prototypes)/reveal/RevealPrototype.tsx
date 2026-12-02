@@ -3,7 +3,6 @@
 import React from "react";
 
 import {
-  defaultMorphSettings,
   MorphControls,
   randomAngle,
   randomPointLayout,
@@ -13,12 +12,20 @@ import {
 import { EasingSelect } from "../../EasingSelect";
 import { Panel } from "../../Panel";
 import panelStyles from "../../panel.module.scss";
+import { PresetControls } from "../../PresetControls";
 import { Range } from "../../Range";
-import type { EasingName } from "../../easings";
 import type { Point } from "../morph/morph";
+import {
+  fromLight,
+  morphProgress,
+  shadowDirection,
+  UNMEASURED,
+  visibleFraction,
+} from "./revealMotion";
 import { RevealVideo } from "./RevealVideo";
 import type { VideoSource } from "./videoSources";
 import type { Size } from "./videoSize";
+import { DEFAULT_SETTINGS, type RevealSettings } from "./settings";
 import styles from "./reveal.module.scss";
 
 /** What a placeholder picks for itself each time it is fully visible. */
@@ -29,57 +36,6 @@ export interface RevealItem extends Size {
   name: string;
   sources: VideoSource[];
   poster?: string;
-}
-
-/**
- * How much of the element is inside the viewport, 0..1, as a fraction of
- * the most of it that can fit. An element taller than the viewport counts
- * as fully visible once it fills the viewport, so it can still reach 1.
- */
-function visibleFraction(el: Element): number {
-  const { top, bottom, height } = el.getBoundingClientRect();
-  const fits = Math.min(height, window.innerHeight);
-  if (fits <= 0) return 0;
-  const visible = Math.min(bottom, window.innerHeight) - Math.max(top, 0);
-  return Math.min(1, Math.max(0, visible / fits));
-}
-
-/**
- * Where the light that casts the placeholders' shadows sits, as fractions
- * of the viewport: at its left edge, halfway down.
- */
-const LIGHT: Point = [0, 0.5];
-
-/** Where a placeholder sits relative to the light before it is measured. */
-const UNMEASURED: Point = [1, 0];
-
-/** The element's centre relative to the light, in px. */
-function fromLight(el: Element): Point {
-  const { left, top, width, height } = el.getBoundingClientRect();
-  return [
-    left + width / 2 - LIGHT[0] * window.innerWidth,
-    top + height / 2 - LIGHT[1] * window.innerHeight,
-  ];
-}
-
-/**
- * The direction a shadow falls in, as a unit vector: away from the light,
- * so placeholders above it cast their shadows upwards and those below it
- * downwards. `tilt` scales the vertical part first, so 0 always points
- * straight across and higher values turn further up or down.
- */
-function shadowDirection([dx, dy]: Point, tilt: number): Point {
-  const tilted = dy * tilt;
-  const length = Math.hypot(dx, tilted);
-  return length > 0 ? [dx / length, tilted / length] : [1, 0];
-}
-
-/**
- * Maps visibility to morph progress: shrunk (1) while at most half is on
- * screen, full size (0) once all of it is, or once it fills the viewport.
- */
-function morphProgress(visible: number): number {
-  return 1 - Math.min(1, Math.max(0, (visible - 0.5) / 0.5));
 }
 
 /**
@@ -95,27 +51,36 @@ function morphProgress(visible: number): number {
  * Shadows fall away from a light at the left of the viewport, so each one
  * turns up or down as its placeholder scrolls past.
  *
- * The panel holds the settings every placeholder shares. Progress follows
- * scrolling and the rest are picked per placeholder, so it leaves out the
- * progress, points and direction sliders and the Randomize button, and
- * adds the easing for each placeholder's scroll scale, the gap between
- * placeholders and their shadow's opacity, distances, tilt and stretch.
+ * The panel holds the settings every placeholder shares, which can be
+ * saved as presets. Progress follows scrolling and the rest are picked per
+ * placeholder, so it leaves out the progress, points and direction sliders
+ * and the Randomize button, and adds the easing for each placeholder's
+ * scroll scale, the gap between placeholders and their shadow's opacity,
+ * distances, tilt and stretch.
  */
 export function RevealPrototype({ items }: { items: RevealItem[] }) {
-  const [settings, setSettings] = React.useState<MorphSettings>({
-    ...defaultMorphSettings,
-    spacing: 2,
-    pointDuration: 0.3,
-    easing: "easeInOutCubic",
-  });
-  const [scaleEasing, setScaleEasing] =
-    React.useState<EasingName>("easeInOutSine");
-  // Space between placeholders, in vh.
-  const [gap, setGap] = React.useState(16);
-  const [shadowOpacity, setShadowOpacity] = React.useState(0.17);
-  // How far the shadow falls at full size and when shrunk, in px.
-  const [shadowDistance, setShadowDistance] = React.useState(80);
-  const [outShadowDistance, setOutShadowDistance] = React.useState(12);
+  const [settings, setSettings] = React.useState(DEFAULT_SETTINGS);
+  const {
+    morph,
+    scaleEasing,
+    gap,
+    shadowOpacity,
+    shadowDistance,
+    outShadowDistance,
+    shadowTilt,
+    stretchShadow,
+    outShadowStretch,
+  } = settings;
+  const update = (changes: Partial<RevealSettings>) =>
+    setSettings((prev) => ({ ...prev, ...changes }));
+  // Presets saved before a setting existed lack it, so fall back to the
+  // defaults.
+  const loadPreset = (preset: RevealSettings) =>
+    setSettings({
+      ...DEFAULT_SETTINGS,
+      ...preset,
+      morph: { ...DEFAULT_SETTINGS.morph, ...preset.morph },
+    });
   // Each placeholder's progress; shrunk until measured after mounting.
   const [progress, setProgress] = React.useState(() => items.map(() => 1));
   // Each placeholder's own points and direction, once it has picked them.
@@ -124,11 +89,6 @@ export function RevealPrototype({ items }: { items: RevealItem[] }) {
   const [offsets, setOffsets] = React.useState<Point[]>(() =>
     items.map(() => UNMEASURED),
   );
-  // Scales how far shadows turn up or down.
-  const [shadowTilt, setShadowTilt] = React.useState(4);
-  // Vertical stretch of the shadow when shrunk, used only while switched on.
-  const [stretchShadow, setStretchShadow] = React.useState(true);
-  const [outShadowStretch, setOutShadowStretch] = React.useState(1.5);
   const refs = React.useRef<(HTMLDivElement | null)[]>([]);
   // Progress as of the last measurement, to spot arrivals at full size.
   const lastProgress = React.useRef(progress);
@@ -194,7 +154,7 @@ export function RevealPrototype({ items }: { items: RevealItem[] }) {
   // then, the seed is offset per placeholder so each gets its own points.
   const settingsFor = (i: number): [MorphSettings, number] => {
     const variant = variants[i];
-    return variant ? [{ ...settings, ...variant }, 0] : [settings, i];
+    return variant ? [{ ...morph, ...variant }, 0] : [morph, i];
   };
 
   return (
@@ -230,16 +190,21 @@ export function RevealPrototype({ items }: { items: RevealItem[] }) {
         })}
       </section>
       <Panel>
-        <MorphControls
+        <PresetControls
+          endpoint="/experiments/reveal/presets"
           settings={settings}
-          onChange={setSettings}
+          onLoad={loadPreset}
+        />
+        <MorphControls
+          settings={morph}
+          onChange={(next) => update({ morph: next })}
           hidePoints
           hideDirection
         >
           <EasingSelect
             label="Scale easing"
             value={scaleEasing}
-            onChange={setScaleEasing}
+            onChange={(v) => update({ scaleEasing: v })}
           />
           <Range
             label="Gap"
@@ -248,7 +213,7 @@ export function RevealPrototype({ items }: { items: RevealItem[] }) {
             min={0}
             max={100}
             step={1}
-            onChange={setGap}
+            onChange={(v) => update({ gap: v })}
           />
           <Range
             label="Shadow opacity"
@@ -257,7 +222,7 @@ export function RevealPrototype({ items }: { items: RevealItem[] }) {
             min={0}
             max={1}
             step={0.01}
-            onChange={setShadowOpacity}
+            onChange={(v) => update({ shadowOpacity: v })}
           />
           <Range
             label="Shadow distance"
@@ -266,7 +231,7 @@ export function RevealPrototype({ items }: { items: RevealItem[] }) {
             min={0}
             max={80}
             step={1}
-            onChange={setShadowDistance}
+            onChange={(v) => update({ shadowDistance: v })}
           />
           <Range
             label="Shadow distance (out)"
@@ -275,7 +240,7 @@ export function RevealPrototype({ items }: { items: RevealItem[] }) {
             min={0}
             max={80}
             step={1}
-            onChange={setOutShadowDistance}
+            onChange={(v) => update({ outShadowDistance: v })}
           />
           <Range
             label="Shadow tilt"
@@ -284,13 +249,13 @@ export function RevealPrototype({ items }: { items: RevealItem[] }) {
             min={0}
             max={4}
             step={0.05}
-            onChange={setShadowTilt}
+            onChange={(v) => update({ shadowTilt: v })}
           />
           <label className={panelStyles.checkbox}>
             <input
               type="checkbox"
               checked={stretchShadow}
-              onChange={(e) => setStretchShadow(e.target.checked)}
+              onChange={(e) => update({ stretchShadow: e.target.checked })}
             />
             Stretch shadow
           </label>
@@ -302,7 +267,7 @@ export function RevealPrototype({ items }: { items: RevealItem[] }) {
               min={1}
               max={3}
               step={0.05}
-              onChange={setOutShadowStretch}
+              onChange={(v) => update({ outShadowStretch: v })}
             />
           )}
         </MorphControls>

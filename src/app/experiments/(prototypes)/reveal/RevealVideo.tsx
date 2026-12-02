@@ -2,23 +2,15 @@
 
 import React from "react";
 
-import { easings, type EasingName } from "../../easings";
+import type { EasingName } from "../../easings";
 import type { MorphSettings } from "../../MorphControls";
 import { useMorphShape } from "../../MorphingRect";
 import { toClipPolygon, type Point } from "../morph/morph";
 import { PointsOverlay } from "../../PointsOverlay";
 
+import { revealLook } from "./revealMotion";
 import type { VideoSource } from "./videoSources";
 import styles from "./reveal.module.scss";
-
-/** The video's opacity at its shrunk ("out") size. */
-const OUT_OPACITY = 0.5;
-
-/** The placeholder's scale while at most half of it is on screen. */
-const OUT_SCALE = 0.5;
-
-/** Corner radius of the video on screen, in px, whatever its scale. */
-const CORNER_RADIUS = 5;
 
 interface Props {
   /** The video's natural size, in px. */
@@ -59,8 +51,7 @@ interface Props {
  * A project video, clipped to the morphing rectangle and scaled so the
  * morph is always uncovering video: half size while the mask is shrunk,
  * growing to its natural size in step with the point that has moved
- * furthest. Its opacity follows the same timing, from `OUT_OPACITY` when
- * shrunk to fully opaque. The whole placeholder also scales from
+ * furthest. The whole placeholder also scales from
  * `OUT_SCALE` to full size as it scrolls into view, following `progress`
  * through `scaleEasing`. It plays, muted, only while some of it is on screen.
  *
@@ -95,35 +86,26 @@ export function RevealVideo({
   ref,
 }: Props) {
   const videoRef = React.useRef<HTMLVideoElement>(null);
-  const { shape, coverScale, furthest } = useMorphShape(
-    width,
-    height,
+  const morph = useMorphShape(width, height, progress, settings, seedOffset);
+  const { shape, coverScale } = morph;
+  const { scale, cornerRadius, shadowTransform, shadowOrigin } = revealLook(
     progress,
-    settings,
-    seedOffset,
+    morph,
+    shadowDirection,
+    {
+      scaleEasing,
+      shadowDistance,
+      outShadowDistance,
+      outShadowStretch,
+    },
   );
-
-  // Eased from shrunk (0) to full size (1), the reverse of `progress`.
-  const lift = easings[scaleEasing](1 - progress);
-  const scale = OUT_SCALE + (1 - OUT_SCALE) * lift;
-  const shadowShift =
-    outShadowDistance + (shadowDistance - outShadowDistance) * lift;
-  const [dx, dy] = shadowDirection;
-  const shadowStretch = outShadowStretch + (1 - outShadowStretch) * lift;
-  const shadowTransform = `translate(${dx * shadowShift}px, ${dy * shadowShift}px) scaleY(${shadowStretch})`;
-  // Stretch from the edge nearest the light: the top when the shadow falls
-  // straight down, the bottom when straight up, and in between otherwise,
-  // so the anchor slides rather than jumps as the placeholder passes the
-  // light.
-  const shadowOrigin = `50% ${50 * (1 - dy)}%`;
 
   const clipPath = toClipPolygon(shape, width, height);
   // The video's scale and rounded corners, which its shadow copies so the
   // two have the same outline.
   const cover: React.CSSProperties = {
     transform: `scale(${coverScale})`,
-    // Both transforms scale the radius too, so undo them.
-    borderRadius: CORNER_RADIUS / (coverScale * scale),
+    borderRadius: cornerRadius,
   };
 
   React.useEffect(() => {
@@ -171,7 +153,7 @@ export function RevealVideo({
             loop
             playsInline
             preload="metadata"
-            style={{ ...cover, opacity: 1 - (1 - OUT_OPACITY) * furthest }}
+            style={cover}
           >
             {sources.map((source) => (
               <source key={source.src} src={source.src} type={source.type} />
