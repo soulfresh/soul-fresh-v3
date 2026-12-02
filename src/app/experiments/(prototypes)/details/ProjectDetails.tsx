@@ -8,7 +8,8 @@ import styles from "./details.module.scss";
  * each on its own white label, with the roles, team, clients and
  * description in grey. They come in two groups, who the work was for and
  * with, then what it was, each a stack of touching labels. Any the
- * project lacks are left out. Plain text, with no animation.
+ * project lacks are left out. Plain text; each group trails the scroll
+ * on a spring once `ScrollSpring` runs.
  */
 export function ProjectDetails({ project }: { project: Project }) {
   const { company, positions, team, tools, clients, links } = project;
@@ -16,7 +17,7 @@ export function ProjectDetails({ project }: { project: Project }) {
 
   return (
     <div className={styles.projectDetails}>
-      <div>
+      <div className={styles.group} data-scroll-spring>
         {company && (
           <p className={styles.company}>
             <span className={styles.label}>{company}</span>
@@ -33,7 +34,7 @@ export function ProjectDetails({ project }: { project: Project }) {
           </p>
         )}
       </div>
-      <div>
+      <div className={styles.group} data-scroll-spring>
         {tools.length > 0 && (
           <p className={styles.tools}>
             <span className={styles.label}>{tools.join(", ")}</span>

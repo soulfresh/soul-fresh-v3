@@ -143,6 +143,12 @@ $inset-breakpoint: 650px;
   }
 }
 
+// Each group trails the scroll on a spring, by `--spring-y`, which
+// `ScrollSpring` sets; without it the group sits in place.
+.group {
+  translate: 0 var(--spring-y, 0px);
+}
+
 // The white box behind each detail, as wide as its text. A block rather
 // than the homepage's inline-block, so no line-box space below it opens a
 // gap between boxes that should touch.

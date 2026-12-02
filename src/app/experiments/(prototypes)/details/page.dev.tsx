@@ -8,7 +8,7 @@ import { ProjectVideo, videoSizeVars } from "../projects/ProjectVideo";
 import { VideoMotion } from "../projects/VideoMotion";
 import projectStyles from "../projects/projects.module.scss";
 
-import { DetailsTitle } from "./DetailsTitle";
+import { DetailsMotion } from "./DetailsMotion";
 import { ProjectDetails } from "./ProjectDetails";
 
 import styles from "./details.module.scss";
@@ -23,7 +23,8 @@ const project = visibleProjects.find((p) => p.preview?.type === "video");
  * with the video's left edge, with a window's height of space
  * above and below it so it scrolls fully into and out of view. Once
  * mounted, the video shrinks and grows, and its shadow moves, as the
- * reveal prototype's do, without the morph. A solid
+ * reveal prototype's do, without the morph, and the details trail the
+ * scroll on springs. A solid
  * background stands in for the gradient.
  */
 export default function DetailsExperiment() {
@@ -48,7 +49,7 @@ export default function DetailsExperiment() {
         className={`${styles.project} ${projectStyles.sized}`}
         style={videoSizeVars(item)}
       >
-        <DetailsTitle name={item.name} videoId={videoId} />
+        <DetailsMotion name={item.name} videoId={videoId} scopeId={projectId} />
         <div className={styles.media}>
           <ProjectVideo item={item} settings={PRESETS[0]} id={videoId} />
           <VideoMotion
