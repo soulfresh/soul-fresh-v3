@@ -3,6 +3,7 @@
 import React from "react";
 
 import { useEnhanced } from "../../NoJsToggle";
+import { useNearView } from "../../useNearView";
 
 export interface SpringSettings {
   /** How hard it pulls back to its place. Lower trails further and slower. */
@@ -78,6 +79,9 @@ function useSpringOn(scopeId: string) {
  * so a media query in its Sass module can choose the screens they run on;
  * resizing across it takes the copies away or puts them back. Without it,
  * without JavaScript or with reduced motion, the originals sit in place.
+ * They do too while the scope is away from the screen (see
+ * `useNearView`), so a long list only springs and copies the few near it;
+ * the copies come and go out of sight.
  */
 export function ScrollSpring({
   scopeId,
@@ -88,7 +92,8 @@ export function ScrollSpring({
 }) {
   const { enhanced } = useEnhanced();
   const springOn = useSpringOn(scopeId);
-  const active = enhanced && springOn;
+  const near = useNearView(scopeId);
+  const active = enhanced && springOn && near;
   // Read by the running simulation, so changes apply without restarting it.
   const settingsRef = React.useRef(settings);
   React.useEffect(() => {
