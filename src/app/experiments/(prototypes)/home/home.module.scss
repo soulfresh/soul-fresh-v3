@@ -10,7 +10,7 @@ $tagline-size: clamp(3rem, 17vw, 9.5rem);
 // its font size, measured down from the tops of the letters. "Quality," is
 // about 0.94em from those to the bottoms of its descenders, so this shows
 // about 40% of it.
-$tagline-peek: 0.375;
+$tagline-peek: 0.575;
 
 // The logos wait this long after the page loads, then fade in over it, so
 // the large logo doesn't flash at rest before the JavaScript takes it
@@ -186,6 +186,11 @@ $fade-in: fade-in var(--logo-fade) var(--logo-fade) both;
   display: block;
   // The first line's tail and comma reach past its slot.
   overflow: visible;
+
+  // A rising line waits below its slot, hidden by the clip.
+  &[data-rises] {
+    overflow: hidden;
+  }
 }
 
 // The tagline's font select with its favorite star beside it.

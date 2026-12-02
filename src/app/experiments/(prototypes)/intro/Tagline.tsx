@@ -1,62 +1,24 @@
 import React from "react";
 
-import { calSans400, layoutText, type FontData } from "@/fonts";
-
 import { EasingSelect } from "../../EasingSelect";
-import { easings, type EasingName } from "../../easings";
 import { PanelSection } from "../../PanelSection";
 import { Range } from "../../Range";
-import { shapePoints, toPathData } from "../stretch/stretch";
+import { toPathData } from "../stretch/stretch";
 
-import { offset, stretchWord, type Glyph } from "./stretchWord";
-import { useTimeline } from "./useTimeline";
-import { staggerSpan, WordMotionControls, type WordMotion } from "./WordMotion";
+import type { Glyph } from "./stretchWord";
+import {
+  EM,
+  layoutLines,
+  RISES,
+  useRisingLine,
+  WORDS,
+  type TaglineSettings,
+} from "./taglineMotion";
+import { WordMotionControls } from "./WordMotion";
 
 import styles from "./intro.module.scss";
 
-const WORDS = ["Quality,", "Creative", "Software."];
-// The lines that rise into place; the first is always shown.
-const RISES = [false, true, true];
-const FONT: FontData = calSans400;
-// Layout units per em. Paths are rounded to 0.01 units, so this keeps the
-// outlines precise.
-const EM = 100;
-
-/** How the tagline is sized, placed and animated, independently of the logo. */
-export interface TaglineSettings {
-  /** Font size in CSS px. */
-  fontSize: number;
-  /** Distance between baselines, as a multiple of the font size. */
-  lineHeight: number;
-  /** Distance from the top of the page to the tops of the letters, in vh. */
-  top: number;
-  /** How long each rising line, or each letter of a split one, takes. */
-  seconds: number;
-  pointDuration: number;
-  easing: EasingName;
-  progressEasing: EasingName;
-  /** How each rising line splits and staggers. */
-  motion: WordMotion;
-  /** Draw white with a difference blend, inverting what's behind it. */
-  difference: boolean;
-}
-
-export const DEFAULT_TAGLINE: TaglineSettings = {
-  fontSize: 120,
-  lineHeight: 1,
-  top: 65,
-  seconds: 0.6,
-  pointDuration: 0.3,
-  easing: "easeInOutCubic",
-  progressEasing: "linear",
-  motion: {
-    split: "word",
-    stagger: 0,
-    staggerEasing: "linear",
-    reverse: false,
-  },
-  difference: false,
-};
+export { DEFAULT_TAGLINE, type TaglineSettings } from "./taglineMotion";
 
 /**
  * "Quality, Creative Software." stacked and centred, drawn as letter paths in
@@ -127,46 +89,7 @@ function TaglineLine({
   settings,
 }: LineProps) {
   const ref = React.useRef<SVGSVGElement>(null);
-  const timeline = useTimeline(staggerSpan(settings.motion) + settings.seconds);
-  const { play } = timeline;
-
-  React.useEffect(() => {
-    const element = ref.current;
-    if (!rises || !element) return;
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        // Allow for sub-pixel edges.
-        if (entry.intersectionRatio >= 0.99) {
-          play(1);
-        } else if (
-          entry.boundingClientRect.bottom >
-          (entry.rootBounds?.bottom ?? window.innerHeight)
-        ) {
-          play(0);
-        }
-      },
-      { threshold: [0.99] },
-    );
-    observer.observe(element);
-    return () => observer.disconnect();
-  }, [rises, play]);
-
-  const shown = rises
-    ? stretchWord(
-        offset(glyphs, 270, slot),
-        glyphs,
-        settings.motion,
-        timeline.progress * (staggerSpan(settings.motion) + settings.seconds),
-        settings.seconds,
-        {
-          angle: 270,
-          distance: slot,
-          pointDuration: settings.pointDuration,
-          easing: easings[settings.easing],
-          progressEasing: easings[settings.progressEasing],
-        },
-      )
-    : glyphs;
+  const shown = useRisingLine(ref, glyphs, slot, rises, settings);
 
   return (
     <svg
@@ -188,22 +111,6 @@ function TaglineLine({
       ))}
     </svg>
   );
-}
-
-/**
- * Each word laid out on its own baseline at `EM` units per em, with its
- * width, and how far the tallest letter reaches above the baseline, so
- * every slot starts at the tops of the letters.
- */
-function layoutLines() {
-  const lines = WORDS.map((word) => {
-    const laid = layoutText(FONT, word, { size: EM });
-    return { glyphs: laid.glyphs, width: laid.width };
-  });
-  const ys = lines.flatMap((line) =>
-    line.glyphs.flatMap((glyph) => shapePoints(glyph.shape).map(([, y]) => y)),
-  );
-  return { lines, ascent: -Math.min(...ys) };
 }
 
 /** A collapsible group of the tagline's settings, for the settings panel. */

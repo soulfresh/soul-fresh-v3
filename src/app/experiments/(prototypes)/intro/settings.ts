@@ -1,5 +1,5 @@
 import type { PhaseSettings } from "./PhaseControls";
-import type { TaglineSettings } from "./Tagline";
+import type { TaglineSettings } from "./taglineMotion";
 
 /**
  * Everything the intro's settings panel controls, except the background

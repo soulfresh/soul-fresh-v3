@@ -1,13 +1,20 @@
-import { calSans400, layoutText } from "@/fonts";
+"use client";
 
-import { shapePoints, toPathData } from "../stretch/stretch";
+import React from "react";
+
+import { toPathData } from "../stretch/stretch";
+import type { Glyph } from "../intro/stretchWord";
+import {
+  EM,
+  layoutLines,
+  RISES,
+  useRisingLine,
+  WORDS,
+  type TaglineSettings,
+} from "../intro/taglineMotion";
 
 import styles from "./home.module.scss";
 
-const WORDS = ["Quality,", "Creative", "Software."];
-// Layout units per em. Paths are rounded to 0.01 units, so this keeps the
-// outlines precise.
-const EM = 100;
 /** Distance between baselines, as a multiple of the font size. */
 const LINE_HEIGHT = 1;
 
@@ -17,34 +24,84 @@ const LINE_HEIGHT = 1;
  * font size its parent sets. The sentence is in the paragraph as hidden
  * text, so assistive tech, search and translation read it as text,
  * whatever the drawn lines are doing.
+ *
+ * Without JavaScript every line shows at rest. Once `enhanced`, "Creative"
+ * and "Software." wait below their slots and rise into place as each slot
+ * comes fully into view, as the intro prototype moves them; with reduced
+ * motion they stay at rest.
  */
-export function Tagline({ className }: { className?: string }) {
-  const lines = WORDS.map((word) => layoutText(calSans400, word, { size: EM }));
-  // Every slot starts at the tops of the tallest letters.
-  const ascent = -Math.min(
-    ...lines.flatMap((line) =>
-      line.glyphs.flatMap((g) => shapePoints(g.shape).map(([, y]) => y)),
-    ),
-  );
-  const slot = LINE_HEIGHT * EM;
+export function Tagline({
+  settings,
+  enhanced,
+  className,
+}: {
+  /** The motion, from the preset; its size and position are ignored. */
+  settings: TaglineSettings;
+  enhanced: boolean;
+  className?: string;
+}) {
+  const { lines, ascent } = React.useMemo(() => layoutLines(), []);
+  // Only read once enhanced, which is never on the server.
+  const rise = enhanced && !reducedMotion();
 
   return (
     <p className={className}>
       <span className={styles.visuallyHidden}>{WORDS.join(" ")}</span>
       {lines.map((line, i) => (
-        <svg
+        <TaglineLine
           key={i}
-          className={styles.taglineLine}
-          viewBox={`0 ${-ascent} ${line.width} ${slot}`}
-          data-word={WORDS[i]}
-          aria-hidden="true"
-          style={{ width: `${line.width / EM}em`, height: `${slot / EM}em` }}
-        >
-          {line.glyphs.map((glyph, j) => (
-            <path key={j} data-char={glyph.char} d={toPathData(glyph.shape)} />
-          ))}
-        </svg>
+          word={WORDS[i]}
+          glyphs={line.glyphs}
+          width={line.width}
+          ascent={ascent}
+          rises={rise && RISES[i]}
+          settings={settings}
+        />
       ))}
     </p>
   );
+}
+
+/** One line in its slot, rising into it if `rises`. */
+function TaglineLine({
+  word,
+  glyphs,
+  width,
+  ascent,
+  rises,
+  settings,
+}: {
+  word: string;
+  /** Laid out on a baseline at y = 0. */
+  glyphs: Glyph[];
+  width: number;
+  /** How far above the baseline the slot starts. */
+  ascent: number;
+  rises: boolean;
+  settings: TaglineSettings;
+}) {
+  const ref = React.useRef<SVGSVGElement>(null);
+  const slot = LINE_HEIGHT * EM;
+  const shown = useRisingLine(ref, glyphs, slot, rises, settings);
+
+  return (
+    <svg
+      ref={ref}
+      className={styles.taglineLine}
+      viewBox={`0 ${-ascent} ${width} ${slot}`}
+      data-word={word}
+      aria-hidden="true"
+      // A rising line clips to its slot, so it's hidden while it waits.
+      data-rises={rises || undefined}
+      style={{ width: `${width / EM}em`, height: `${slot / EM}em` }}
+    >
+      {shown.map((glyph, j) => (
+        <path key={j} data-char={glyph.char} d={toPathData(glyph.shape)} />
+      ))}
+    </svg>
+  );
+}
+
+function reducedMotion() {
+  return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 }

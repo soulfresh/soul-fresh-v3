@@ -2,9 +2,6 @@ import { logos } from "@/logos";
 
 import { Home } from "./Home";
 import { PRESETS } from "./presets";
-import { Tagline } from "./Tagline";
-
-import styles from "./home.module.scss";
 
 /**
  * The homepage's resting state, rendered on the server with no JavaScript: a
@@ -26,7 +23,5 @@ export default function HomeExperiment() {
     return <p>No intro presets. Save one in the intro prototype.</p>;
   }
 
-  // The SVG tagline doesn't change with the settings, so it stays a server
-  // component, passed through the client one.
-  return <Home tagline={<Tagline className={styles.tagline} />} />;
+  return <Home />;
 }

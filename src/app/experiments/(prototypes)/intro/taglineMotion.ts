@@ -1,0 +1,132 @@
+import React from "react";
+
+import { calSans400, layoutText, type FontData } from "@/fonts";
+
+import type { EasingName } from "../../easings";
+import { easings } from "../../easings";
+import { shapePoints } from "../stretch/stretch";
+
+import { offset, stretchWord, type Glyph } from "./stretchWord";
+import { useTimeline } from "./useTimeline";
+import { staggerSpan, type WordMotion } from "./WordMotion";
+
+/**
+ * The tagline's words and motion, shared by the intro and home prototypes
+ * so they lay out and animate it the same way.
+ */
+
+export const WORDS = ["Quality,", "Creative", "Software."];
+// The lines that rise into place; the first is always shown.
+export const RISES = [false, true, true];
+const FONT: FontData = calSans400;
+// Layout units per em. Paths are rounded to 0.01 units, so this keeps the
+// outlines precise.
+export const EM = 100;
+
+/** How the tagline is sized, placed and animated, independently of the logo. */
+export interface TaglineSettings {
+  /** Font size in CSS px. */
+  fontSize: number;
+  /** Distance between baselines, as a multiple of the font size. */
+  lineHeight: number;
+  /** Distance from the top of the page to the tops of the letters, in vh. */
+  top: number;
+  /** How long each rising line, or each letter of a split one, takes. */
+  seconds: number;
+  pointDuration: number;
+  easing: EasingName;
+  progressEasing: EasingName;
+  /** How each rising line splits and staggers. */
+  motion: WordMotion;
+  /** Draw white with a difference blend, inverting what's behind it. */
+  difference: boolean;
+}
+
+export const DEFAULT_TAGLINE: TaglineSettings = {
+  fontSize: 120,
+  lineHeight: 1,
+  top: 65,
+  seconds: 0.6,
+  pointDuration: 0.3,
+  easing: "easeInOutCubic",
+  progressEasing: "linear",
+  motion: {
+    split: "word",
+    stagger: 0,
+    staggerEasing: "linear",
+    reverse: false,
+  },
+  difference: false,
+};
+
+/**
+ * Each word laid out on its own baseline at `EM` units per em, with its
+ * width, and how far the tallest letter reaches above the baseline, so
+ * every slot starts at the tops of the letters.
+ */
+export function layoutLines() {
+  const lines = WORDS.map((word) => {
+    const laid = layoutText(FONT, word, { size: EM });
+    return { glyphs: laid.glyphs, width: laid.width };
+  });
+  const ys = lines.flatMap((line) =>
+    line.glyphs.flatMap((glyph) => shapePoints(glyph.shape).map(([, y]) => y)),
+  );
+  return { lines, ascent: -Math.min(...ys) };
+}
+
+/**
+ * One line's letters as it rises into its slot, `ref`, one slot height
+ * (`slot`) tall. A rising line waits a slot below, so the slot's clip hides
+ * it, and plays up when the slot is fully in view, and back down when the
+ * slot drops below the bottom of the window. Leaving through the top leaves
+ * it in place. A line that doesn't rise is always at home.
+ */
+export function useRisingLine(
+  ref: React.RefObject<Element | null>,
+  glyphs: Glyph[],
+  slot: number,
+  rises: boolean,
+  settings: TaglineSettings,
+): Glyph[] {
+  const length = staggerSpan(settings.motion) + settings.seconds;
+  const timeline = useTimeline(length);
+  const { play } = timeline;
+
+  React.useEffect(() => {
+    const element = ref.current;
+    if (!rises || !element) return;
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        // Allow for sub-pixel edges.
+        if (entry.intersectionRatio >= 0.99) {
+          play(1);
+        } else if (
+          entry.boundingClientRect.bottom >
+          (entry.rootBounds?.bottom ?? window.innerHeight)
+        ) {
+          play(0);
+        }
+      },
+      { threshold: [0.99] },
+    );
+    observer.observe(element);
+    return () => observer.disconnect();
+  }, [ref, rises, play]);
+
+  if (!rises) return glyphs;
+  return stretchWord(
+    offset(glyphs, 270, slot),
+    glyphs,
+    settings.motion,
+    timeline.progress * length,
+    settings.seconds,
+    {
+      angle: 270,
+      distance: slot,
+      pointDuration: settings.pointDuration,
+      easing: easings[settings.easing],
+      progressEasing: easings[settings.progressEasing],
+    },
+  );
+}

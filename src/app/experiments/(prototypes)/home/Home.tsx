@@ -8,10 +8,12 @@ import { logos } from "@/logos";
 
 import { Panel } from "../../Panel";
 import panelStyles from "../../panel.module.scss";
+import { DEFAULT_TAGLINE } from "../intro/taglineMotion";
 
 import { HeroLogo } from "./HeroLogo";
 import { LogoMark } from "./LogoMark";
 import { PRESETS } from "./presets";
+import { Tagline } from "./Tagline";
 import {
   DEFAULT_TAGLINE_FILTER,
   DEFAULT_TAGLINE_FONT,
@@ -24,13 +26,14 @@ import styles from "./home.module.scss";
 /**
  * The page around a saved logo: the small logo in the fixed header and the
  * large one in the hero, with the tagline under it. The server renders the
- * first preset's logo at rest and the SVG tagline. Once mounted, the large
+ * first preset's logo and the SVG tagline at rest. Once mounted, the large
  * logo plays the preset's entrance and moves into the header logo's place
- * on scroll, and the CSS swap between the two logos is turned off. The
+ * on scroll, the CSS swap between the two logos is turned off, and the
+ * tagline's lines rise in with the preset's tagline motion. The
  * settings panel picks the preset, and swaps the tagline for a text one to
  * try other fonts.
  */
-export function Home({ tagline }: { tagline: React.ReactNode }) {
+export function Home() {
   const [preset, setPreset] = React.useState(PRESETS[0]);
   // Hydrated, so JavaScript animates the logo instead of the CSS swapping
   // it. False on the server and while hydrating, true after.
@@ -87,7 +90,11 @@ export function Home({ tagline }: { tagline: React.ReactNode }) {
           {fontTester ? (
             <TextTagline font={taglineFont} className={styles.tagline} />
           ) : (
-            tagline
+            <Tagline
+              settings={{ ...DEFAULT_TAGLINE, ...preset.tagline }}
+              enhanced={enhanced}
+              className={styles.tagline}
+            />
           )}
         </section>
       </main>
