@@ -74,9 +74,11 @@ brought into line (see `docs/superpowers/specs/`):
   `Panel` (`src/app/experiments/Panel.tsx`, with `PanelSection` for groups
   and `panel.module.scss`'s `field`/`checkbox` classes for controls). It is
   hidden below `$panel-breakpoint`.
-- **Presets are for settings chosen at runtime.** Only the intro has them
-  (`usePresets`/`PresetControls` in `src/app/experiments/`, stored through a
-  dev-only route). Other experiments keep settled values as an exported
+- **Presets are for settings chosen at runtime.** The intro and reveal
+  prototypes have them (`usePresets`/`PresetControls` in
+  `src/app/experiments/`, stored through a dev-only route into the
+  prototype's `presets.json`), and their responsive counterparts read that
+  JSON directly. Other experiments keep settled values as an exported
   constant.
 
 ## Working here
