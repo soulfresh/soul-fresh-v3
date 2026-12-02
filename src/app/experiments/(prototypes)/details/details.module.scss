@@ -145,13 +145,10 @@ $inset-breakpoint: 650px;
   }
 }
 
-// Each group trails the scroll on a spring, by `--spring-y`, which
-// `ScrollSpring` sets, and fades in as the video grows, by `--video-lift`,
-// which `VideoMotion` sets on the project. Without them the group sits in
-// place, fully opaque.
+// Each group fades in as the video grows, by `--video-lift`, which
+// `VideoMotion` sets on the project. Without it the group is fully opaque.
 .group {
   opacity: var(--video-lift, 1);
-  translate: 0 var(--spring-y, 0px);
 }
 
 // The white box behind each detail, as wide as its text. A block rather

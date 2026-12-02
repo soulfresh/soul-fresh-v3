@@ -41,8 +41,16 @@ const REST_VELOCITY = 1;
  * page up and down shows them swinging behind it. Changing `spring` takes
  * effect without resetting them. Renders nothing.
  *
- * The offset goes in `--spring-y`, which the element's CSS reads. Without
- * it, without JavaScript or with reduced motion, they sit in place.
+ * Phones scroll the page on their own thread, drawing each frame at the
+ * new scroll position before the script can offset the element, so an
+ * element that scrolls with the page jumps back and forth. Instead, each
+ * element is copied, right after itself, into a layer fixed to the
+ * viewport, which only the script moves: to the original's place on
+ * screen, plus its spring's offset. The original stays in the page,
+ * hidden and inert, to hold its place and give the copy its position and
+ * width, so the layout still comes from CSS. The copy is static, so the
+ * element must have no state of its own. Without JavaScript or with
+ * reduced motion, the original sits in place.
  */
 export function ScrollSpring({
   scopeId,
@@ -65,7 +73,23 @@ export function ScrollSpring({
 
     const springs = Array.from(
       scope.querySelectorAll<HTMLElement>("[data-scroll-spring]"),
-    ).map((el) => ({ el, offset: 0, velocity: 0 }));
+      (original) => {
+        const copy = original.cloneNode(true) as HTMLElement;
+        copy.removeAttribute("data-scroll-spring");
+        Object.assign(copy.style, {
+          position: "fixed",
+          top: "0",
+          left: "0",
+          margin: "0",
+        });
+        original.after(copy);
+        // Out of sight, and out of reach of focus and screen readers, which
+        // find the copy in its place instead.
+        original.style.visibility = "hidden";
+        original.inert = true;
+        return { original, copy, offset: 0, velocity: 0 };
+      },
+    );
 
     let frame = 0;
     let lastTime = 0;
@@ -101,7 +125,11 @@ export function ScrollSpring({
         } else {
           moving = true;
         }
-        spring.el.style.setProperty("--spring-y", `${spring.offset}px`);
+        // Where the original's place is on screen now, which moves with
+        // every scroll even once the spring has settled.
+        const { left, top, width } = spring.original.getBoundingClientRect();
+        spring.copy.style.width = `${width}px`;
+        spring.copy.style.transform = `translate(${left}px, ${top + spring.offset}px)`;
       }
 
       // Run only while something is moving; the next scroll starts it again.
@@ -116,11 +144,24 @@ export function ScrollSpring({
       if (!frame) frame = requestAnimationFrame(step);
     };
 
+    // Place the copies now, and again whenever the layout might have moved
+    // the originals without a scroll.
+    start();
+    const resize = new ResizeObserver(start);
+    resize.observe(scope);
+    for (const { original } of springs) resize.observe(original);
     window.addEventListener("scroll", start, { passive: true });
+    window.addEventListener("resize", start);
     return () => {
       if (frame) cancelAnimationFrame(frame);
+      resize.disconnect();
       window.removeEventListener("scroll", start);
-      for (const { el } of springs) el.style.removeProperty("--spring-y");
+      window.removeEventListener("resize", start);
+      for (const { original, copy } of springs) {
+        copy.remove();
+        original.style.removeProperty("visibility");
+        original.inert = false;
+      }
     };
   }, [scopeId, enhanced]);
 
