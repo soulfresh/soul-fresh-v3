@@ -69,7 +69,7 @@ $corner-radius: 5px;
 //   into the scale.
 // - `--video-clip` clips both to the morphing shape.
 // - `--video-cover` scales the video inside the clip so the morph is always
-//   uncovering it, and `--video-opacity` fades it as it shrinks.
+//   uncovering it.
 // - `--video-radius` rounds the corners so they look the same at any scale.
 // - `--shadow-transform` and `--shadow-origin` move the shadow.
 .video {
@@ -125,7 +125,6 @@ $corner-radius: 5px;
     width: 100%;
     height: auto;
     border-radius: var(--corner-radius);
-    opacity: var(--video-opacity, 1);
     transform: var(--cover);
     // Shows until the poster loads.
     background: #999;

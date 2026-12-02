@@ -19,9 +19,7 @@ const EM = 100;
 const TOP = (FONT.capHeight / FONT.unitsPerEm) * EM;
 const BOTTOM = (FONT.descender / FONT.unitsPerEm) * EM;
 const HEIGHT = TOP + BOTTOM;
-// Space between the title and the video, in ems of the title's size. The
-// title pads itself by this rather than the layout spacing it, so the
-// letters can wait exactly far enough down to be hidden behind the video.
+// Space between the title and the video, in ems of the title's size.
 const GAP = 0.25;
 // How much of the video must be in view before the title rises.
 const VIDEO_IN_VIEW = 0.8;
@@ -32,12 +30,14 @@ const VIDEO_IN_VIEW = 0.8;
  * shrinks to fit a narrower container. The name is in the heading as hidden
  * text, so assistive tech, search and translation read it as text.
  *
- * Without JavaScript, or with reduced motion, the title is at rest. Once
- * `enhanced`, its letters wait below, behind the video, and stretch up from
- * under the video's top edge once `VIDEO_IN_VIEW` of the video (the element
- * with the id `videoId`) is in view, with `motion`, as home's tagline lines
- * rise, and back down when the video drops below the bottom of the window.
- * The CSS clips the title at the video's top edge.
+ * The heading's box covers the title and the video below it, which paints
+ * over it (see the CSS). Without JavaScript, or with reduced motion, the
+ * letters rest in its top left. Once `enhanced`, they wait at its centre,
+ * behind the video, and stretch out to their place once `VIDEO_IN_VIEW` of
+ * the video (the element with the id `videoId`) is in view, with `motion`,
+ * as home's tagline lines rise, and back when the video drops below the
+ * bottom of the window. Whatever shape the video's morph clips it to, the
+ * letters seem to grow out from behind it.
  */
 export function ProjectTitle({
   name,
@@ -65,25 +65,43 @@ export function ProjectTitle({
   React.useEffect(() => {
     videoRef.current = document.getElementById(videoId);
   }, [videoId]);
-  // Far enough down that the tops of the letters are below the video's top.
-  // A long name's SVG shrinks to fit, and the distance with it, but the
-  // gap doesn't, so allow twice the gap: enough down to half size.
+  // The way from the box's centre to the letters' place, measured once laid
+  // out. Straight up from below until then.
+  const boxRef = React.useRef<HTMLHeadingElement>(null);
+  const svgRef = React.useRef<SVGSVGElement>(null);
+  const [path, setPath] = React.useState({ angle: 270, distance: HEIGHT });
+  React.useEffect(() => {
+    const box = boxRef.current;
+    const svg = svgRef.current;
+    if (!rises || !box || !svg) return;
+    const measure = () => {
+      const next = pathFromCentre(box, svg, width);
+      if (next) setPath(next);
+    };
+    const observer = new ResizeObserver(measure);
+    observer.observe(box);
+    observer.observe(svg);
+    return () => observer.disconnect();
+  }, [rises, width]);
   const shown = useRisingLine(
     videoRef,
     glyphs,
-    HEIGHT + 2 * GAP * EM,
+    path.distance,
     rises,
     motion,
     VIDEO_IN_VIEW,
+    path.angle,
   );
 
   return (
     <h2
+      ref={boxRef}
       className={className ? `${styles.title} ${className}` : styles.title}
       style={{ "--title-gap": `${GAP}em` } as React.CSSProperties}
     >
       <span className={styles.visuallyHidden}>{name}</span>
       <svg
+        ref={svgRef}
         viewBox={`0 ${-TOP} ${width} ${HEIGHT}`}
         aria-hidden="true"
         style={{
@@ -97,6 +115,30 @@ export function ProjectTitle({
       </svg>
     </h2>
   );
+}
+
+/**
+ * The direction (degrees, y down) and distance, in the SVG's units, from
+ * the centre of `box` to the centre of the letters at rest, which sit in
+ * `svg` (`width` units wide) at the top left of the box's content. From
+ * the layout, which the title's scale doesn't change.
+ */
+function pathFromCentre(box: HTMLElement, svg: SVGSVGElement, width: number) {
+  const svgWidth = svg.clientWidth;
+  if (svgWidth === 0) return;
+  // SVG units per CSS px.
+  const units = width / svgWidth;
+  const left = parseFloat(getComputedStyle(box).paddingLeft) || 0;
+  // The box's centre, from the SVG's top left, in SVG units.
+  const cx = (box.offsetWidth / 2 - left) * units;
+  const cy = (box.offsetHeight / 2) * units;
+  // How far the letters' centre must travel back to it.
+  const dx = cx - width / 2;
+  const dy = cy - HEIGHT / 2;
+  return {
+    angle: (Math.atan2(-dy, -dx) * 180) / Math.PI,
+    distance: Math.hypot(dx, dy),
+  };
 }
 
 function reducedMotion() {

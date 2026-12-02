@@ -60,9 +60,6 @@ export function morphProgress(visible: number): number {
 /** A placeholder's scale while at most half of it is on screen. */
 export const OUT_SCALE = 0.5;
 
-/** The video's opacity at its shrunk ("out") size. */
-export const OUT_OPACITY = 0.5;
-
 /** Corner radius of the video on screen, in px, whatever its scale. */
 export const CORNER_RADIUS = 5;
 
@@ -91,13 +88,13 @@ export interface LookSettings {
  * How a placeholder looks at `progress` (0 full size, 1 shrunk), given its
  * morph's `furthest` and `coverScale` (see `morphFrame`) and the
  * `direction` its shadow falls in: its eased `lift` (0 shrunk to 1 full
- * size), scale, the video's opacity and corner radius, and the shadow's
+ * size), scale, the video's corner radius, and the shadow's
  * transform and transform origin. Shared by the reveal prototype and the
  * prototypes built from it, so they move the same way.
  */
 export function revealLook(
   progress: number,
-  { furthest, coverScale }: { furthest: number; coverScale: number },
+  { coverScale }: { coverScale: number },
   [dx, dy]: Point,
   settings: LookSettings,
 ) {
@@ -112,7 +109,6 @@ export function revealLook(
   return {
     lift,
     scale,
-    videoOpacity: 1 - (1 - OUT_OPACITY) * furthest,
     // Both the placeholder's and the cover scale shrink the radius, so
     // undo them.
     cornerRadius: CORNER_RADIUS / (coverScale * scale),

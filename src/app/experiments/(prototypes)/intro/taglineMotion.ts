@@ -84,6 +84,9 @@ export function layoutLines() {
  *
  * `ref` is usually the slot, and "in view" means `threshold` of it is: all
  * of it by default, allowing for sub-pixel edges.
+ *
+ * `angle` is the direction the line travels into place, in degrees, y
+ * down: up (270) by default, waiting `slot` back from it.
  */
 export function useRisingLine(
   ref: React.RefObject<Element | null>,
@@ -92,6 +95,7 @@ export function useRisingLine(
   rises: boolean,
   settings: TaglineSettings,
   threshold = 0.99,
+  angle = 270,
 ): Glyph[] {
   const length = staggerSpan(settings.motion) + settings.seconds;
   const timeline = useTimeline(length);
@@ -119,13 +123,13 @@ export function useRisingLine(
 
   if (!rises) return glyphs;
   return stretchWord(
-    offset(glyphs, 270, slot),
+    offset(glyphs, angle, slot),
     glyphs,
     settings.motion,
     timeline.progress * length,
     settings.seconds,
     {
-      angle: 270,
+      angle,
       distance: slot,
       pointDuration: settings.pointDuration,
       easing: easings[settings.easing],

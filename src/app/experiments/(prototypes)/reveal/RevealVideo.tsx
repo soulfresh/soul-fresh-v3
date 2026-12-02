@@ -51,8 +51,7 @@ interface Props {
  * A project video, clipped to the morphing rectangle and scaled so the
  * morph is always uncovering video: half size while the mask is shrunk,
  * growing to its natural size in step with the point that has moved
- * furthest. Its opacity follows the same timing, from `OUT_OPACITY` when
- * shrunk to fully opaque. The whole placeholder also scales from
+ * furthest. The whole placeholder also scales from
  * `OUT_SCALE` to full size as it scrolls into view, following `progress`
  * through `scaleEasing`. It plays, muted, only while some of it is on screen.
  *
@@ -89,13 +88,17 @@ export function RevealVideo({
   const videoRef = React.useRef<HTMLVideoElement>(null);
   const morph = useMorphShape(width, height, progress, settings, seedOffset);
   const { shape, coverScale } = morph;
-  const { scale, videoOpacity, cornerRadius, shadowTransform, shadowOrigin } =
-    revealLook(progress, morph, shadowDirection, {
+  const { scale, cornerRadius, shadowTransform, shadowOrigin } = revealLook(
+    progress,
+    morph,
+    shadowDirection,
+    {
       scaleEasing,
       shadowDistance,
       outShadowDistance,
       outShadowStretch,
-    });
+    },
+  );
 
   const clipPath = toClipPolygon(shape, width, height);
   // The video's scale and rounded corners, which its shadow copies so the
@@ -150,7 +153,7 @@ export function RevealVideo({
             loop
             playsInline
             preload="metadata"
-            style={{ ...cover, opacity: videoOpacity }}
+            style={cover}
           >
             {sources.map((source) => (
               <source key={source.src} src={source.src} type={source.type} />

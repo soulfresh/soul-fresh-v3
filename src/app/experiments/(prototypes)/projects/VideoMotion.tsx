@@ -27,8 +27,8 @@ import type { RevealSettings } from "../reveal/settings";
  * Moves the `ProjectVideo` with the id `videoId` as the reveal prototype
  * moves its placeholders, with the same shared maths, so tuning the reveal
  * tunes this too. As the video comes fully into view it grows from half
- * size and its clip morphs from the shrunk rectangle to the full video,
- * which fades up as it's uncovered. Its shadow falls away from a light at
+ * size and its clip morphs from the shrunk rectangle to the full video.
+ * Its shadow falls away from a light at
  * the left of the window, halfway down, so it turns up or down as the
  * video scrolls past, and lengthens and unstretches as the video grows.
  * Each time the video is fully revealed it picks a new point count, layout
@@ -104,7 +104,6 @@ export function VideoMotion({
         "--video-scale": `${look.scale}`,
         "--video-clip": toClipPolygon(shape.shape, width, height),
         "--video-cover": `${shape.coverScale}`,
-        "--video-opacity": `${look.videoOpacity}`,
         "--video-radius": `${look.cornerRadius}px`,
         "--shadow-transform": look.shadowTransform,
         "--shadow-origin": look.shadowOrigin,
@@ -137,7 +136,6 @@ const MOTION_VARS = [
   "--video-scale",
   "--video-clip",
   "--video-cover",
-  "--video-opacity",
   "--video-radius",
   "--shadow-transform",
   "--shadow-origin",
