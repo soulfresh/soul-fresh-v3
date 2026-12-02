@@ -151,6 +151,12 @@ $inset-breakpoint: 650px;
   p {
     margin: 0;
   }
+
+  // Touching boxes can show a hairline seam where browsers round their
+  // edges, so each overlaps the one above it by a pixel.
+  p + p {
+    margin-top: -1px;
+  }
 }
 
 // Each group fades in as the video grows, by `--video-lift`, which
