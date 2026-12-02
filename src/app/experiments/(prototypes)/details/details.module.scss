@@ -7,6 +7,15 @@ $background: hsl(90deg 50% 50%);
 // homepage, rather than under it.
 $details-beside: 1200px;
 $details-width: 22rem;
+// Less than the shadow's distance, so the details overlap the shadow and
+// it seems to pass behind them.
+$details-gap: 2rem;
+// How far the title and details are inset from the video's edge. The title
+// is inset from its left edge; the details are too when under it, and down
+// from its top when beside it. Below $inset-breakpoint there's too little
+// room, so nothing is inset from the left.
+$details-inset: 2rem;
+$inset-breakpoint: 650px;
 
 // A window's height above and below the video, so it starts below the
 // first screen and can be scrolled until it's gone off the top. Clips the
@@ -25,25 +34,30 @@ $details-width: 22rem;
 // The title over the video and the details under it, as wide as the video
 // so they line up with its left edge.
 .project {
-  // Clear of the video's shadow, which falls to the right.
-  --details-gap: calc(var(--shadow-distance) + 2rem);
+  // How far the title and details are inset from the left.
+  --inset-x: 0px;
 
   display: flex;
   flex-direction: column;
   align-items: flex-start;
   gap: 1rem;
 
+  @media (min-width: $inset-breakpoint) {
+    --inset-x: #{$details-inset};
+  }
+
   // The video leaves room for the details beside it, and the margin
   // reserves that room, so the video and details are centred together.
   @media (min-width: $details-beside) {
-    --available: calc(100% - var(--details-gap) - #{$details-width});
+    --available: calc(100% - #{$details-gap + $details-width});
 
-    margin-inline-end: calc(var(--details-gap) + #{$details-width});
+    margin-inline-end: $details-gap + $details-width;
   }
 }
 
 // The video, with the details under it, or beside it on large screens,
-// lined up with its top.
+// lined up with its top. The details come after the video, so they paint
+// over its shadow.
 .media {
   // The article has already made room for the details, so the video fills
   // this box rather than making room again.
@@ -55,11 +69,16 @@ $details-width: 22rem;
   align-self: stretch;
   gap: 1rem;
 
+  .projectDetails {
+    margin-inline-start: var(--inset-x);
+  }
+
   @media (min-width: $details-beside) {
     .projectDetails {
       position: absolute;
-      top: 0;
-      left: calc(100% + var(--details-gap));
+      top: $details-inset;
+      margin-inline-start: 0;
+      left: calc(100% + #{$details-gap});
       width: $details-width;
     }
   }
@@ -70,7 +89,7 @@ $details-width: 22rem;
 // gradient. The page has no stacking context of its own, so it blends with
 // the background behind it.
 .title {
-  margin: 0;
+  margin: 0 0 0 var(--inset-x);
   font-size: clamp(2.5rem, 8vw, 5rem);
   line-height: 1;
   fill: #fff;

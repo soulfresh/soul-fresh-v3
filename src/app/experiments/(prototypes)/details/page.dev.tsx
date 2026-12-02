@@ -40,12 +40,7 @@ export default function DetailsExperiment() {
     <main className={styles.details}>
       <article
         className={`${styles.project} ${projectStyles.sized}`}
-        style={
-          {
-            ...videoSizeVars(item),
-            "--shadow-distance": `${PRESETS[0].shadowDistance}px`,
-          } as React.CSSProperties
-        }
+        style={videoSizeVars(item)}
       >
         <ProjectTitle name={item.name} />
         <div className={styles.media}>
