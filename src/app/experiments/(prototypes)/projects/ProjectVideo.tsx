@@ -42,10 +42,12 @@ export function ProjectVideo({ item, settings, id }: Props) {
         } as React.CSSProperties
       }
     >
-      <div className={styles.scaler}>
-        <div className={styles.shadow} aria-hidden>
+      <div className={`${styles.scaler} ${styles.behind}`} aria-hidden>
+        <div className={styles.shadow}>
           <div />
         </div>
+      </div>
+      <div className={`${styles.scaler} ${styles.front}`}>
         <div className={styles.clip}>
           <video
             width={width}

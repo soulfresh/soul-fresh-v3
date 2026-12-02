@@ -62,10 +62,6 @@ $corner-radius: 5px;
   );
 }
 
-.video {
-  position: relative;
-}
-
 // The reveal's motion, as `VideoMotion` sets it on the video or an
 // ancestor; without it, the video is at rest:
 // - `--video-scale` scales the video and its shadow about their centre.
@@ -76,12 +72,29 @@ $corner-radius: 5px;
 //   uncovering it, and `--video-opacity` fades it as it shrinks.
 // - `--video-radius` rounds the corners so they look the same at any scale.
 // - `--shadow-transform` and `--shadow-origin` move the shadow.
-.scaler {
+.video {
   --corner-radius: var(--video-radius, #{$corner-radius});
   --cover: scale(var(--video-cover, 1));
 
   position: relative;
+}
+
+// The shadow and the video each scale in their own layer, so the video can
+// sit above things nearby, such as text, while its shadow stays below them.
+.scaler {
   transform: scale(var(--video-scale, 1));
+}
+
+// The shadow's layer, over the video's box, below anything after it.
+.behind {
+  position: absolute;
+  inset: 0;
+}
+
+// The video's layer, in the flow, above anything near it.
+.front {
+  position: relative;
+  z-index: 1;
 }
 
 // A copy of the clip shape behind the video, offset away from the light,
@@ -103,9 +116,8 @@ $corner-radius: 5px;
   }
 }
 
-// Clipped to the morphing shape. Positioned so it paints over the shadow.
+// Clipped to the morphing shape.
 .clip {
-  position: relative;
   clip-path: var(--video-clip, none);
 
   video {
