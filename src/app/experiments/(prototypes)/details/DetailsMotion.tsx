@@ -25,7 +25,8 @@ import {
  * title, rising with the tagline motion of the intro preset chosen in the
  * panel (the server renders the first preset's), the video's motion and
  * shadow from the reveal preset chosen in the panel, and the springs the
- * details in `scopeId` trail the scroll on, tuned in the panel. The
+ * details in `scopeId` trail the scroll on, tuned in the panel, where its
+ * CSS turns them on. The
  * panel's No JS shows the page as it is without JavaScript.
  *
  * `width` and `height` are the video's natural size, for its morph.

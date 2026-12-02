@@ -33,6 +33,29 @@ const REST_OFFSET = 0.1;
 const REST_VELOCITY = 1;
 
 /**
+ * Whether the CSS of the element with the id `scopeId` sets
+ * `--scroll-spring: on`, checked again as the window resizes, since a
+ * media query may set it; false on the server.
+ */
+function useSpringOn(scopeId: string) {
+  return React.useSyncExternalStore(
+    (onChange) => {
+      window.addEventListener("resize", onChange);
+      return () => window.removeEventListener("resize", onChange);
+    },
+    () => {
+      const scope = document.getElementById(scopeId);
+      return (
+        !!scope &&
+        getComputedStyle(scope).getPropertyValue("--scroll-spring").trim() ===
+          "on"
+      );
+    },
+    () => false,
+  );
+}
+
+/**
  * Hangs the elements in the element with the id `scopeId` that are marked
  * `data-scroll-spring` on springs, each with the same `spring` settings, so
  * they trail the page as it scrolls. Each scroll leaves them where they
@@ -49,8 +72,12 @@ const REST_VELOCITY = 1;
  * screen, plus its spring's offset. The original stays in the page,
  * hidden and inert, to hold its place and give the copy its position and
  * width, so the layout still comes from CSS. The copy is static, so the
- * element must have no state of its own. Without JavaScript or with
- * reduced motion, the original sits in place.
+ * element must have no state of its own.
+ *
+ * The scope's CSS turns the springs on by setting `--scroll-spring: on`,
+ * so a media query in its Sass module can choose the screens they run on;
+ * resizing across it takes the copies away or puts them back. Without it,
+ * without JavaScript or with reduced motion, the originals sit in place.
  */
 export function ScrollSpring({
   scopeId,
@@ -60,6 +87,8 @@ export function ScrollSpring({
   spring: SpringSettings;
 }) {
   const { enhanced } = useEnhanced();
+  const springOn = useSpringOn(scopeId);
+  const active = enhanced && springOn;
   // Read by the running simulation, so changes apply without restarting it.
   const settingsRef = React.useRef(settings);
   React.useEffect(() => {
@@ -68,7 +97,7 @@ export function ScrollSpring({
 
   React.useEffect(() => {
     const scope = document.getElementById(scopeId);
-    if (!enhanced || !scope) return;
+    if (!active || !scope) return;
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
     const springs = Array.from(
@@ -163,7 +192,7 @@ export function ScrollSpring({
         original.inert = false;
       }
     };
-  }, [scopeId, enhanced]);
+  }, [scopeId, active]);
 
   return null;
 }

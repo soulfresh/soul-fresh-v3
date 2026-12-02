@@ -14,6 +14,8 @@ $details-gap: 2rem;
 // is inset from its left edge; the details are too when under it, and down
 // from its top when beside it. Below $inset-breakpoint there's too little
 // room, so nothing is inset from the left.
+// Below it, the details also stop trailing the scroll on a spring: on a
+// small screen there's already a lot moving.
 $details-inset: 2rem;
 $inset-breakpoint: 650px;
 
@@ -34,6 +36,9 @@ $inset-breakpoint: 650px;
 // The title over the video and the details under it, as wide as the video
 // so they line up with its left edge. A container, so the title can find
 // the video's centre from its width (`cqw`).
+//
+// `--scroll-spring: on` lets `ScrollSpring` hang the details on a spring,
+// only on larger screens.
 .project {
   // How far the title and details are inset from the left.
   --inset-x: 0px;
@@ -45,6 +50,7 @@ $inset-breakpoint: 650px;
 
   @media (min-width: $inset-breakpoint) {
     --inset-x: #{$details-inset};
+    --scroll-spring: on;
   }
 
   // The video leaves room for the details beside it, and the margin
