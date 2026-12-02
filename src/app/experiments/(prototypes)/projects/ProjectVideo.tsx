@@ -17,6 +17,8 @@ export function videoSizeVars({ width, height }: RevealItem) {
 interface Props {
   item: RevealItem;
   settings: RevealSettings;
+  /** For anything that watches the video, such as a title rising over it. */
+  id?: string;
 }
 
 /**
@@ -25,10 +27,11 @@ interface Props {
  * the left of the viewport, as it does once the video is centred in the
  * window.
  */
-export function ProjectVideo({ item, settings }: Props) {
+export function ProjectVideo({ item, settings, id }: Props) {
   const { width, height, sources, poster, name } = item;
   return (
     <div
+      id={id}
       className={`${styles.video} ${styles.sized}`}
       style={
         {

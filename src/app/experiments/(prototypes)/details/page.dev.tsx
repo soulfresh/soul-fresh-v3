@@ -7,8 +7,8 @@ import { PRESETS } from "../projects/presets";
 import { ProjectVideo, videoSizeVars } from "../projects/ProjectVideo";
 import projectStyles from "../projects/projects.module.scss";
 
+import { DetailsTitle } from "./DetailsTitle";
 import { ProjectDetails } from "./ProjectDetails";
-import { ProjectTitle } from "./ProjectTitle";
 
 import styles from "./details.module.scss";
 
@@ -28,6 +28,7 @@ export default function DetailsExperiment() {
   if (PRESETS.length === 0) {
     return <p>No reveal presets. Save one in the reveal prototype.</p>;
   }
+  const videoId = `${project.id}-video`;
   const item: RevealItem = {
     id: project.id,
     name: project.name,
@@ -42,9 +43,9 @@ export default function DetailsExperiment() {
         className={`${styles.project} ${projectStyles.sized}`}
         style={videoSizeVars(item)}
       >
-        <ProjectTitle name={item.name} />
+        <DetailsTitle name={item.name} videoId={videoId} />
         <div className={styles.media}>
-          <ProjectVideo item={item} settings={PRESETS[0]} />
+          <ProjectVideo item={item} settings={PRESETS[0]} id={videoId} />
           <ProjectDetails project={project} />
         </div>
       </article>

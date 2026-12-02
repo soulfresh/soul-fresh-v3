@@ -40,7 +40,6 @@ $inset-breakpoint: 650px;
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  gap: 1rem;
 
   @media (min-width: $inset-breakpoint) {
     --inset-x: #{$details-inset};
@@ -88,8 +87,11 @@ $inset-breakpoint: 650px;
 // exclusion blend, like the logo, so it shows over any part of the
 // gradient. The page has no stacking context of its own, so it blends with
 // the background behind it.
+// Padded below by `--title-gap`, set inline, so it sits that far above the
+// video.
 .title {
   margin: 0 0 0 var(--inset-x);
+  padding-bottom: var(--title-gap);
   font-size: clamp(2.5rem, 8vw, 5rem);
   line-height: 1;
   fill: #fff;
@@ -100,8 +102,10 @@ $inset-breakpoint: 650px;
     // A long name shrinks to fit rather than overflowing.
     max-width: 100%;
     height: auto;
-    // The stretch can reach past the box.
+    // The stretch can reach past the box, but not below the video's top
+    // edge, so the letters seem to rise from under the video.
     overflow: visible;
+    clip-path: inset(-100% -100% calc(-1 * var(--title-gap)) -100%);
   }
 }
 
