@@ -11,13 +11,14 @@ import {
   type PointLayout,
 } from "../../MorphControls";
 import { EasingSelect } from "../../EasingSelect";
+import { Panel } from "../../Panel";
+import panelStyles from "../../panel.module.scss";
 import { Range } from "../../Range";
 import type { EasingName } from "../../easings";
 import type { Point } from "../morph/morph";
 import { RevealVideo } from "./RevealVideo";
 import type { VideoSource } from "./videoSources";
 import type { Size } from "./videoSize";
-import controlStyles from "../../morph-controls.module.scss";
 import styles from "./reveal.module.scss";
 
 /** What a placeholder picks for itself each time it is fully visible. */
@@ -228,83 +229,84 @@ export function RevealPrototype({ items }: { items: RevealItem[] }) {
           );
         })}
       </section>
-      <MorphControls
-        className={controlStyles.hideWhenNarrow}
-        settings={settings}
-        onChange={setSettings}
-        hidePoints
-        hideDirection
-      >
-        <EasingSelect
-          label="Scale easing"
-          value={scaleEasing}
-          onChange={setScaleEasing}
-        />
-        <Range
-          label="Gap"
-          unit="vh"
-          value={gap}
-          min={0}
-          max={100}
-          step={1}
-          onChange={setGap}
-        />
-        <Range
-          label="Shadow opacity"
-          unit="fraction"
-          value={shadowOpacity}
-          min={0}
-          max={1}
-          step={0.01}
-          onChange={setShadowOpacity}
-        />
-        <Range
-          label="Shadow distance"
-          unit="px"
-          value={shadowDistance}
-          min={0}
-          max={80}
-          step={1}
-          onChange={setShadowDistance}
-        />
-        <Range
-          label="Shadow distance (out)"
-          unit="px"
-          value={outShadowDistance}
-          min={0}
-          max={80}
-          step={1}
-          onChange={setOutShadowDistance}
-        />
-        <Range
-          label="Shadow tilt"
-          unit="times"
-          value={shadowTilt}
-          min={0}
-          max={4}
-          step={0.05}
-          onChange={setShadowTilt}
-        />
-        <label className={controlStyles.checkbox}>
-          <input
-            type="checkbox"
-            checked={stretchShadow}
-            onChange={(e) => setStretchShadow(e.target.checked)}
+      <Panel>
+        <MorphControls
+          settings={settings}
+          onChange={setSettings}
+          hidePoints
+          hideDirection
+        >
+          <EasingSelect
+            label="Scale easing"
+            value={scaleEasing}
+            onChange={setScaleEasing}
           />
-          Stretch shadow
-        </label>
-        {stretchShadow && (
           <Range
-            label="Shadow stretch (out)"
-            unit="times"
-            value={outShadowStretch}
-            min={1}
-            max={3}
-            step={0.05}
-            onChange={setOutShadowStretch}
+            label="Gap"
+            unit="vh"
+            value={gap}
+            min={0}
+            max={100}
+            step={1}
+            onChange={setGap}
           />
-        )}
-      </MorphControls>
+          <Range
+            label="Shadow opacity"
+            unit="fraction"
+            value={shadowOpacity}
+            min={0}
+            max={1}
+            step={0.01}
+            onChange={setShadowOpacity}
+          />
+          <Range
+            label="Shadow distance"
+            unit="px"
+            value={shadowDistance}
+            min={0}
+            max={80}
+            step={1}
+            onChange={setShadowDistance}
+          />
+          <Range
+            label="Shadow distance (out)"
+            unit="px"
+            value={outShadowDistance}
+            min={0}
+            max={80}
+            step={1}
+            onChange={setOutShadowDistance}
+          />
+          <Range
+            label="Shadow tilt"
+            unit="times"
+            value={shadowTilt}
+            min={0}
+            max={4}
+            step={0.05}
+            onChange={setShadowTilt}
+          />
+          <label className={panelStyles.checkbox}>
+            <input
+              type="checkbox"
+              checked={stretchShadow}
+              onChange={(e) => setStretchShadow(e.target.checked)}
+            />
+            Stretch shadow
+          </label>
+          {stretchShadow && (
+            <Range
+              label="Shadow stretch (out)"
+              unit="times"
+              value={outShadowStretch}
+              min={1}
+              max={3}
+              step={0.05}
+              onChange={setOutShadowStretch}
+            />
+          )}
+        </MorphControls>
+      </Panel>
     </>
   );
 }

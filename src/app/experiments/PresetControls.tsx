@@ -2,26 +2,33 @@
 
 import React from "react";
 
-import { type IntroSettings, useIntroPresets } from "./useIntroPresets";
+import { usePresets } from "./usePresets";
 
-import styles from "./intro.module.scss";
+import styles from "./panel.module.scss";
+
+interface Props<T extends object> {
+  /** The dev-only route that stores the presets, e.g. "/experiments/intro/presets". */
+  endpoint: string;
+  settings: T;
+  onLoad: (settings: T) => void;
+}
 
 /**
  * Pick a saved preset to load it, or save the current settings under a name
  * you're prompted for. Saving under an existing name replaces that preset.
  * The first preset loads on mount.
  */
-export function PresetControls({
+export function PresetControls<T extends object>({
+  endpoint,
   settings,
   onLoad,
-}: {
-  settings: IntroSettings;
-  onLoad: (settings: IntroSettings) => void;
-}) {
+}: Props<T>) {
+  type Preset = T & { name: string };
   // The preset last loaded or saved, offered as the name for the next save.
   const [selected, setSelected] = React.useState("");
   // Start from the first preset, if there is one.
-  const { presets, loaded, error, save, retry } = useIntroPresets(
+  const { presets, loaded, error, save, retry } = usePresets<Preset>(
+    endpoint,
     ([first]) => {
       if (!first) return;
       setSelected(first.name);
@@ -46,13 +53,13 @@ export function PresetControls({
     ) {
       return;
     }
-    save({ name, ...settings });
+    save({ ...settings, name });
     setSelected(name);
   };
 
   return (
     <>
-      <label>
+      <label className={styles.field}>
         Preset
         <select
           value={selected}

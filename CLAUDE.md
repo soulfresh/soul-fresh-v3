@@ -31,8 +31,9 @@ the commands in `scripts/commands/`.
   exist only in development (`pageExtensions`). Under `output: "export"` a
   route handler needs `export const dynamic = "force-static"` even in dev.
   Experiments live under `src/app/experiments/`.
-- Components using randomness or browser APIs render `null` until mounted, to
-  avoid hydration mismatches.
+- Purely decorative, random output (the background drawings) renders `null`
+  until mounted, to avoid hydration mismatches. Page content must not; see
+  "Experiments and the new homepage".
 
 ## Fonts and glyphs
 
@@ -47,6 +48,36 @@ families + Feeling and appearance tags) for the logo experiment. It also builds
 every font used by the logo experiment's `saved.json` (these need no export in
 `src/fonts/index.ts`), then always rebuilds `src/logos/generated/logos.json`
 (glyph shapes and positions for each saved logo).
+
+## Experiments and the new homepage
+
+The intro and reveal prototypes under `src/app/experiments/(prototypes)/`
+will become the homepage, replacing the jQuery code in `src/app/init.ts` and
+`src/components/*-interactivity.js`. Every experiment, and the homepage,
+must follow these rules. The intro and reveal prototypes are still being
+brought into line (see `docs/superpowers/specs/`):
+
+- **The server renders the resting state.** Content (logo, tagline,
+  projects) is complete and laid out with JavaScript disabled. JS animates
+  into or out of that state after mount; it never supplies content that is
+  otherwise missing.
+- **Layout comes from CSS, not JS measurement.** Use viewport, container,
+  `rem` or SVG viewBox units and `aspect-ratio`. Don't read
+  `window.innerWidth`/`innerHeight` for layout. Where motion maths needs a
+  size, read it with `ResizeObserver` from the element CSS has laid out.
+- **One long, responsive scroll.** Breakpoints live in the component's Sass
+  module. The settings panel's breakpoint is `$panel-breakpoint` in
+  `src/style/_variables.scss`.
+- **Motion is an enhancement** and respects `prefers-reduced-motion` by
+  jumping to the resting state.
+- **The settings panel is dev-only.** Tunables render into the shared
+  `Panel` (`src/app/experiments/Panel.tsx`, with `PanelSection` for groups
+  and `panel.module.scss`'s `field`/`checkbox` classes for controls). It is
+  hidden below `$panel-breakpoint`.
+- **Presets are for settings chosen at runtime.** Only the intro has them
+  (`usePresets`/`PresetControls` in `src/app/experiments/`, stored through a
+  dev-only route). Other experiments keep settled values as an exported
+  constant.
 
 ## Working here
 

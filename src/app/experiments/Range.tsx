@@ -1,3 +1,5 @@
+import styles from "./panel.module.scss";
+
 /** How a range's value reads, by its unit. */
 const UNITS = {
   /** A 0–1 fraction, shown as a percentage. */
@@ -36,7 +38,7 @@ interface Props {
  */
 export function Range({ label, value, min, max, step, unit, onChange }: Props) {
   return (
-    <label>
+    <label className={styles.field}>
       <span>
         {label} <output>{UNITS[unit](value)}</output>
       </span>

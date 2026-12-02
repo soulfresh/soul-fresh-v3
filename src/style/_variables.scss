@@ -11,6 +11,10 @@ $f-light: 300;
 $f-normal: 400;
 $f-bold: 900;
 
+// Below this the experiments' settings panel is hidden, so a prototype can
+// be tried at small sizes without the panel covering it.
+$panel-breakpoint: 1300px;
+
 $f-s: 14px;
 $f-m: 16px;
 $f-l: 20px;

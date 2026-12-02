@@ -1,4 +1,5 @@
 import { easingNames, type EasingName } from "./easings";
+import styles from "./panel.module.scss";
 
 interface Props {
   label: string;
@@ -9,7 +10,7 @@ interface Props {
 /** A labelled picker for the shared easings, for settings panels. */
 export function EasingSelect({ label, value, onChange }: Props) {
   return (
-    <label>
+    <label className={styles.field}>
       {label}
       <select
         value={value}

@@ -4,6 +4,7 @@ import { calSans400, layoutText, type FontData } from "@/fonts";
 
 import { EasingSelect } from "../../EasingSelect";
 import { easings, type EasingName } from "../../easings";
+import { PanelSection } from "../../PanelSection";
 import { Range } from "../../Range";
 import { shapePoints, toPathData } from "../stretch/stretch";
 
@@ -219,70 +220,67 @@ export function TaglineControls({
   ) => onChange({ ...settings, [key]: v });
 
   return (
-    <details className={styles.phase}>
-      <summary>Tagline</summary>
-      <div className={styles.phaseBody}>
-        <Range
-          label="Font size"
-          unit="px"
-          value={settings.fontSize}
-          min={16}
-          max={300}
-          step={1}
-          onChange={(v) => set("fontSize", v)}
-        />
-        <Range
-          label="Line height (of size)"
-          unit="times"
-          value={settings.lineHeight}
-          min={0.6}
-          max={2}
-          step={0.05}
-          onChange={(v) => set("lineHeight", v)}
-        />
-        <Range
-          label="Top"
-          unit="vh"
-          value={settings.top}
-          min={0}
-          max={150}
-          step={1}
-          onChange={(v) => set("top", v)}
-        />
-        <EasingSelect
-          label="Progress easing"
-          value={settings.progressEasing}
-          onChange={(v) => set("progressEasing", v)}
-        />
-        <Range
-          label="Point duration"
-          unit="fraction"
-          value={settings.pointDuration}
-          min={0.05}
-          max={1}
-          step={0.01}
-          onChange={(v) => set("pointDuration", v)}
-        />
-        <Range
-          label="Play length"
-          unit="seconds"
-          value={settings.seconds}
-          min={0.25}
-          max={10}
-          step={0.05}
-          onChange={(v) => set("seconds", v)}
-        />
-        <EasingSelect
-          label="Point easing"
-          value={settings.easing}
-          onChange={(v) => set("easing", v)}
-        />
-        <WordMotionControls
-          legend="Creative / Software."
-          value={settings.motion}
-          onChange={(v) => set("motion", v)}
-        />
-      </div>
-    </details>
+    <PanelSection title="Tagline">
+      <Range
+        label="Font size"
+        unit="px"
+        value={settings.fontSize}
+        min={16}
+        max={300}
+        step={1}
+        onChange={(v) => set("fontSize", v)}
+      />
+      <Range
+        label="Line height (of size)"
+        unit="times"
+        value={settings.lineHeight}
+        min={0.6}
+        max={2}
+        step={0.05}
+        onChange={(v) => set("lineHeight", v)}
+      />
+      <Range
+        label="Top"
+        unit="vh"
+        value={settings.top}
+        min={0}
+        max={150}
+        step={1}
+        onChange={(v) => set("top", v)}
+      />
+      <EasingSelect
+        label="Progress easing"
+        value={settings.progressEasing}
+        onChange={(v) => set("progressEasing", v)}
+      />
+      <Range
+        label="Point duration"
+        unit="fraction"
+        value={settings.pointDuration}
+        min={0.05}
+        max={1}
+        step={0.01}
+        onChange={(v) => set("pointDuration", v)}
+      />
+      <Range
+        label="Play length"
+        unit="seconds"
+        value={settings.seconds}
+        min={0.25}
+        max={10}
+        step={0.05}
+        onChange={(v) => set("seconds", v)}
+      />
+      <EasingSelect
+        label="Point easing"
+        value={settings.easing}
+        onChange={(v) => set("easing", v)}
+      />
+      <WordMotionControls
+        legend="Creative / Software."
+        value={settings.motion}
+        onChange={(v) => set("motion", v)}
+      />
+    </PanelSection>
   );
 }

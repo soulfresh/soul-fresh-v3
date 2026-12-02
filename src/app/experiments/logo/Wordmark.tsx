@@ -2,6 +2,8 @@
 
 import React from "react";
 
+import { Panel } from "../Panel";
+
 import {
   filterFonts,
   type FontFilter,
@@ -9,7 +11,6 @@ import {
   googleFontsUrl,
   NO_FILTER,
 } from "./catalog";
-import { ControlsPanel } from "./ControlsPanel";
 import { ErrorToast } from "./ErrorToast";
 import styles from "./logo.module.scss";
 import { SavedCombos } from "./SavedCombos";
@@ -157,7 +158,7 @@ export function Wordmark() {
           </span>
         </h1>
       </section>
-      <ControlsPanel avoid={savedRef}>
+      <Panel wide avoid={savedRef}>
         <div className={styles.pickers}>
           <WordPicker
             word="Soul"
@@ -215,7 +216,7 @@ export function Wordmark() {
             + Save
           </button>
         </div>
-      </ControlsPanel>
+      </Panel>
       <div className={styles.toasts}>
         <ErrorToast message={saved.error} onRetry={saved.retry} />
         <ErrorToast message={favs.error} onRetry={favs.retry} />

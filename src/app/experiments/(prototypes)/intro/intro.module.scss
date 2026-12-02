@@ -59,63 +59,6 @@
   }
 }
 
-// Settings panel, styled like the stretch experiment's.
-.controls {
-  position: fixed;
-  top: 1rem;
-  right: 1rem;
-  // Above the fixed logo, which would otherwise take the clicks.
-  z-index: 1;
-  display: flex;
-  flex-direction: column;
-  gap: 0.75rem;
-  width: 16rem;
-  // Scrolls if the window is too short for every setting.
-  max-height: calc(100vh - 2rem);
-  overflow-y: auto;
-  padding: 1rem;
-  border-radius: 0.5rem;
-  background: rgba(255, 255, 255, 0.85);
-  font-size: 0.875rem;
-  pointer-events: auto;
-
-  // Hidden on small screens, so the prototype can be tried at those sizes
-  // without the panel covering it.
-  @media (max-width: 1299px) {
-    display: none;
-  }
-
-  label {
-    display: flex;
-    flex-direction: column;
-    gap: 0.25rem;
-  }
-
-  span {
-    display: flex;
-    justify-content: space-between;
-  }
-
-  .checkbox {
-    flex-direction: row;
-    align-items: center;
-    gap: 0.5rem;
-  }
-}
-
-// One phase's settings in the panel, collapsible.
-.phase summary {
-  font-weight: bold;
-  cursor: pointer;
-}
-
-.phaseBody {
-  display: flex;
-  flex-direction: column;
-  gap: 0.75rem;
-  margin-top: 0.75rem;
-}
-
 // One word's settings in the panel.
 .word {
   display: flex;
@@ -130,10 +73,4 @@
     padding: 0 0.5rem 0 0;
     font-weight: bold;
   }
-}
-
-// A failed load or save of the presets, in the settings panel.
-.error {
-  margin: 0;
-  color: #b3261e;
 }

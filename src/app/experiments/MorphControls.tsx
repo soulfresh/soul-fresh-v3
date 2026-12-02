@@ -3,7 +3,7 @@
 import { EasingSelect } from "./EasingSelect";
 import type { EasingName } from "./(prototypes)/morph/morph";
 import { Range } from "./Range";
-import styles from "./morph-controls.module.scss";
+import styles from "./panel.module.scss";
 
 /** A rectangle's corners; the points slider adds anchors beyond these. */
 export const MIN_POINTS = 4;
@@ -77,11 +77,9 @@ interface Props {
   onRandomize?: () => void;
   /** Extra controls an experiment adds, after the shared ones. */
   children?: React.ReactNode;
-  /** Added to the panel's own class, e.g. to hide it on small screens. */
-  className?: string;
 }
 
-/** Settings panel for a morphing rectangle, pinned to the top right. */
+/** The settings controls for a morphing rectangle, for a `Panel`. */
 export function MorphControls({
   settings,
   onChange,
@@ -93,7 +91,6 @@ export function MorphControls({
   hideDirection,
   onRandomize,
   children,
-  className,
 }: Props) {
   const set = <K extends keyof MorphSettings>(
     key: K,
@@ -101,12 +98,7 @@ export function MorphControls({
   ) => onChange({ ...settings, [key]: value });
 
   return (
-    <form
-      className={
-        className ? `${styles.controls} ${className}` : styles.controls
-      }
-      onSubmit={(e) => e.preventDefault()}
-    >
+    <>
       {progress !== undefined && onProgressChange && (
         <Range
           label="Progress"
@@ -193,6 +185,6 @@ export function MorphControls({
           Randomize
         </button>
       )}
-    </form>
+    </>
   );
 }
