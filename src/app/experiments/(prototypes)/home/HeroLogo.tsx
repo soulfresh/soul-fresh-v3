@@ -44,6 +44,7 @@ export function HeroLogo({
   corner: cornerSettings,
   enhanced,
   cornerRef,
+  onCornerChange,
   className,
   svgClassName,
 }: {
@@ -54,6 +55,8 @@ export function HeroLogo({
   enhanced: boolean;
   /** The header logo, whose place the logo moves to. */
   cornerRef: React.RefObject<SVGSVGElement | null>;
+  /** Called with whether the logo has finished moving into the corner. */
+  onCornerChange: (inCorner: boolean) => void;
   className?: string;
   svgClassName?: string;
 }) {
@@ -146,6 +149,9 @@ export function HeroLogo({
     if (pastSwitch.current || reducedMotion()) scrubEntrance(1);
     else replayEntrance();
   }, [enhanced, replayEntrance, scrubEntrance]);
+
+  const inCorner = corner.progress === 1;
+  React.useEffect(() => onCornerChange(inCorner), [inCorner, onCornerChange]);
 
   const frame = stage
     ? logoFrame(

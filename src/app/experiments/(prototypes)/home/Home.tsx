@@ -51,6 +51,11 @@ export function Home() {
   // the logos.
   const enhanced = hydrated && !jsOff;
   const cornerRef = React.useRef<SVGSVGElement>(null);
+  // Whether the large logo has finished moving into the header logo's
+  // place. Until it has, the header's link can't be focused or clicked, as
+  // the CSS hides it without JavaScript, so its focus ring never shows
+  // around an empty corner.
+  const [inCorner, setInCorner] = React.useState(false);
   // Text in any Google font instead of the SVG tagline.
   const [fontTester, setFontTester] = React.useState(false);
   const [taglineFont, setTaglineFont] = React.useState(DEFAULT_TAGLINE_FONT);
@@ -64,7 +69,11 @@ export function Home() {
   return (
     <>
       {/* Outside <main>, so it's the page's banner landmark. */}
-      <header className={styles.header} data-enhanced={enhanced || undefined}>
+      <header
+        className={styles.header}
+        data-enhanced={enhanced || undefined}
+        inert={enhanced && !inCorner}
+      >
         {/* The home link, here pointing at this page as "/" will on the
             homepage, so it says it's the current page. */}
         <a
@@ -91,6 +100,7 @@ export function Home() {
             corner={preset.corner}
             enhanced={enhanced}
             cornerRef={cornerRef}
+            onCornerChange={setInCorner}
             className={styles.heroTitle}
             svgClassName={styles.heroLogo}
           />
