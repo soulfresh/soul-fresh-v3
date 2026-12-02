@@ -57,6 +57,41 @@ export function morphProgress(visible: number): number {
   return 1 - Math.min(1, Math.max(0, (visible - 0.5) / 0.5));
 }
 
+/**
+ * How quickly the shown progress catches up with the scroll, as a time
+ * constant in seconds: each such interval closes about two thirds of the
+ * gap, so it's nearly there after three.
+ */
+export const SMOOTHING = 0.1;
+
+/** Closer than this to the scroll's progress, the shown progress snaps to it. */
+const REST = 0.001;
+
+/**
+ * The longest step the smoothing takes, in seconds, so returning to a
+ * background tab doesn't skip the catch-up.
+ */
+const MAX_STEP = 0.1;
+
+/**
+ * The progress to show `dt` seconds after `shown`, easing towards the
+ * scroll's `target` (see `SMOOTHING`) rather than jumping with it. A quick
+ * scroll on a phone can cross the whole morph in a few frames, and the
+ * page scrolls on its own thread, more often than the script runs, so
+ * following the scroll exactly looks jittery; easing plays it out
+ * smoothly. Snaps to `target` once close, so callers can keep animating
+ * until it equals `target`, and spot arrivals at exactly 0.
+ */
+export function easeProgress(
+  shown: number,
+  target: number,
+  dt: number,
+): number {
+  const step = Math.min(dt, MAX_STEP);
+  const next = shown + (target - shown) * (1 - Math.exp(-step / SMOOTHING));
+  return Math.abs(target - next) < REST ? target : next;
+}
+
 /** A placeholder's scale while at most half of it is on screen. */
 export const OUT_SCALE = 0.5;
 

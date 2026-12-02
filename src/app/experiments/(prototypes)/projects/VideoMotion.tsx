@@ -15,6 +15,7 @@ import {
 import { useEnhanced } from "../../NoJsToggle";
 import { toClipPolygon } from "../morph/morph";
 import {
+  easeProgress,
   fromLight,
   morphProgress,
   revealLook,
@@ -22,22 +23,6 @@ import {
   visibleFraction,
 } from "../reveal/revealMotion";
 import type { RevealSettings } from "../reveal/settings";
-
-/**
- * How quickly the shown progress catches up with the scroll, as a time
- * constant in seconds: each such interval closes about two thirds of the
- * gap, so it's nearly there after three.
- */
-const SMOOTHING = 0.1;
-
-/** Closer than this to the scroll's progress, the shown progress snaps to it. */
-const REST = 0.001;
-
-/**
- * The longest step the smoothing takes, in seconds, so returning to a
- * background tab doesn't skip the catch-up.
- */
-const MAX_STEP = 0.1;
 
 /**
  * Moves the `ProjectVideo` with the id `videoId` as the reveal prototype
@@ -52,10 +37,7 @@ const MAX_STEP = 0.1;
  * and direction, so its next morph moves differently. Renders nothing.
  *
  * The scroll sets where the morph should be, and the shown progress eases
- * after it over time (see `SMOOTHING`), rather than jumping with it. A
- * quick scroll on a phone can cross the whole morph in a few frames, and
- * the page scrolls on its own thread, more often than the script runs, so
- * following it exactly looks jittery; easing plays it out smoothly.
+ * after it over time (see `easeProgress`), rather than jumping with it.
  *
  * `width` and `height` are the video's natural size, which the morph's
  * points are placed in, as the reveal places them.
@@ -107,11 +89,9 @@ export function VideoMotion({
     const update = (time?: number) => {
       frame = 0;
       const target = morphProgress(visibleFraction(video));
-      const dt =
-        time && lastTime ? Math.min((time - lastTime) / 1000, MAX_STEP) : 0;
+      const dt = time && lastTime ? (time - lastTime) / 1000 : 0;
       lastTime = time ?? 0;
-      progress += (target - progress) * (1 - Math.exp(-dt / SMOOTHING));
-      if (Math.abs(target - progress) < REST) progress = target;
+      progress = easeProgress(progress, target, dt);
 
       // Just fully revealed: pick new points and a new direction.
       if (progress === 0 && lastProgress !== 0) {

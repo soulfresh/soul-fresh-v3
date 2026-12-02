@@ -16,6 +16,7 @@ import { PresetControls } from "../../PresetControls";
 import { Range } from "../../Range";
 import type { Point } from "../morph/morph";
 import {
+  easeProgress,
   fromLight,
   morphProgress,
   shadowDirection,
@@ -50,6 +51,9 @@ export interface RevealItem extends Size {
  *
  * Shadows fall away from a light at the left of the viewport, so each one
  * turns up or down as its placeholder scrolls past.
+ *
+ * Each placeholder's progress eases after the scroll's (see
+ * `easeProgress`), so a quick scroll plays the morph out smoothly.
  *
  * The panel holds the settings every placeholder shares, which can be
  * saved as presets. Progress follows scrolling and the rest are picked per
@@ -95,13 +99,25 @@ export function RevealPrototype({ items }: { items: RevealItem[] }) {
   const lastProgress = React.useRef(progress);
 
   React.useEffect(() => {
+    // The progress shown, easing after the scroll's; set by the first
+    // measurement, so nothing animates on load.
+    let shown: number[] | undefined;
+    let lastTime = 0;
     let frame = 0;
-    const update = () => {
+    const update = (time?: number) => {
       frame = 0;
       const els = refs.current.slice(0, items.length);
-      const next = els.map((el) =>
+      const targets = els.map((el) =>
         el ? morphProgress(visibleFraction(el)) : 1,
       );
+      const dt = time && lastTime ? (time - lastTime) / 1000 : 0;
+      lastTime = time ?? 0;
+      const last = shown;
+      const next =
+        last?.length === targets.length
+          ? targets.map((target, i) => easeProgress(last[i], target, dt))
+          : targets;
+      shown = next;
       // Keep the old array when nothing moved, so React can skip the render.
       setProgress((prev) =>
         next.every((p, i) => p === prev[i]) ? prev : next,
@@ -132,6 +148,14 @@ export function RevealPrototype({ items }: { items: RevealItem[] }) {
           arrived.forEach((i, j) => (updated[i] = fresh[j]));
           return updated;
         });
+      }
+
+      // Keep easing until every placeholder has caught up; the next scroll
+      // starts it again.
+      if (next.some((p, i) => p !== targets[i])) {
+        frame = requestAnimationFrame(update);
+      } else {
+        lastTime = 0;
       }
     };
     // Coalesce scroll and resize events into one measurement per frame.
