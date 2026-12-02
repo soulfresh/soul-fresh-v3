@@ -3,6 +3,11 @@
 // The gradient's first hue (see `components/background-gradient`).
 $background: hsl(90deg 50% 50%);
 
+// From this width the details sit to the right of the video, as on the
+// homepage, rather than under it.
+$details-beside: 1200px;
+$details-width: 22rem;
+
 // A window's height above and below the video, so it starts below the
 // first screen and can be scrolled until it's gone off the top. Clips the
 // shadow at the window's edge, as the projects prototype does.
@@ -17,13 +22,47 @@ $background: hsl(90deg 50% 50%);
   font-family: $f-body;
 }
 
-// The title over the video, as wide as the video so the title lines up
-// with its left edge.
+// The title over the video and the details under it, as wide as the video
+// so they line up with its left edge.
 .project {
+  // Clear of the video's shadow, which falls to the right.
+  --details-gap: calc(var(--shadow-distance) + 2rem);
+
   display: flex;
   flex-direction: column;
   align-items: flex-start;
   gap: 1rem;
+
+  // The video leaves room for the details beside it, and the margin
+  // reserves that room, so the video and details are centred together.
+  @media (min-width: $details-beside) {
+    --available: calc(100% - var(--details-gap) - #{$details-width});
+
+    margin-inline-end: calc(var(--details-gap) + #{$details-width});
+  }
+}
+
+// The video, with the details under it, or beside it on large screens,
+// lined up with its top.
+.media {
+  // The article has already made room for the details, so the video fills
+  // this box rather than making room again.
+  --available: initial;
+
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-self: stretch;
+  gap: 1rem;
+
+  @media (min-width: $details-beside) {
+    .projectDetails {
+      position: absolute;
+      top: 0;
+      left: calc(100% + var(--details-gap));
+      width: $details-width;
+    }
+  }
 }
 
 // Sets the size the title's SVG is drawn at, in ems. White with an
@@ -44,6 +83,77 @@ $background: hsl(90deg 50% 50%);
     height: auto;
     // The stretch can reach past the box.
     overflow: visible;
+  }
+}
+
+// The details as the current homepage shows them (see
+// `components/projects/project.scss`), in Quicksand.
+.projectDetails {
+  max-width: 450px;
+  font-family: $f-thin;
+  font-size: $f-m;
+  letter-spacing: 0.03em;
+
+  // Two groups, each a stack of touching boxes, with space between them.
+  // A group with nothing in it takes no space.
+  display: flex;
+  flex-direction: column;
+  gap: px($s-m);
+
+  div:empty {
+    display: none;
+  }
+
+  p {
+    margin: 0;
+  }
+}
+
+// The white box behind each detail, as wide as its text. A block rather
+// than the homepage's inline-block, so no line-box space below it opens a
+// gap between boxes that should touch.
+.label {
+  display: block;
+  width: fit-content;
+  padding: px($s-s) 15px;
+  background: #fff;
+}
+
+.company {
+  font-size: 24px;
+}
+
+.tools {
+  font-style: italic;
+}
+
+.positions,
+.team {
+  font-size: $f-s;
+}
+
+.positions,
+.team,
+.clients,
+.description {
+  color: rgb(0 0 0 / 0.6);
+
+  strong {
+    font-weight: inherit;
+    color: #000;
+  }
+}
+
+// The description's box has more room above and below its text.
+.description .label {
+  padding-block: px($s-m);
+}
+
+.links a {
+  color: inherit;
+
+  & + a {
+    margin-left: 1em;
   }
 }
 

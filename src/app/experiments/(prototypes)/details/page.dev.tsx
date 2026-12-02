@@ -7,6 +7,7 @@ import { PRESETS } from "../projects/presets";
 import { ProjectVideo, videoSizeVars } from "../projects/ProjectVideo";
 import projectStyles from "../projects/projects.module.scss";
 
+import { ProjectDetails } from "./ProjectDetails";
 import { ProjectTitle } from "./ProjectTitle";
 
 import styles from "./details.module.scss";
@@ -16,8 +17,9 @@ const project = visibleProjects.find((p) => p.preview?.type === "video");
 
 /**
  * A place to work out a project's details: the first project's title over
- * its video at rest, as in the projects prototype, lined up with the
- * video's left edge, with a window's height of space
+ * its video at rest, as in the projects prototype, and its details under
+ * it, or beside it on large screens, as on the homepage, all lined up
+ * with the video's left edge, with a window's height of space
  * above and below it so it scrolls fully into and out of view. A solid
  * background stands in for the gradient.
  */
@@ -38,10 +40,18 @@ export default function DetailsExperiment() {
     <main className={styles.details}>
       <article
         className={`${styles.project} ${projectStyles.sized}`}
-        style={videoSizeVars(item)}
+        style={
+          {
+            ...videoSizeVars(item),
+            "--shadow-distance": `${PRESETS[0].shadowDistance}px`,
+          } as React.CSSProperties
+        }
       >
         <ProjectTitle name={item.name} />
-        <ProjectVideo item={item} settings={PRESETS[0]} />
+        <div className={styles.media}>
+          <ProjectVideo item={item} settings={PRESETS[0]} />
+          <ProjectDetails project={project} />
+        </div>
       </article>
     </main>
   );

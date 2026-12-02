@@ -1,0 +1,77 @@
+import type { Project } from "@/app/data";
+
+import styles from "./details.module.scss";
+
+/**
+ * A project's company, roles, team, tools, clients, description and links,
+ * as the current homepage shows them (`components/projects/Project.jsx`):
+ * each on its own white label, with the roles, team, clients and
+ * description in grey. They come in two groups, who the work was for and
+ * with, then what it was, each a stack of touching labels. Any the
+ * project lacks are left out. Plain text, with no animation.
+ */
+export function ProjectDetails({ project }: { project: Project }) {
+  const { company, positions, team, tools, clients, links } = project;
+  const description = project.description.trim();
+
+  return (
+    <div className={styles.projectDetails}>
+      <div>
+        {company && (
+          <p className={styles.company}>
+            <span className={styles.label}>{company}</span>
+          </p>
+        )}
+        {positions.length > 0 && (
+          <p className={styles.positions}>
+            <span className={styles.label}>{positions.join(" / ")}</span>
+          </p>
+        )}
+        {team && (
+          <p className={styles.team}>
+            <span className={styles.label}>Team of {team}</span>
+          </p>
+        )}
+      </div>
+      <div>
+        {tools.length > 0 && (
+          <p className={styles.tools}>
+            <span className={styles.label}>{tools.join(", ")}</span>
+          </p>
+        )}
+        {clients.length > 0 && (
+          <p className={styles.clients}>
+            <span className={styles.label}>
+              <strong>Clients:</strong> {clients.join(", ")}
+            </span>
+          </p>
+        )}
+        {description && (
+          <p className={styles.description}>
+            <span className={styles.label}>{description}</span>
+          </p>
+        )}
+        {links.length > 0 && (
+          <p className={styles.links}>
+            <span className={styles.label}>
+              {links.map((link) => (
+                <a
+                  key={link.url}
+                  href={link.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  Visit {link.name}
+                  <span className={styles.visuallyHidden}>
+                    {" "}
+                    (opens in a new tab)
+                  </span>
+                </a>
+              ))}
+            </span>
+          </p>
+        )}
+      </div>
+    </div>
+  );
+}
