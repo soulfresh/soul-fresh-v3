@@ -3,6 +3,17 @@ import type { RevealItem } from "../reveal/RevealPrototype";
 
 import styles from "./projects.module.scss";
 
+/**
+ * The custom properties `styles.sized` sizes a video's box from, for
+ * anything that should line up with it, such as a heading over it.
+ */
+export function videoSizeVars({ width, height }: RevealItem) {
+  return {
+    "--width": `${width}px`,
+    "--aspect": width / height,
+  } as React.CSSProperties;
+}
+
 interface Props {
   item: RevealItem;
   settings: RevealSettings;
@@ -18,11 +29,10 @@ export function ProjectVideo({ item, settings }: Props) {
   const { width, height, sources, poster, name } = item;
   return (
     <div
-      className={styles.video}
+      className={`${styles.video} ${styles.sized}`}
       style={
         {
-          "--width": `${width}px`,
-          "--aspect": width / height,
+          ...videoSizeVars(item),
           "--shadow-distance": `${settings.shadowDistance}px`,
           "--shadow-opacity": settings.shadowOpacity,
         } as React.CSSProperties

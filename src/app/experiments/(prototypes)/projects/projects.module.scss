@@ -50,12 +50,15 @@ $corner-radius: 5px;
   }
 }
 
-// As wide as fits: the list's width, the video's natural width, or the
-// width at which its height reaches $max-video-height. `--width` and
-// `--aspect` come from the video, inline.
+// As wide as fits: the container's width, the video's natural width, or
+// the width at which its height reaches $max-video-height. `--width` and
+// `--aspect` come from the video, inline (see `videoSizeVars`).
+.sized {
+  width: min(100%, var(--width), #{$max-video-height} * var(--aspect));
+}
+
 .video {
   position: relative;
-  width: min(100%, var(--width), #{$max-video-height} * var(--aspect));
 
   video {
     position: relative;

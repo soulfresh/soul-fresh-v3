@@ -1,0 +1,70 @@
+@use 'variables' as *;
+
+// The gradient's first hue (see `components/background-gradient`).
+$background: hsl(90deg 50% 50%);
+
+// A window's height above and below the video, so it starts below the
+// first screen and can be scrolled until it's gone off the top. Clips the
+// shadow at the window's edge, as the projects prototype does.
+.details {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-height: 100vh;
+  padding: 100svh 4rem;
+  overflow-x: clip;
+  background: $background;
+  font-family: $f-body;
+}
+
+// The title over the video, as wide as the video so the title lines up
+// with its left edge.
+.project {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 1rem;
+}
+
+// Sets the size the title's SVG is drawn at, in ems. White with an
+// exclusion blend, like the logo, so it shows over any part of the
+// gradient. The page has no stacking context of its own, so it blends with
+// the background behind it.
+.title {
+  margin: 0;
+  font-size: clamp(2.5rem, 8vw, 5rem);
+  line-height: 1;
+  fill: #fff;
+  mix-blend-mode: exclusion;
+
+  svg {
+    display: block;
+    // A long name shrinks to fit rather than overflowing.
+    max-width: 100%;
+    height: auto;
+    // The stretch can reach past the box.
+    overflow: visible;
+  }
+}
+
+.visuallyHidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+// Forced colours replace backgrounds but not SVG fills, and leave blends on,
+// so the white, blended title could vanish against the forced background.
+// Draw it in the system text colour instead. Last, so it overrides the fill
+// above.
+@media (forced-colors: active) {
+  .title {
+    fill: CanvasText;
+    mix-blend-mode: normal;
+  }
+}
