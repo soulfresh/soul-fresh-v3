@@ -77,6 +77,7 @@ export function VideoMotion({
 }
 
 const MOTION_VARS = [
+  "--video-lift",
   "--video-scale",
   "--shadow-x",
   "--shadow-y",
@@ -85,8 +86,9 @@ const MOTION_VARS = [
 ];
 
 /**
- * The video's scale and its shadow's offset, stretch and stretch origin for
- * `video` where it is.
+ * How far the video has come into view, eased (`--video-lift`, 0 shrunk to
+ * 1 full size, for anything that fades with it), its scale, and its
+ * shadow's offset, stretch and stretch origin, for `video` where it is.
  */
 function motionVars(video: Element, settings: RevealSettings) {
   // Eased from shrunk (0) to fully in view (1).
@@ -100,6 +102,7 @@ function motionVars(video: Element, settings: RevealSettings) {
   const outStretch = settings.stretchShadow ? settings.outShadowStretch : 1;
   const stretch = outStretch + (1 - outStretch) * lift;
   return {
+    "--video-lift": `${lift}`,
     "--video-scale": `${OUT_SCALE + (1 - OUT_SCALE) * lift}`,
     "--shadow-x": `${dx * distance}px`,
     "--shadow-y": `${dy * distance}px`,
