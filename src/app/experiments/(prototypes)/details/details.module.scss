@@ -14,8 +14,9 @@ $details-gap: 2rem;
 // is inset from its left edge; the details are too when under it, and down
 // from its top when beside it. Below $inset-breakpoint there's too little
 // room, so nothing is inset from the left.
-// Below it, the details also stop trailing the scroll on a spring: on a
-// small screen there's already a lot moving.
+// Below it, the details also stop trailing the scroll on a spring, as on a
+// small screen there's already a lot moving, and the page's side padding
+// halves, so the content isn't squeezed.
 $details-inset: 2rem;
 $inset-breakpoint: 650px;
 
@@ -27,10 +28,14 @@ $inset-breakpoint: 650px;
   flex-direction: column;
   align-items: center;
   min-height: 100vh;
-  padding: 100svh 4rem;
+  padding: 100svh 2rem;
   overflow-x: clip;
   background: $background;
   font-family: $f-body;
+
+  @media (min-width: $inset-breakpoint) {
+    padding-inline: 4rem;
+  }
 }
 
 // The title over the video and the details under it, as wide as the video
@@ -63,8 +68,9 @@ $inset-breakpoint: 650px;
 }
 
 // The video, with the details under it, or beside it on large screens,
-// lined up with its top. The details come after the video, so they paint
-// over its shadow.
+// lined up with its top. The details come after the video and, like its
+// shadow's layer, are positioned, so they paint over its shadow; the
+// video's own layer, with a z-index, still paints over them.
 .media {
   // The article has already made room for the details, so the video fills
   // this box rather than making room again.
@@ -77,6 +83,7 @@ $inset-breakpoint: 650px;
   gap: 1rem;
 
   .projectDetails {
+    position: relative;
     margin-inline-start: var(--inset-x);
   }
 
