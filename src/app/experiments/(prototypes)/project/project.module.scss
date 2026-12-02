@@ -203,6 +203,11 @@ $corner-radius: 5px;
   white-space: nowrap;
 }
 
+// The panel's Title blend, off: plain white, unblended.
+.unblended {
+  mix-blend-mode: normal;
+}
+
 // Forced colours replace backgrounds but not SVG fills, and leave blends on,
 // so the white, blended title could vanish against the forced background.
 // Draw it in the system text colour instead. Last, so it overrides the fill

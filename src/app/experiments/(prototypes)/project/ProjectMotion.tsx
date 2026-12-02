@@ -7,12 +7,14 @@ import { useProjectSettings } from "./ProjectSettings";
 import { ScrollSpring } from "./ScrollSpring";
 import { VideoMotion } from "./VideoMotion";
 
+import styles from "./project.module.scss";
+
 /**
  * A project's motion, with the settings of the `ProjectSettings` around
  * it: its title, rising with the intro preset's tagline motion (the server
- * renders the first preset's), the video's motion and shadow from the
- * reveal preset, and the springs the details in `scopeId` trail the scroll
- * on, where its CSS turns them on.
+ * renders the first preset's), blended or plain white, the video's motion
+ * and shadow from the reveal preset, and the springs the details in
+ * `scopeId` trail the scroll on, where its CSS turns them on.
  *
  * `width` and `height` are the video's natural size, for its morph.
  */
@@ -31,7 +33,8 @@ export function ProjectMotion({
   width: number;
   height: number;
 }) {
-  const { introPreset, tagline, reveal, spring } = useProjectSettings();
+  const { introPreset, tagline, reveal, spring, titleBlend } =
+    useProjectSettings();
   const { enhanced } = useEnhanced();
 
   return (
@@ -43,6 +46,7 @@ export function ProjectMotion({
         videoId={videoId}
         motion={tagline}
         enhanced={enhanced}
+        className={titleBlend ? undefined : styles.unblended}
       />
       <VideoMotion
         videoId={videoId}

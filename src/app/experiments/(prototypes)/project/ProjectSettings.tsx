@@ -23,20 +23,23 @@ interface Settings {
   reveal: RevealSettings;
   /** The springs the details trail the scroll on. */
   spring: SpringSettings;
+  /** Whether the titles blend with what's behind them, or are plain white. */
+  titleBlend: boolean;
 }
 
 const SettingsContext = React.createContext<Settings | null>(null);
 
 /**
  * The settings every `Project` in `children` moves with: the first intro
- * and reveal presets and the default spring, until changed in the settings
- * panel this renders, which also has No JS to show the page as it is
- * without JavaScript. One per page, around its projects.
+ * and reveal presets, the default spring and blended titles, until changed
+ * in the settings panel this renders, which also has No JS to show the
+ * page as it is without JavaScript. One per page, around its projects.
  */
 export function ProjectSettings({ children }: { children: React.ReactNode }) {
   const [preset, setPreset] = React.useState(INTRO_PRESETS[0]);
   const [revealPreset, setRevealPreset] = React.useState(REVEAL_PRESETS[0]);
   const [spring, setSpring] = React.useState(DEFAULT_SPRING);
+  const [titleBlend, setTitleBlend] = React.useState(true);
   const { jsOff } = useEnhanced();
   const updateSpring = (changes: Partial<SpringSettings>) =>
     setSpring({ ...spring, ...changes });
@@ -53,8 +56,9 @@ export function ProjectSettings({ children }: { children: React.ReactNode }) {
         morph: { ...DEFAULT_SETTINGS.morph, ...revealPreset?.morph },
       },
       spring,
+      titleBlend,
     }),
-    [preset, revealPreset, spring],
+    [preset, revealPreset, spring, titleBlend],
   );
 
   return (
@@ -62,6 +66,14 @@ export function ProjectSettings({ children }: { children: React.ReactNode }) {
       {children}
       <Panel>
         <NoJsToggle checked={jsOff} />
+        <label className={panelStyles.checkbox}>
+          <input
+            type="checkbox"
+            checked={titleBlend}
+            onChange={(e) => setTitleBlend(e.target.checked)}
+          />
+          Title blend
+        </label>
         <label className={panelStyles.field}>
           Intro preset
           <select
