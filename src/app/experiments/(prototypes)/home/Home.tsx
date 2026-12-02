@@ -4,13 +4,14 @@ import React from "react";
 
 import { visibleProjects } from "@/app/projects";
 import { BackgroundGradient } from "@/components/background-gradient";
-import { logos, type Logo } from "@/logos";
+import { logos } from "@/logos";
 
 import { Panel } from "../../Panel";
 import panelStyles from "../../panel.module.scss";
 
 import { HeroLogo } from "./HeroLogo";
 import { LogoMark } from "./LogoMark";
+import { PRESETS } from "./presets";
 import {
   DEFAULT_TAGLINE_FILTER,
   DEFAULT_TAGLINE_FONT,
@@ -23,25 +24,36 @@ import styles from "./home.module.scss";
 /**
  * The page around a saved logo: the small logo in the fixed header and the
  * large one in the hero, with the tagline under it. The server renders the
- * first saved logo and the SVG tagline; the settings panel switches between
- * logos, and swaps the tagline for a text one to try other fonts.
+ * first preset's logo at rest and the SVG tagline. Once mounted, the large
+ * logo plays the preset's entrance and moves into the header logo's place
+ * on scroll, and the CSS swap between the two logos is turned off. The
+ * settings panel picks the preset, and swaps the tagline for a text one to
+ * try other fonts.
  */
 export function Home({ tagline }: { tagline: React.ReactNode }) {
-  const [index, setIndex] = React.useState(0);
+  const [preset, setPreset] = React.useState(PRESETS[0]);
+  // Hydrated, so JavaScript animates the logo instead of the CSS swapping
+  // it. False on the server and while hydrating, true after.
+  const enhanced = React.useSyncExternalStore(
+    noSubscribe,
+    () => true,
+    () => false,
+  );
+  const cornerRef = React.useRef<SVGSVGElement>(null);
   // Text in any Google font instead of the SVG tagline.
   const [fontTester, setFontTester] = React.useState(false);
   const [taglineFont, setTaglineFont] = React.useState(DEFAULT_TAGLINE_FONT);
   const [taglineFilter, setTaglineFilter] = React.useState(
     DEFAULT_TAGLINE_FILTER,
   );
-  const logo = logos.logos[index];
-  const count = logos.logos.length;
-  const step = (by: number) => setIndex((i) => (i + by + count) % count);
+  // A preset whose logo is no longer saved falls back to the first logo.
+  const logo =
+    logos.logos.find((l) => l.id === preset.logo) ?? logos.logos[0];
 
   return (
     <>
       {/* Outside <main>, so it's the page's banner landmark. */}
-      <header className={styles.header}>
+      <header className={styles.header} data-enhanced={enhanced || undefined}>
         {/* The home link, here pointing at this page as "/" will on the
             homepage, so it says it's the current page. */}
         <a
@@ -50,14 +62,24 @@ export function Home({ tagline }: { tagline: React.ReactNode }) {
           aria-current="page"
           aria-label="Soul Fresh"
         >
-          <LogoMark logo={logo} className={styles.headerLogo} />
+          <LogoMark
+            ref={cornerRef}
+            logo={logo}
+            className={styles.headerLogo}
+          />
         </a>
       </header>
       <main className={styles.home}>
         <BackgroundGradient count={visibleProjects.length} />
         <section className={styles.hero}>
+          {/* Keyed by preset, so choosing one starts its entrance afresh. */}
           <HeroLogo
+            key={preset.name}
             logo={logo}
+            entrance={preset.entrance}
+            corner={preset.corner}
+            enhanced={enhanced}
+            cornerRef={cornerRef}
             className={styles.heroTitle}
             svgClassName={styles.heroLogo}
           />
@@ -72,26 +94,22 @@ export function Home({ tagline }: { tagline: React.ReactNode }) {
 
       <Panel>
         <label className={panelStyles.field}>
-          Logo
+          Preset
           <select
-            value={index}
-            onChange={(e) => setIndex(Number(e.target.value))}
+            value={preset.name}
+            onChange={(e) =>
+              setPreset(
+                PRESETS.find((p) => p.name === e.target.value) ?? PRESETS[0],
+              )
+            }
           >
-            {logos.logos.map((l, i) => (
-              <option key={l.id} value={i}>
-                {i + 1}. {logoName(l)}
+            {PRESETS.map((p) => (
+              <option key={p.name} value={p.name}>
+                {p.name}
               </option>
             ))}
           </select>
         </label>
-        <div className={styles.logoButtons}>
-          <button type="button" onClick={() => step(-1)}>
-            Previous
-          </button>
-          <button type="button" onClick={() => step(1)}>
-            Next
-          </button>
-        </div>
         <TaglineControls
           fontTester={fontTester}
           onFontTesterChange={setFontTester}
@@ -105,11 +123,5 @@ export function Home({ tagline }: { tagline: React.ReactNode }) {
   );
 }
 
-/** The fonts a logo's two words are set in, e.g. "Offside + Cal Sans". */
-function logoName(logo: Logo) {
-  const family = (key: string) => logos.fonts[key]?.family ?? key;
-  const { soul, fresh } = logo.words;
-  return soul.fontKey === fresh.fontKey
-    ? family(soul.fontKey)
-    : `${family(soul.fontKey)} + ${family(fresh.fontKey)}`;
-}
+// Whether the page is hydrated never changes, so there's nothing to watch.
+const noSubscribe = () => () => {};

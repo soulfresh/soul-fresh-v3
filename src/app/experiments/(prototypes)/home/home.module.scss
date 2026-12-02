@@ -12,7 +12,28 @@ $tagline-size: clamp(3rem, 17vw, 9.5rem);
 // about 40% of it.
 $tagline-peek: 0.375;
 
+// The logos wait this long after the page loads, then fade in over it, so
+// the large logo doesn't flash at rest before the JavaScript takes it
+// offscreen to enter. Once the JavaScript runs, the fade stops and the
+// entrance shows the logo instead.
+$logo-fade: 0.5s;
+$fade-in: fade-in var(--logo-fade) var(--logo-fade) both;
+
+// Set on each logo rather than the page, as the header is outside it.
+.header,
+.heroLogo {
+  --logo-fade: #{$logo-fade};
+
+  // Nothing animates in, so there's nothing to hide.
+  @media (prefers-reduced-motion: reduce) {
+    --logo-fade: 0s;
+  }
+}
+
 .home {
+  // Read by the JavaScript, which moves the logo at the same point once
+  // mounted.
+  --logo-switch: #{$logo-switch};
   // The background gradient fills this.
   position: relative;
   // Tall enough to scroll the hero away and see the header logo stay put.
@@ -34,12 +55,28 @@ $tagline-peek: 0.375;
   fill: #fff;
   mix-blend-mode: exclusion;
 
+  animation: $fade-in;
+
   // Hidden until the logo switch, while the hero logo shows. Browsers
   // without scroll-driven animations always show it.
   @supports (animation-timeline: scroll()) {
-    animation: show steps(1, end) both;
-    animation-timeline: scroll(root);
-    animation-range: 0% $logo-switch;
+    animation: $fade-in, show steps(1, end) both;
+    animation-timeline: auto, scroll(root);
+    animation-range: normal, 0% $logo-switch;
+  }
+
+  // Once mounted the large logo moves into its place instead, so it stays
+  // hidden. Transparent rather than hidden, so its link can still be
+  // clicked and focused.
+  &[data-enhanced] {
+    animation: none;
+    opacity: 0;
+  }
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
   }
 }
 
@@ -106,16 +143,21 @@ $tagline-peek: 0.375;
   fill: #fff;
   mix-blend-mode: exclusion;
 
+  animation: $fade-in;
+
   // Hidden at the logo switch, as the header logo shows, so the logo seems
   // to move to the corner. Browsers without scroll-driven animations always
   // show it.
   @supports (animation-timeline: scroll()) {
-    animation: hide steps(1, end) both;
-    animation-timeline: scroll(root);
-    animation-range: 0% $logo-switch;
+    animation: $fade-in, hide steps(1, end) both;
+    animation-timeline: auto, scroll(root);
+    animation-range: normal, 0% $logo-switch;
   }
 
+  // Once mounted it enters and moves into the header logo's place, so the
+  // CSS no longer fades or hides it.
   &[data-fixed] {
+    animation: none;
     position: fixed;
     inset: 0;
     // Lets clicks through to the page under the window-sized SVG.
@@ -184,14 +226,4 @@ $tagline-peek: 0.375;
   clip-path: inset(50%);
   white-space: nowrap;
   border: 0;
-}
-
-// Previous and Next side by side in the settings panel.
-.logoButtons {
-  display: flex;
-  gap: 0.5rem;
-
-  button {
-    flex: 1;
-  }
 }

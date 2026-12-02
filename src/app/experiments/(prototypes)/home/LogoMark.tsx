@@ -1,3 +1,5 @@
+import type React from "react";
+
 import { placeLogo, type Logo, type PlacedGlyph } from "@/logos";
 
 import { toPathData } from "../stretch/stretch";
@@ -11,9 +13,11 @@ export function LogoMark({
   logo,
   className,
   title,
+  ref,
 }: {
   logo: Logo;
   className?: string;
+  ref?: React.Ref<SVGSVGElement>;
   /** Names the logo for assistive tech; without one it's hidden. */
   title?: string;
 }) {
@@ -23,6 +27,7 @@ export function LogoMark({
 
   return (
     <svg
+      ref={ref}
       className={className}
       viewBox={viewBox}
       role={title ? "img" : undefined}
