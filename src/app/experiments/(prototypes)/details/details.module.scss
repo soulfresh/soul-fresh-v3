@@ -106,20 +106,15 @@ $inset-breakpoint: 650px;
 // with its bottom on the video's bottom, so the video, which paints over
 // it, hides whatever's behind it. The letters sit in its top left, inset
 // by `--inset-x` and `--title-gap` (set inline) above the video, and stretch
-// in from its centre. The video's height is the project's width (`cqw`)
-// over its aspect ratio.
-//
-// Shrinks and grows with the video, from `--video-scale`, which
-// `VideoMotion` sets on the project, about the video's centre, so the title
-// stays the same distance above it.
+// in from the video's centre, shrunk to fit behind it (see `ProjectTitle`),
+// so the title stays full size as the video shrinks and grows. The video's
+// height is the project's width (`cqw`) over its aspect ratio.
 .title {
   --video-height: calc(100cqw / var(--aspect));
 
   align-self: stretch;
   margin: 0 0 calc(-1 * var(--video-height));
   padding: 0 0 calc(var(--title-gap) + var(--video-height)) var(--inset-x);
-  transform: scale(var(--video-scale, 1));
-  transform-origin: 50% calc(100% - var(--video-height) / 2);
   font-size: clamp(2.5rem, 8vw, 5rem);
   line-height: 1;
   fill: #fff;
