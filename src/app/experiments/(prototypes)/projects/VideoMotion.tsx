@@ -24,6 +24,22 @@ import {
 import type { RevealSettings } from "../reveal/settings";
 
 /**
+ * How quickly the shown progress catches up with the scroll, as a time
+ * constant in seconds: each such interval closes about two thirds of the
+ * gap, so it's nearly there after three.
+ */
+const SMOOTHING = 0.1;
+
+/** Closer than this to the scroll's progress, the shown progress snaps to it. */
+const REST = 0.001;
+
+/**
+ * The longest step the smoothing takes, in seconds, so returning to a
+ * background tab doesn't skip the catch-up.
+ */
+const MAX_STEP = 0.1;
+
+/**
  * Moves the `ProjectVideo` with the id `videoId` as the reveal prototype
  * moves its placeholders, with the same shared maths, so tuning the reveal
  * tunes this too. As the video comes fully into view it grows from half
@@ -34,6 +50,12 @@ import type { RevealSettings } from "../reveal/settings";
  * grows.
  * Each time the video is fully revealed it picks a new point count, layout
  * and direction, so its next morph moves differently. Renders nothing.
+ *
+ * The scroll sets where the morph should be, and the shown progress eases
+ * after it over time (see `SMOOTHING`), rather than jumping with it. A
+ * quick scroll on a phone can cross the whole morph in a few frames, and
+ * the page scrolls on its own thread, more often than the script runs, so
+ * following it exactly looks jittery; easing plays it out smoothly.
  *
  * `width` and `height` are the video's natural size, which the morph's
  * points are placed in, as the reveal places them.
@@ -76,11 +98,21 @@ export function VideoMotion({
     let morph: MorphSettings = settings.morph;
     let outlines: MorphOutlines = morphOutlines(width, height, morph);
     let lastProgress = -1;
+    // The progress shown, easing after the scroll's; starts where the
+    // scroll puts it, so nothing animates on load.
+    let progress = morphProgress(visibleFraction(video));
+    let lastTime = 0;
 
     let frame = 0;
-    const update = () => {
+    const update = (time?: number) => {
       frame = 0;
-      const progress = morphProgress(visibleFraction(video));
+      const target = morphProgress(visibleFraction(video));
+      const dt =
+        time && lastTime ? Math.min((time - lastTime) / 1000, MAX_STEP) : 0;
+      lastTime = time ?? 0;
+      progress += (target - progress) * (1 - Math.exp(-dt / SMOOTHING));
+      if (Math.abs(target - progress) < REST) progress = target;
+
       // Just fully revealed: pick new points and a new direction.
       if (progress === 0 && lastProgress !== 0) {
         morph = { ...morph, ...randomPointLayout(), angle: randomAngle() };
@@ -112,6 +144,13 @@ export function VideoMotion({
       };
       for (const [name, value] of Object.entries(vars)) {
         scope.style.setProperty(name, value);
+      }
+
+      // Keep easing until caught up; the next scroll starts it again.
+      if (progress !== target) {
+        frame = requestAnimationFrame(update);
+      } else {
+        lastTime = 0;
       }
     };
     // Coalesce scroll and resize events into one measurement per frame.
