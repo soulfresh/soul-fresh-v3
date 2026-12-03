@@ -17,7 +17,8 @@ import styles from "./projects.module.scss";
  * They're centred on the window halfway down the page. The year of the
  * project crossing the middle of the window grows, and the years before
  * and after it part to make room, as if it were passing from one list to
- * the other. Their Google font, their blend with the background behind
+ * the other. Above the first project and below the last, none is focused.
+ * Their Google font, their blend with the background behind
  * them, their opacity, their size while not focused, how wide the focused
  * year grows, as a percentage of the window's width, and the easing and
  * duration of their growing and parting come from the `ProjectSettings`.
@@ -46,22 +47,36 @@ export function ProjectYears({
   );
 
   // Focus the year of whichever project crosses the middle of the window,
-  // keeping the last one while the middle is in a gap between them.
+  // keeping the last one while the middle is in a gap between them, and
+  // none while it's above the first project or below the last.
   React.useEffect(() => {
     if (!enhanced) return;
     const yearOf = new Map(projects.map((p) => [p.id, String(p.year)]));
+    const elements = projects
+      .map(({ id }) => document.getElementById(id))
+      .filter((element) => element !== null);
+    const first = elements[0];
+    const last = elements[elements.length - 1];
     const observer = new IntersectionObserver(
       (entries) => {
         for (const entry of entries) {
           if (entry.isIntersecting) setFocused(yearOf.get(entry.target.id));
         }
+        // The root is the line across the middle of the window. Checked
+        // on every crossing, not just the first and last projects', since
+        // a fast scroll can jump past them without either crossing it.
+        const middle = entries[0]?.rootBounds?.top;
+        if (middle === undefined || !first || !last) return;
+        if (
+          first.getBoundingClientRect().top > middle ||
+          last.getBoundingClientRect().bottom < middle
+        ) {
+          setFocused(undefined);
+        }
       },
       { rootMargin: "-50% 0px -50% 0px" },
     );
-    for (const { id } of projects) {
-      const element = document.getElementById(id);
-      if (element) observer.observe(element);
-    }
+    for (const element of elements) observer.observe(element);
     return () => observer.disconnect();
   }, [enhanced, projects]);
 
