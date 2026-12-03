@@ -1,8 +1,13 @@
 import { BackgroundGradient } from "@/components/background-gradient";
 import { visibleProjects } from "@/app/projects";
 
+import { HomepageSettings } from "./HomepageSettings";
 import "./homepage.scss";
 import styles from "./homepage.module.scss";
+
+// Next replaces NODE_ENV with a literal at build time, so the production
+// build drops the settings panel and its code.
+const showSettings = process.env.NODE_ENV === "development";
 
 // The new homepage, built here until it replaces `src/app/page.tsx`.
 export default function Homepage() {
@@ -10,6 +15,7 @@ export default function Homepage() {
     <div className={styles.page}>
       <BackgroundGradient count={visibleProjects.length} />
       <main className={styles.content} />
+      {showSettings && <HomepageSettings />}
     </div>
   );
 }
