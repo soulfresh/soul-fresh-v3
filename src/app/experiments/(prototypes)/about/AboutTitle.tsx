@@ -9,13 +9,13 @@ import { toPathData } from "../stretch/stretch";
 
 import styles from "./about.module.scss";
 
-// Layout units per em, as `layoutTitle` lays it out.
+// Layout units per em, as `layoutAboutTitle` lays it out.
 const EM = 100;
 
 /**
- * "About" as a heading, drawn as Cal Sans letter paths, white with an
+ * The about section's title as a heading, drawn as Cal Sans letter paths, white with an
  * exclusion blend. The SVG is sized in ems, so it scales with the font size
- * the heading sets. The word is in the heading as hidden text, so assistive
+ * the heading sets. The title is in the heading as hidden text, so assistive
  * tech, search and translation read it as text.
  *
  * Without JavaScript, or with reduced motion, the letters rest in place.
@@ -25,19 +25,21 @@ const EM = 100;
  * window.
  */
 export function AboutTitle({
+  title,
   layout,
   motion,
   className,
 }: {
-  /** The word's letters, laid out on the server (`layoutTitle`). */
+  title: string;
+  /** The title's letters, laid out on the server (`layoutAboutTitle`). */
   layout: TitleLayout;
   /** The rise; its size and position are ignored. */
   motion: TaglineSettings;
   className?: string;
 }) {
   const glyphs = React.useMemo(() => parseGlyphs(layout.glyphs), [layout]);
-  // The box runs from the cap height to the descender, as the project
-  // titles' do.
+  // The box runs from the tallest letter, or the cap height if that's
+  // higher, to the descender.
   const { width, top, bottom } = layout;
   const height = top + bottom;
   const { enhanced } = useEnhanced();
@@ -48,7 +50,7 @@ export function AboutTitle({
 
   return (
     <h2 className={className ? `${styles.title} ${className}` : styles.title}>
-      <span className={styles.visuallyHidden}>About</span>
+      <span className={styles.visuallyHidden}>{title}</span>
       <svg
         ref={ref}
         viewBox={`0 ${-top} ${width} ${height}`}

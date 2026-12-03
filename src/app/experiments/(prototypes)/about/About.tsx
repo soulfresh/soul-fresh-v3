@@ -2,7 +2,7 @@ import type { CSSProperties } from "react";
 
 import { data } from "@/app/data";
 
-import { layoutTitle } from "../header/calSansLayout";
+import { layoutAboutTitle } from "../header/calSansLayout";
 import { presetSettings } from "../header/headerLayout";
 import { PRESETS } from "../header/presets";
 import type { TaglineSettings } from "../header/taglineMotion";
@@ -10,6 +10,8 @@ import type { TaglineSettings } from "../header/taglineMotion";
 import { AboutTitle } from "./AboutTitle";
 
 import styles from "./about.module.scss";
+
+const TITLE = "Hi";
 
 // The year Marc started developing, for the years of experience.
 const START_YEAR = 2002;
@@ -32,12 +34,13 @@ export interface AboutProps {
 
 /**
  * The about section's description and links, as the current homepage shows
- * them (`components/experience/Experience.jsx`), without its "Me" title or
- * "Hello" background, under an "About" title that rises like the tagline
- * (see `AboutTitle`): the introduction, the bio, the skill lists and links
- * to GitHub and LinkedIn. The icons are inline SVG, so it needs no icon
- * font. Server rendered, apart from the title's rise; the years of experience count to the
- * year the page was built.
+ * them (`components/experience/Experience.jsx`), without its "Me" title,
+ * under a "Hi" title that rises like the tagline (see `AboutTitle`):
+ * a big, faint, tilted "Hello," in the links' color, the introduction, the
+ * bio, the skill lists and links to GitHub and LinkedIn. The icons are
+ * inline SVG, so it needs no icon font. Server rendered, apart from the
+ * title's rise; the years of experience count to the year the page was
+ * built.
  */
 export function About({
   color,
@@ -52,8 +55,13 @@ export function About({
       className={className ? `${styles.about} ${className}` : styles.about}
       style={color ? ({ "--about-color": color } as CSSProperties) : undefined}
     >
-      <AboutTitle layout={layoutTitle("About")} motion={motion} />
+      <AboutTitle
+        title={TITLE}
+        layout={layoutAboutTitle(TITLE)}
+        motion={motion}
+      />
       <div className={styles.bio}>
+        <p className={styles.hello}>Hello,</p>
         <p className={styles.intro}>
           I&apos;m Marc. I&apos;m a Front-End and Full-Stack developer with{" "}
           {years}+ years of development, team leadership and product

@@ -13,4 +13,6 @@ $background: hsl(90deg 50% 50%);
   padding: 100svh 1rem;
   box-sizing: border-box;
   background: $background;
+  // The "Hello," is wider than a phone.
+  overflow-x: clip;
 }

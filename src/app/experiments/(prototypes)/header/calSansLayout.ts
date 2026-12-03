@@ -20,14 +20,19 @@ function layoutCalSans(text: string): TextLayout {
   };
 }
 
-/** The tagline's lines, for `Tagline`. */
-export function layoutTagline(): TaglineLayout {
-  const ys = WORDS.flatMap((word) =>
+/** How far the tallest letter of `words` reaches above the baseline. */
+function ascent(words: string[]): number {
+  const ys = words.flatMap((word) =>
     layoutText(FONT, word, { size: EM }).glyphs.flatMap((glyph) =>
       shapePoints(glyph.shape).map(([, y]) => y),
     ),
   );
-  return { lines: WORDS.map(layoutCalSans), ascent: -Math.min(...ys) };
+  return -Math.min(...ys);
+}
+
+/** The tagline's lines, for `Tagline`. */
+export function layoutTagline(): TaglineLayout {
+  return { lines: WORDS.map(layoutCalSans), ascent: ascent(WORDS) };
 }
 
 /** A project's name, for `ProjectTitle`. */
@@ -40,4 +45,14 @@ export function layoutTitle(name: string): TitleLayout {
     top: (FONT.capHeight / FONT.unitsPerEm) * EM,
     bottom: (FONT.descender / FONT.unitsPerEm) * EM,
   };
+}
+
+/**
+ * The about section's title, for `AboutTitle`: as `layoutTitle`, but its
+ * box reaches up to the tallest letter where that's above the cap height,
+ * like the dot of an "i", so the rise's clip doesn't cut it off.
+ */
+export function layoutAboutTitle(text: string): TitleLayout {
+  const title = layoutTitle(text);
+  return { ...title, top: Math.max(title.top, ascent([text])) };
 }
