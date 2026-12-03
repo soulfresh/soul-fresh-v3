@@ -90,7 +90,7 @@
       "blend": "overlay",
       "opacity": 0.1,
       "outScale": 0.65,
-      "width": 52,
+      "width": 67,
       "easing": "easeInOutExpo",
       "duration": 0.7
     },
