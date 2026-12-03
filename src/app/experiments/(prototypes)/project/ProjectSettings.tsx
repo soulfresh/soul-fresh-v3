@@ -12,7 +12,7 @@ import { PanelSection } from "../../PanelSection";
 import { PresetControls } from "../../PresetControls";
 import { Range } from "../../Range";
 import { PRESETS as INTRO_PRESETS } from "../home/presets";
-import { DEFAULT_TAGLINE, type TaglineSettings } from "../intro/taglineMotion";
+import { DEFAULT_TAGLINE, type TaglineSettings } from "../home/taglineMotion";
 import { DEFAULT_SETTINGS, type RevealSettings } from "../reveal/settings";
 
 import { PRESETS as REVEAL_PRESETS } from "./presets";

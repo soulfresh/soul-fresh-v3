@@ -4,16 +4,15 @@ import React from "react";
 
 import { placeLogo, type Logo } from "@/logos";
 
+import { Word } from "./LogoMark";
 import {
   cornerTransform,
   entranceDistances,
   logoFrame,
   type LogoGeometry,
-} from "../intro/logoMotion";
-import type { PhaseSettings } from "../intro/PhaseControls";
-import type { Timeline } from "../intro/useTimeline";
-
-import { Word } from "./LogoMark";
+} from "./logoMotion";
+import type { PhaseSettings } from "./PhaseControls";
+import type { Timeline } from "./useTimeline";
 
 /** Where the logo rests in the window, and where it moves, once mounted. */
 interface Stage {
@@ -35,8 +34,7 @@ interface Stage {
  * where the heading's box is when the page is scrolled to the top, and it
  * holds there as the page scrolls. The logo stretches in from offscreen,
  * then into the header logo's place (`corner`) once the page scrolls past
- * the CSS `--logo-switch`, and back out above it, as the intro prototype
- * moves it. `switchRef`'s height is that distance, as CSS resolves it.
+ * the CSS `--logo-switch`, and back out above it. `switchRef`'s height is that distance, as CSS resolves it.
  * The two moves' timelines come from outside, so the settings panel can
  * scrub them.
  */

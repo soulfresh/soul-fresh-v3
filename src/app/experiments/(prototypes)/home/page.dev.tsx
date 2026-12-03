@@ -7,7 +7,7 @@ import { PRESETS } from "./presets";
  * The homepage's resting state, rendered on the server with no JavaScript: a
  * large logo with the tagline under it, scrolling away with the page, and a
  * small logo fixed in the top-left corner. With JavaScript, the logo enters
- * and moves between the two places as the intro prototype moves it.
+ * and moves between the two places.
  */
 export default function HomeExperiment() {
   // logos.json is built from saved.json, which can be emptied.

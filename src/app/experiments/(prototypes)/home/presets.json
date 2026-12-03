@@ -46,7 +46,6 @@
     "tagline": {
       "fontSize": 194,
       "lineHeight": 1.35,
-      "top": 91,
       "seconds": 0.6,
       "pointDuration": 0.3,
       "easing": "easeOutExpo",
@@ -109,7 +108,6 @@
     "tagline": {
       "fontSize": 194,
       "lineHeight": 1.35,
-      "top": 91,
       "seconds": 0.35,
       "pointDuration": 0.77,
       "easing": "easeOutExpo",
@@ -172,7 +170,6 @@
     "tagline": {
       "fontSize": 194,
       "lineHeight": 1.35,
-      "top": 91,
       "seconds": 2.15,
       "pointDuration": 0.46,
       "easing": "easeOutQuad",

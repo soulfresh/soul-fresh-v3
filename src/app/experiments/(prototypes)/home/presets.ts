@@ -1,6 +1,5 @@
-import type { IntroPreset } from "../intro/settings";
-
 import presets from "./presets.json";
+import type { IntroPreset } from "./settings";
 
 /**
  * The presets saved from this prototype's settings panel, which choose the

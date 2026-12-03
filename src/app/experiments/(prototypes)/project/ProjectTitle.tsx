@@ -5,7 +5,7 @@ import React from "react";
 import { calSans400, layoutText } from "@/fonts";
 
 import { SHRINK } from "../../MorphingRect";
-import { useRisingLine, type TaglineSettings } from "../intro/taglineMotion";
+import { useRisingLine, type TaglineSettings } from "../home/taglineMotion";
 import type { Point } from "../morph/morph";
 import { OUT_SCALE } from "../reveal/revealMotion";
 import { toPathData } from "../stretch/stretch";

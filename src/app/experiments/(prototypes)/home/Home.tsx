@@ -12,22 +12,21 @@ import { Panel } from "../../Panel";
 import panelStyles from "../../panel.module.scss";
 import { PresetControls } from "../../PresetControls";
 import { Range } from "../../Range";
-import { PhaseControls, phaseSeconds } from "../intro/PhaseControls";
-import type { IntroSettings } from "../intro/settings";
-import { TaglineMotionControls } from "../intro/Tagline";
-import { DEFAULT_TAGLINE } from "../intro/taglineMotion";
-import { useTimeline } from "../intro/useTimeline";
 
 import { HeroLogo } from "./HeroLogo";
 import { LogoMark } from "./LogoMark";
+import { PhaseControls, phaseSeconds } from "./PhaseControls";
 import { PRESETS } from "./presets";
-import { Tagline } from "./Tagline";
+import type { IntroSettings } from "./settings";
+import { Tagline, TaglineMotionControls } from "./Tagline";
+import { DEFAULT_TAGLINE } from "./taglineMotion";
 import {
   DEFAULT_TAGLINE_FILTER,
   DEFAULT_TAGLINE_FONT,
   TaglineControls,
   TextTagline,
 } from "./TextTagline";
+import { useTimeline } from "./useTimeline";
 
 import styles from "./home.module.scss";
 
