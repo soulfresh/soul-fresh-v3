@@ -35,7 +35,7 @@ export function Tagline({
   enhanced,
   className,
 }: {
-  /** The motion, from the preset; its size and position are ignored. */
+  /** The motion, from the preset. The page's CSS sizes and places it. */
   settings: TaglineSettings;
   enhanced: boolean;
   className?: string;

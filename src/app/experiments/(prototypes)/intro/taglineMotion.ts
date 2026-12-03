@@ -32,6 +32,12 @@ export interface TaglineSettings {
   lineHeight: number;
   /** Distance from the top of the page to the tops of the letters, in vh. */
   top: number;
+  /**
+   * The home prototype's position instead of `top`: how much of the first
+   * line shows in the first screen, in ems of the font size, down from the
+   * tops of the letters.
+   */
+  peek: number;
   /** How long each rising line, or each letter of a split one, takes. */
   seconds: number;
   pointDuration: number;
@@ -47,6 +53,9 @@ export const DEFAULT_TAGLINE: TaglineSettings = {
   fontSize: 120,
   lineHeight: 1,
   top: 65,
+  // "Quality," is about 0.94em from the tops of its letters to the bottoms
+  // of its descenders, so this shows about 40% of it.
+  peek: 0.575,
   seconds: 0.6,
   pointDuration: 0.3,
   easing: "easeInOutCubic",

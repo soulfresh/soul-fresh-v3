@@ -12,6 +12,8 @@ const UNITS = {
   times: (v: number) => `${round(v)}×`,
   /** CSS pixels. */
   px: (v: number) => `${round(v)}px`,
+  /** Multiples of the font size. */
+  em: (v: number) => `${round(v)}em`,
   /** Percent of the window's height. */
   vh: (v: number) => `${round(v)}vh`,
   /** SVG viewBox units. */

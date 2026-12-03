@@ -91,6 +91,13 @@ export function Home() {
     "--corner-height": rem(settings.cornerHeight),
     "--corner-margin": rem(settings.cornerMargin),
   } as React.CSSProperties;
+  // The page's only, as the tagline is in it.
+  const pageVars = {
+    ...cornerVars,
+    "--tagline-max": rem(settings.tagline.fontSize),
+    "--tagline-line-height": settings.tagline.lineHeight,
+    "--tagline-peek": settings.tagline.peek,
+  } as React.CSSProperties;
   // Whether the large logo has finished moving into the header logo's
   // place. Until it has, the header's link can't be focused or clicked, as
   // the CSS hides it without JavaScript, so its focus ring never shows
@@ -140,7 +147,7 @@ export function Home() {
         className={styles.home}
         data-logo-blend={settings.difference || undefined}
         data-tagline-blend={settings.tagline.difference || undefined}
-        style={cornerVars}
+        style={pageVars}
       >
         <div ref={switchRef} className={styles.logoSwitch} aria-hidden />
         <BackgroundGradient
@@ -209,6 +216,37 @@ export function Home() {
           onFontChange={setTaglineFont}
           onFilterChange={setTaglineFilter}
         >
+          <Range
+            label="Max font size"
+            unit="px"
+            value={settings.tagline.fontSize}
+            min={16}
+            max={300}
+            step={1}
+            onChange={(fontSize) =>
+              change({ tagline: { ...settings.tagline, fontSize } })
+            }
+          />
+          <Range
+            label="Line height (of size)"
+            unit="times"
+            value={settings.tagline.lineHeight}
+            min={0.6}
+            max={2}
+            step={0.05}
+            onChange={(lineHeight) =>
+              change({ tagline: { ...settings.tagline, lineHeight } })
+            }
+          />
+          <Range
+            label="Peek"
+            unit="em"
+            value={settings.tagline.peek}
+            min={-1}
+            max={2}
+            step={0.025}
+            onChange={(peek) => change({ tagline: { ...settings.tagline, peek } })}
+          />
           <TaglineMotionControls
             settings={settings.tagline}
             onChange={(tagline) => change({ tagline })}
