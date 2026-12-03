@@ -32,8 +32,9 @@ import type { RevealSettings } from "../reveal/settings";
  * Its shadow is cast by a point light above the page, so it falls away
  * from the light and passes smoothly under the video as the video passes
  * it, and falls further and lightens as the video grows and rises.
- * Each time the video is fully revealed it picks a new point count, layout
- * and direction, so its next morph moves differently. Renders nothing.
+ * It picks its own random point count, layout and direction as it comes
+ * near the screen, and new ones each time it's fully revealed, so no two
+ * morphs move alike. Renders nothing.
  *
  * The scroll sets where the morph should be, and the shown progress eases
  * after it over time (see `easeProgress`), rather than jumping with it.
@@ -75,9 +76,14 @@ export function VideoMotion({
     const scope = (scopeId && document.getElementById(scopeId)) || video;
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
-    // The morph settings, with the video's own points and direction once it
-    // has picked them, and the outlines they make.
-    let morph: MorphSettings = settings.morph;
+    // The morph settings, with the video's own points and direction, and
+    // the outlines they make. Picked here, as well as each time it's fully
+    // revealed, so no two videos share them as they first come into view.
+    let morph: MorphSettings = {
+      ...settings.morph,
+      ...randomPointLayout(),
+      angle: randomAngle(),
+    };
     let outlines: MorphOutlines = morphOutlines(width, height, morph);
     let lastProgress = -1;
     // The progress shown, easing after the scroll's; starts where the

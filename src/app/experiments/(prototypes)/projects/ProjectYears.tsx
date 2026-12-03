@@ -14,10 +14,12 @@ import styles from "./projects.module.scss";
  * the projects. As the page scrolls down the years drift down, the other
  * way to the projects and a fraction as far (`years.rate` in the
  * `ProjectSettings` it must be inside), so they seem to pass behind them.
- * They're centred on the window halfway down the page. The year of the
+ * They're centred on the window when its middle is halfway between the
+ * first and last projects'. The year of the
  * project crossing the middle of the window grows, and the years before
  * and after it part to make room, as if it were passing from one list to
- * the other. Their Google font, their blend with the background behind
+ * the other. Above the first project and below the last, none is focused.
+ * Their Google font, their blend with the background behind
  * them, their opacity, their size while not focused, how wide the focused
  * year grows, as a percentage of the window's width, and the easing and
  * duration of their growing and parting come from the `ProjectSettings`.
@@ -46,48 +48,73 @@ export function ProjectYears({
   );
 
   // Focus the year of whichever project crosses the middle of the window,
-  // keeping the last one while the middle is in a gap between them.
+  // keeping the last one while the middle is in a gap between them, and
+  // none while it's above the first project or below the last.
   React.useEffect(() => {
     if (!enhanced) return;
     const yearOf = new Map(projects.map((p) => [p.id, String(p.year)]));
+    const elements = projects
+      .map(({ id }) => document.getElementById(id))
+      .filter((element) => element !== null);
+    const first = elements[0];
+    const last = elements[elements.length - 1];
     const observer = new IntersectionObserver(
       (entries) => {
         for (const entry of entries) {
           if (entry.isIntersecting) setFocused(yearOf.get(entry.target.id));
         }
+        // The root is the line across the middle of the window. Checked
+        // on every crossing, not just the first and last projects', since
+        // a fast scroll can jump past them without either crossing it.
+        const middle = entries[0]?.rootBounds?.top;
+        if (middle === undefined || !first || !last) return;
+        if (
+          first.getBoundingClientRect().top > middle ||
+          last.getBoundingClientRect().bottom < middle
+        ) {
+          setFocused(undefined);
+        }
       },
       { rootMargin: "-50% 0px -50% 0px" },
     );
-    for (const { id } of projects) {
-      const element = document.getElementById(id);
-      if (element) observer.observe(element);
-    }
+    for (const element of elements) observer.observe(element);
     return () => observer.disconnect();
   }, [enhanced, projects]);
 
-  // Drift the years against the scroll.
+  // Drift the years against the scroll, from centred on the window when
+  // its middle is halfway between the first and last projects' middles.
   React.useEffect(() => {
     const list = listRef.current;
     if (!enhanced || !list) return;
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const first = document.getElementById(projects[0]?.id ?? "");
+    const last = document.getElementById(projects.at(-1)?.id ?? "");
+    if (!first || !last) return;
 
+    // Halfway between the projects' middles, down the page, measured when
+    // the page's size changes rather than as it scrolls.
+    let centre = 0;
+    const measure = () => {
+      centre = (middleOnPage(first) + middleOnPage(last)) / 2;
+    };
     let frame = 0;
     const update = () => {
       frame = 0;
-      const { scrollHeight, clientHeight } = document.documentElement;
-      const middle = (scrollHeight - clientHeight) / 2;
-      list.style.setProperty(
-        "--years-offset",
-        `${(window.scrollY - middle) * rate}px`,
-      );
+      const { clientHeight } = document.documentElement;
+      const offset = window.scrollY + clientHeight / 2 - centre;
+      list.style.setProperty("--years-offset", `${offset * rate}px`);
     };
     // Coalesce scroll and resize events into one measurement per frame.
     const schedule = () => {
       if (!frame) frame = requestAnimationFrame(update);
     };
 
+    measure();
     update();
-    const resize = new ResizeObserver(schedule);
+    const resize = new ResizeObserver(() => {
+      measure();
+      schedule();
+    });
     resize.observe(document.body);
     window.addEventListener("scroll", schedule, { passive: true });
     return () => {
@@ -96,7 +123,7 @@ export function ProjectYears({
       window.removeEventListener("scroll", schedule);
       list.style.removeProperty("--years-offset");
     };
-  }, [enhanced, rate]);
+  }, [enhanced, projects, rate]);
 
   // Measure the window, and each year at its natural size, so the focused
   // one can grow to a fraction of the window's width.
@@ -156,6 +183,22 @@ export function ProjectYears({
       </ol>
     </div>
   );
+}
+
+/**
+ * How far down the page `element`'s middle is, in px, by layout, so
+ * transforms on it, or on what holds it, don't move it.
+ */
+function middleOnPage(element: HTMLElement) {
+  let top = element.offsetHeight / 2;
+  for (
+    let e: HTMLElement | null = element;
+    e;
+    e = e.offsetParent as HTMLElement | null
+  ) {
+    top += e.offsetTop;
+  }
+  return top;
 }
 
 /** The window's width, and each year's at its natural size, in px. */
