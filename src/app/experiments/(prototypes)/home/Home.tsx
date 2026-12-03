@@ -37,7 +37,7 @@ const DEFAULT_START_HUE = 90;
  * on scroll, the CSS swap between the two logos is turned off, and the
  * tagline's lines rise in with the preset's tagline motion. The
  * settings panel picks the preset, turns the background's hues, switches
- * its drawing, and swaps the tagline for a text one to try other fonts.
+ * its drawing, blends the logos and tagline with it or not, and swaps the tagline for a text one to try other fonts.
  */
 export function Home() {
   const [preset, setPreset] = React.useState(PRESETS[0]);
@@ -62,6 +62,12 @@ export function Home() {
     PRESETS[0].startHue,
   );
   const hueOffset = startHue - DEFAULT_START_HUE;
+  // Draw the logos, and the tagline, white with a blend that inverts what's
+  // behind them. Each preset has its own, which choosing it restores.
+  const [logoBlend, setLogoBlend] = React.useState(PRESETS[0].difference);
+  const [taglineBlend, setTaglineBlend] = React.useState(
+    PRESETS[0].tagline.difference,
+  );
   // How many times the background has been switched. The drawing shuffles
   // its own order, so this counts through that.
   const [drawing, setDrawing] = React.useState(0);
@@ -75,6 +81,7 @@ export function Home() {
       <header
         className={styles.header}
         data-enhanced={enhanced || undefined}
+        data-blend={logoBlend || undefined}
         inert={enhanced && !inCorner}
       >
         {/* The home link, here pointing at this page as "/" will on the
@@ -92,7 +99,11 @@ export function Home() {
           />
         </a>
       </header>
-      <main className={styles.home}>
+      <main
+        className={styles.home}
+        data-logo-blend={logoBlend || undefined}
+        data-tagline-blend={taglineBlend || undefined}
+      >
         <BackgroundGradient
           count={visibleProjects.length}
           hueOffset={hueOffset}
@@ -136,6 +147,8 @@ export function Home() {
                 PRESETS.find((p) => p.name === e.target.value) ?? PRESETS[0];
               setPreset(chosen);
               setStartHue(chosen.startHue);
+              setLogoBlend(chosen.difference);
+              setTaglineBlend(chosen.tagline.difference);
             }}
           >
             {PRESETS.map((p) => (
@@ -153,6 +166,22 @@ export function Home() {
           onFontChange={setTaglineFont}
           onFilterChange={setTaglineFilter}
         />
+        <label className={panelStyles.checkbox}>
+          <input
+            type="checkbox"
+            checked={logoBlend}
+            onChange={(e) => setLogoBlend(e.target.checked)}
+          />
+          Logo difference blend
+        </label>
+        <label className={panelStyles.checkbox}>
+          <input
+            type="checkbox"
+            checked={taglineBlend}
+            onChange={(e) => setTaglineBlend(e.target.checked)}
+          />
+          Tagline difference blend
+        </label>
         <Range
           label="Starting hue"
           unit="degrees"

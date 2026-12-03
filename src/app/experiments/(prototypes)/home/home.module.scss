@@ -50,13 +50,16 @@ $fade-in: fade-in var(--logo-fade) var(--logo-fade) both;
   top: 1.5rem;
   left: 1.5rem;
   z-index: 1;
+
+  animation: $fade-in;
+
   // Exclusion with black changes nothing, so the blended logos are white.
   // Blended here, as the header's stacking context, so the logo blends with
   // the page behind it.
-  fill: #fff;
-  mix-blend-mode: exclusion;
-
-  animation: $fade-in;
+  &[data-blend] {
+    fill: #fff;
+    mix-blend-mode: exclusion;
+  }
 
   // Hidden until the logo switch, while the hero logo shows. Browsers
   // without scroll-driven animations always show it.
@@ -147,10 +150,13 @@ $fade-in: fade-in var(--logo-fade) var(--logo-fade) both;
   display: block;
   width: 100%;
   height: 100%;
-  fill: #fff;
-  mix-blend-mode: exclusion;
 
   animation: $fade-in;
+
+  .home[data-logo-blend] & {
+    fill: #fff;
+    mix-blend-mode: exclusion;
+  }
 
   // Hidden at the logo switch, as the header logo shows, so the logo seems
   // to move to the corner. Browsers without scroll-driven animations always
@@ -180,6 +186,13 @@ $fade-in: fade-in var(--logo-fade) var(--logo-fade) both;
   gap: 0.7em;
   margin: 0;
   font-size: $tagline-size;
+
+  // Text in the font tester, outlines otherwise.
+  .home[data-tagline-blend] & {
+    color: #fff;
+    fill: #fff;
+    mix-blend-mode: exclusion;
+  }
 }
 
 // One line of the text tagline, one line-height tall like the SVG lines.
@@ -241,13 +254,15 @@ $fade-in: fade-in var(--logo-fade) var(--logo-fade) both;
 }
 
 // Forced colours (Windows high contrast) recolour text and backgrounds but
-// not SVG fills, and leave blends on, so the white, blended logos and the
-// near-black tagline could vanish against the forced background. Draw them
-// in the system text colour instead. Last, so it overrides the fills above.
+// not SVG fills, and leave blends on, so the white, blended logos and
+// tagline, or the near-black ones, could vanish against the forced
+// background. Draw them in the system text colour instead. Last, so it
+// overrides the fills above.
 @media (forced-colors: active) {
   .home,
-  .header,
-  .heroLogo {
+  .header[data-blend],
+  .home[data-logo-blend] .heroLogo,
+  .home[data-tagline-blend] .tagline {
     fill: CanvasText;
     mix-blend-mode: normal;
   }
