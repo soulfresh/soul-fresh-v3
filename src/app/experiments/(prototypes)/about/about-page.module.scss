@@ -1,0 +1,16 @@
+@use 'variables' as *;
+
+// The gradient's first hue (see `components/background-gradient`), as in
+// the details prototype.
+$background: hsl(90deg 50% 50%);
+
+// A window's height above and below the section, so its title starts below
+// the first screen and can be scrolled into view to rise, and back out.
+.page {
+  display: flex;
+  justify-content: center;
+  min-height: 100vh;
+  padding: 100svh 1rem;
+  box-sizing: border-box;
+  background: $background;
+}

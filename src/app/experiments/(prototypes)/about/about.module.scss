@@ -1,0 +1,111 @@
+@use 'variables' as *;
+
+// Sizes and spacing from the current homepage's about section
+// (`components/experience/experience.scss`, `app/page.scss`).
+.about {
+  max-width: 500px;
+  font-family: $f-body;
+  font-size: $f-m;
+  letter-spacing: 0.03em;
+
+  p {
+    margin: 0 0 1em;
+  }
+}
+
+// Sets the size the title's SVG is drawn at, in ems, as the project titles
+// do. White with an exclusion blend, like the logo, so it shows over any part
+// of the gradient. Nothing between it and the page makes a stacking context,
+// so it blends with the background behind it.
+.title {
+  margin: 0 0 px($s-l);
+  font-size: clamp(2.5rem, 8vw, 5rem);
+  line-height: 1;
+  fill: #fff;
+  mix-blend-mode: exclusion;
+
+  svg {
+    display: block;
+    max-width: 100%;
+    height: auto;
+    // The letters' edges reach a little past the box at rest.
+    overflow: visible;
+
+    // A rising title waits below its box, hidden by the clip.
+    &[data-rises] {
+      overflow: hidden;
+    }
+  }
+}
+
+// Forced colours leave SVG fills and blends alone, so the white, blended
+// title could vanish against the forced background.
+@media (forced-colors: active) {
+  .title {
+    fill: CanvasText;
+    mix-blend-mode: normal;
+  }
+}
+
+.bio {
+  margin-bottom: px($s-l);
+  padding-bottom: px($s-m);
+  font-size: $f-l;
+  font-weight: $f-light;
+}
+
+.intro {
+  font-size: $f-ll;
+}
+
+// Each list a line of its own: the label bold, then the items.
+.lists {
+  margin: 0 0 px($s-l);
+  font-size: 0.9em;
+  font-style: italic;
+  opacity: 0.7;
+
+  div {
+    margin-bottom: px($s-l);
+  }
+
+  dt {
+    display: inline;
+    font-weight: bold;
+  }
+
+  dd {
+    display: inline;
+    margin: 0;
+  }
+}
+
+.social {
+  display: flex;
+  gap: px($s-m);
+  align-items: center;
+
+  a {
+    display: block;
+    color: var(--about-color, currentColor);
+  }
+}
+
+// The size of the old Font Awesome icons.
+.icon {
+  display: block;
+  width: $f-xxxl;
+  height: $f-xxxl;
+  fill: currentColor;
+}
+
+.visuallyHidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
