@@ -36,8 +36,9 @@ $fade-in: fade-in var(--logo-fade) var(--logo-fade) both;
   --logo-switch: #{$logo-switch};
   // The background gradient fills this.
   position: relative;
-  // Tall enough to scroll the hero away and see the header logo stay put.
-  min-height: 300vh;
+  // Tall enough to scroll through the background gradient gradually, as
+  // the homepage will with its projects below the hero.
+  min-height: 800vh;
   font-family: $f-body;
   fill: #111;
 }

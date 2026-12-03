@@ -6,9 +6,11 @@ import { visibleProjects } from "@/app/projects";
 import { BackgroundGradient } from "@/components/background-gradient";
 import { logos } from "@/logos";
 
+import { FullWindowDrawing } from "../../FullWindowDrawing";
 import { NoJsToggle, useEnhanced } from "../../NoJsToggle";
 import { Panel } from "../../Panel";
 import panelStyles from "../../panel.module.scss";
+import { Range } from "../../Range";
 import { DEFAULT_TAGLINE } from "../intro/taglineMotion";
 
 import { HeroLogo } from "./HeroLogo";
@@ -24,6 +26,9 @@ import {
 
 import styles from "./home.module.scss";
 
+/** Where the background gradient's hues start without an offset. */
+const DEFAULT_START_HUE = 90;
+
 /**
  * The page around a saved logo: the small logo in the fixed header and the
  * large one in the hero, with the tagline under it. The server renders the
@@ -31,8 +36,8 @@ import styles from "./home.module.scss";
  * logo plays the preset's entrance and moves into the header logo's place
  * on scroll, the CSS swap between the two logos is turned off, and the
  * tagline's lines rise in with the preset's tagline motion. The
- * settings panel picks the preset, and swaps the tagline for a text one to
- * try other fonts.
+ * settings panel picks the preset, turns the background's hues, switches
+ * its drawing, and swaps the tagline for a text one to try other fonts.
  */
 export function Home() {
   const [preset, setPreset] = React.useState(PRESETS[0]);
@@ -51,6 +56,15 @@ export function Home() {
   const [taglineFilter, setTaglineFilter] = React.useState(
     DEFAULT_TAGLINE_FILTER,
   );
+  // The background gradient's first hue; the drawings turn with it. Each
+  // preset has its own, which choosing the preset restores.
+  const [startHue, setStartHue] = React.useState(
+    PRESETS[0].startHue,
+  );
+  const hueOffset = startHue - DEFAULT_START_HUE;
+  // How many times the background has been switched. The drawing shuffles
+  // its own order, so this counts through that.
+  const [drawing, setDrawing] = React.useState(0);
   // A preset whose logo is no longer saved falls back to the first logo.
   const logo =
     logos.logos.find((l) => l.id === preset.logo) ?? logos.logos[0];
@@ -79,7 +93,12 @@ export function Home() {
         </a>
       </header>
       <main className={styles.home}>
-        <BackgroundGradient count={visibleProjects.length} />
+        <BackgroundGradient
+          count={visibleProjects.length}
+          hueOffset={hueOffset}
+        />
+        {/* Decorative and random, so it renders nothing until mounted. */}
+        <FullWindowDrawing index={drawing} hueOffset={hueOffset} />
         <section className={styles.hero}>
           {/* Keyed by preset, so choosing one starts its entrance afresh. */}
           <HeroLogo
@@ -112,11 +131,12 @@ export function Home() {
           Preset
           <select
             value={preset.name}
-            onChange={(e) =>
-              setPreset(
-                PRESETS.find((p) => p.name === e.target.value) ?? PRESETS[0],
-              )
-            }
+            onChange={(e) => {
+              const chosen =
+                PRESETS.find((p) => p.name === e.target.value) ?? PRESETS[0];
+              setPreset(chosen);
+              setStartHue(chosen.startHue);
+            }}
           >
             {PRESETS.map((p) => (
               <option key={p.name} value={p.name}>
@@ -133,6 +153,18 @@ export function Home() {
           onFontChange={setTaglineFont}
           onFilterChange={setTaglineFilter}
         />
+        <Range
+          label="Starting hue"
+          unit="degrees"
+          value={startHue}
+          min={0}
+          max={359}
+          step={1}
+          onChange={setStartHue}
+        />
+        <button type="button" onClick={() => setDrawing((d) => d + 1)}>
+          Switch background
+        </button>
       </Panel>
     </>
   );
