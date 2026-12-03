@@ -60,7 +60,8 @@ export function TextTagline({
  * The tagline's settings for the panel: whether to show the font tester and,
  * while it's shown, its font, from the Google Fonts catalog filtered by a
  * sans style or a feeling (including the logo experiment's favorites). The
- * star adds or removes the font from those favorites.
+ * star adds or removes the font from those favorites. `children` follow
+ * them.
  */
 export function TaglineControls({
   fontTester,
@@ -69,6 +70,7 @@ export function TaglineControls({
   filter,
   onFontChange,
   onFilterChange,
+  children,
 }: {
   fontTester: boolean;
   onFontTesterChange: (fontTester: boolean) => void;
@@ -76,6 +78,7 @@ export function TaglineControls({
   filter: FontFilter;
   onFontChange: (font: string) => void;
   onFilterChange: (filter: FontFilter) => void;
+  children?: React.ReactNode;
 }) {
   const { favorites, error, toggle, retry } = useFavorites();
   const fonts = filterFonts(filter, favorites);
@@ -200,6 +203,7 @@ export function TaglineControls({
           )}
         </>
       )}
+      {children}
     </PanelSection>
   );
 }

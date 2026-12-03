@@ -12,8 +12,11 @@ import { Panel } from "../../Panel";
 import panelStyles from "../../panel.module.scss";
 import { PresetControls } from "../../PresetControls";
 import { Range } from "../../Range";
+import { PhaseControls, phaseSeconds } from "../intro/PhaseControls";
 import type { IntroSettings } from "../intro/settings";
+import { TaglineMotionControls } from "../intro/Tagline";
 import { DEFAULT_TAGLINE } from "../intro/taglineMotion";
+import { useTimeline } from "../intro/useTimeline";
 
 import { HeroLogo } from "./HeroLogo";
 import { LogoMark } from "./LogoMark";
@@ -68,6 +71,9 @@ export function Home() {
   // the large logo so its entrance starts afresh. The first preset loading
   // on mount is what the server rendered, so it doesn't replay.
   const [entrances, setEntrances] = React.useState(0);
+  // Here rather than in the large logo, so the panel can scrub them.
+  const entrance = useTimeline(phaseSeconds(settings.entrance));
+  const corner = useTimeline(phaseSeconds(settings.corner));
   const loadPreset = (preset: IntroSettings) => {
     const loaded = presetSettings(preset);
     if (JSON.stringify(loaded) === JSON.stringify(settings)) return;
@@ -149,6 +155,8 @@ export function Home() {
             logo={logo}
             entrance={settings.entrance}
             corner={settings.corner}
+            entranceTimeline={entrance}
+            cornerTimeline={corner}
             enhanced={enhanced}
             cornerRef={cornerRef}
             headerLayout={settings.cornerMargin}
@@ -200,34 +208,57 @@ export function Home() {
           filter={taglineFilter}
           onFontChange={setTaglineFont}
           onFilterChange={setTaglineFilter}
+        >
+          <TaglineMotionControls
+            settings={settings.tagline}
+            onChange={(tagline) => change({ tagline })}
+          />
+        </TaglineControls>
+        <PhaseControls
+          title="Entrance"
+          settings={settings.entrance}
+          onChange={(entrance) => change({ entrance })}
+          progress={entrance.progress}
+          onScrub={entrance.scrub}
         />
-        <Range
-          label="Scroll trigger"
-          unit="px"
-          value={settings.trigger}
-          min={0}
-          max={1000}
-          step={10}
-          onChange={(trigger) => change({ trigger })}
-        />
-        <Range
-          label="Corner height"
-          unit="px"
-          value={settings.cornerHeight}
-          min={16}
-          max={200}
-          step={1}
-          onChange={(cornerHeight) => change({ cornerHeight })}
-        />
-        <Range
-          label="Corner margin"
-          unit="px"
-          value={settings.cornerMargin}
-          min={0}
-          max={100}
-          step={1}
-          onChange={(cornerMargin) => change({ cornerMargin })}
-        />
+        <PhaseControls
+          title="Corner"
+          settings={settings.corner}
+          onChange={(corner) => change({ corner })}
+          progress={corner.progress}
+          onScrub={corner.scrub}
+        >
+          <Range
+            label="Scroll trigger"
+            unit="px"
+            value={settings.trigger}
+            min={0}
+            max={1000}
+            step={10}
+            onChange={(trigger) => change({ trigger })}
+          />
+          <Range
+            label="Corner height"
+            unit="px"
+            value={settings.cornerHeight}
+            min={16}
+            max={200}
+            step={1}
+            onChange={(cornerHeight) => change({ cornerHeight })}
+          />
+          <Range
+            label="Corner margin"
+            unit="px"
+            value={settings.cornerMargin}
+            min={0}
+            max={100}
+            step={1}
+            onChange={(cornerMargin) => change({ cornerMargin })}
+          />
+        </PhaseControls>
+        <button type="button" onClick={entrance.replay}>
+          Replay
+        </button>
         <label className={panelStyles.checkbox}>
           <input
             type="checkbox"

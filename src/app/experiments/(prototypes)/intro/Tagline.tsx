@@ -155,6 +155,26 @@ export function TaglineControls({
         step={1}
         onChange={(v) => set("top", v)}
       />
+      <TaglineMotionControls settings={settings} onChange={onChange} />
+    </PanelSection>
+  );
+}
+
+/** The rising lines' timing and stagger, for the settings panel. */
+export function TaglineMotionControls({
+  settings,
+  onChange,
+}: {
+  settings: TaglineSettings;
+  onChange: (settings: TaglineSettings) => void;
+}) {
+  const set = <K extends keyof TaglineSettings>(
+    key: K,
+    v: TaglineSettings[K],
+  ) => onChange({ ...settings, [key]: v });
+
+  return (
+    <>
       <EasingSelect
         label="Progress easing"
         value={settings.progressEasing}
@@ -188,6 +208,6 @@ export function TaglineControls({
         value={settings.motion}
         onChange={(v) => set("motion", v)}
       />
-    </PanelSection>
+    </>
   );
 }

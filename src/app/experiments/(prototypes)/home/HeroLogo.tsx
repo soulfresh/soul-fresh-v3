@@ -10,8 +10,8 @@ import {
   logoFrame,
   type LogoGeometry,
 } from "../intro/logoMotion";
-import { phaseSeconds, type PhaseSettings } from "../intro/PhaseControls";
-import { useTimeline } from "../intro/useTimeline";
+import type { PhaseSettings } from "../intro/PhaseControls";
+import type { Timeline } from "../intro/useTimeline";
 
 import { Word } from "./LogoMark";
 
@@ -37,11 +37,15 @@ interface Stage {
  * then into the header logo's place (`corner`) once the page scrolls past
  * the CSS `--logo-switch`, and back out above it, as the intro prototype
  * moves it. `switchRef`'s height is that distance, as CSS resolves it.
+ * The two moves' timelines come from outside, so the settings panel can
+ * scrub them.
  */
 export function HeroLogo({
   logo,
   entrance: entranceSettings,
   corner: cornerSettings,
+  entranceTimeline: entrance,
+  cornerTimeline: corner,
   enhanced,
   cornerRef,
   headerLayout,
@@ -53,6 +57,9 @@ export function HeroLogo({
   logo: Logo;
   entrance: PhaseSettings;
   corner: PhaseSettings;
+  /** Each lasting its phase's `phaseSeconds`. */
+  entranceTimeline: Timeline;
+  cornerTimeline: Timeline;
   /** Mounted, so the logo can be fixed and animated. */
   enhanced: boolean;
   /** The header logo, whose place the logo moves to. */
@@ -75,8 +82,6 @@ export function HeroLogo({
   const placed = React.useMemo(() => placeLogo(logo), [logo]);
   const { x1, y1, x2, y2 } = placed.bounds;
 
-  const entrance = useTimeline(phaseSeconds(entranceSettings));
-  const corner = useTimeline(phaseSeconds(cornerSettings));
   // Which side of the switch the page is scrolled to. Only crossing it plays
   // the corner move, so scrolling further either way doesn't restart it.
   const pastSwitch = React.useRef(false);
