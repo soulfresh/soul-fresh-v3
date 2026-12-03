@@ -1,11 +1,9 @@
 import React from "react";
 
-import { calSans400, layoutText, type FontData } from "@/fonts";
-
 import type { EasingName } from "../../easings";
 import { easings } from "../../easings";
 import { scale, type Point } from "../morph/morph";
-import { shapePoints, translate } from "../stretch/stretch";
+import { translate } from "../stretch/stretch";
 
 import { offset, stretchWord, type Glyph } from "./stretchWord";
 import { useTimeline } from "./useTimeline";
@@ -19,7 +17,6 @@ import { staggerSpan, type WordMotion } from "./WordMotion";
 export const WORDS = ["Quality,", "Creative", "Software."];
 // The lines that rise into place; the first is always shown.
 export const RISES = [false, true, true];
-const FONT: FontData = calSans400;
 // Layout units per em. Paths are rounded to 0.01 units, so this keeps the
 // outlines precise.
 export const EM = 100;
@@ -64,22 +61,6 @@ export const DEFAULT_TAGLINE: TaglineSettings = {
   },
   difference: false,
 };
-
-/**
- * Each word laid out on its own baseline at `EM` units per em, with its
- * width, and how far the tallest letter reaches above the baseline, so
- * every slot starts at the tops of the letters.
- */
-export function layoutLines() {
-  const lines = WORDS.map((word) => {
-    const laid = layoutText(FONT, word, { size: EM });
-    return { glyphs: laid.glyphs, width: laid.width };
-  });
-  const ys = lines.flatMap((line) =>
-    line.glyphs.flatMap((glyph) => shapePoints(glyph.shape).map(([, y]) => y)),
-  );
-  return { lines, ascent: -Math.min(...ys) };
-}
 
 /**
  * One line's letters as it rises into its slot, one slot height (`slot`)

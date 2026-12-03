@@ -1,5 +1,6 @@
 import type { Project as ProjectData } from "@/app/data";
 
+import { layoutTitle } from "../header/calSansLayout";
 import type { RevealItem } from "../reveal/RevealPrototype";
 import { posterFrame, videoSources } from "../reveal/videoSources";
 import { videoSize } from "../reveal/videoSize";
@@ -18,7 +19,7 @@ import styles from "./project.module.scss";
  * projects prototypes both show projects with this, so they look and move
  * the same.
  *
- * The server renders it at rest, with the first reveal preset's shadow.
+ * The server lays out its title and renders it at rest, with the first reveal preset's shadow.
  * Once mounted, the title rises over the video, the video morphs, shrinks
  * and grows, and its shadow moves, as the reveal prototype's do, and the
  * details trail the scroll on springs, all with the settings of the
@@ -45,6 +46,7 @@ export function Project({ project }: { project: ProjectData }) {
     >
       <ProjectMotion
         name={item.name}
+        title={layoutTitle(item.name)}
         videoId={videoId}
         scopeId={projectId}
         width={item.width}

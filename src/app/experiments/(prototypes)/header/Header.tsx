@@ -7,6 +7,7 @@ import { useEnhanced } from "../../NoJsToggle";
 import { CornerHeader } from "./CornerHeader";
 import { layoutProps } from "./headerLayout";
 import { HeroLogo } from "./HeroLogo";
+import type { TaglineLayout } from "./pathGlyphs";
 import { phaseSeconds } from "./PhaseControls";
 import type { HeaderSettings } from "./settings";
 import { Tagline } from "./Tagline";
@@ -46,6 +47,7 @@ export function Header({
   href,
   restingLogo,
   cornerLogo,
+  taglineLayout,
   background,
   tagline,
   timelines,
@@ -60,6 +62,8 @@ export function Header({
   restingLogo: React.ReactNode;
   /** The header's logo: every saved logo (`LogoChoice`). */
   cornerLogo: React.ReactNode;
+  /** The tagline's lines, laid out on the server (`layoutTagline`). */
+  taglineLayout: TaglineLayout;
   /** Behind the page: the gradient and drawings. */
   background?: React.ReactNode;
   /** In place of the SVG tagline. */
@@ -119,6 +123,7 @@ export function Header({
           </HeroLogo>
           {tagline ?? (
             <Tagline
+              layout={taglineLayout}
               settings={settings.tagline}
               enhanced={enhanced}
               className={styles.tagline}

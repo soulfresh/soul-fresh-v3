@@ -1,6 +1,7 @@
 import { BackgroundGradient } from "@/components/background-gradient";
 import { visibleProjects } from "@/app/projects";
 
+import { layoutTagline } from "../(prototypes)/header/calSansLayout";
 import { Header } from "../(prototypes)/header/Header";
 import { hueOffset, presetSettings } from "../(prototypes)/header/headerLayout";
 import {
@@ -43,6 +44,7 @@ export default function Homepage() {
           <LogoChoice className={headerStyles.heroLogo} title="Soul Fresh" />
         }
         cornerLogo={<LogoChoice />}
+        taglineLayout={layoutTagline()}
         background={
           <>
             <BackgroundGradient

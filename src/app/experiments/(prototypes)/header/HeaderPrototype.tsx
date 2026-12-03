@@ -14,6 +14,7 @@ import { Range } from "../../Range";
 
 import { Header, useHeaderTimelines } from "./Header";
 import { hueOffset, presetSettings } from "./headerLayout";
+import type { TaglineLayout } from "./pathGlyphs";
 import { PhaseControls } from "./PhaseControls";
 import { PRESETS } from "./presets";
 import type { HeaderSettings } from "./settings";
@@ -45,6 +46,7 @@ export function HeaderPrototype({
   restingLogo,
   cornerLogo,
   logoOptions,
+  taglineLayout,
 }: {
   /** The large logo at rest: every saved logo (`LogoChoice`). */
   restingLogo: React.ReactNode;
@@ -52,6 +54,8 @@ export function HeaderPrototype({
   cornerLogo: React.ReactNode;
   /** The saved logos, for the panel to choose from. */
   logoOptions: LogoOption[];
+  /** The tagline's lines, laid out on the server (`layoutTagline`). */
+  taglineLayout: TaglineLayout;
 }) {
   const [settings, setSettings] = React.useState(() =>
     presetSettings(PRESETS[0]),
@@ -95,6 +99,7 @@ export function HeaderPrototype({
         href="/experiments/header"
         restingLogo={restingLogo}
         cornerLogo={cornerLogo}
+        taglineLayout={taglineLayout}
         timelines={timelines}
         entranceKey={entrances}
         className={styles.tall}
