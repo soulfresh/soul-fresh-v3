@@ -38,6 +38,9 @@ $fade-in: fade-in var(--logo-fade) var(--logo-fade) both;
   position: relative;
   font-family: $f-body;
   fill: #111;
+  // Lets the projects' years, in the children, fade in by the tagline's
+  // place on the window (see `.tagline`).
+  timeline-scope: --tagline;
 }
 
 // The prototype's page: tall enough to scroll through the background
@@ -225,6 +228,9 @@ $fade-in: fade-in var(--logo-fade) var(--logo-fade) both;
   align-items: center;
   margin: 0;
   font-size: var(--tagline-size);
+  // The projects' years fade in as this crosses the window (see
+  // `projects.module.scss`).
+  view-timeline: --tagline block;
 
   // Text in the font tester, outlines otherwise.
   .page[data-tagline-blend] & {

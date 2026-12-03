@@ -13,6 +13,8 @@
 // container, so nothing inside stops scrolling with the window.
 .projects {
   position: relative;
+  // Lets the years fade out by the last project's place on the window.
+  timeline-scope: --last-project;
   overflow-x: clip;
   pointer-events: none;
   font-family: $f-body;
@@ -43,6 +45,37 @@
 
   li {
     display: contents;
+  }
+
+  // The project in the last item, which the years fade out by.
+  li:last-child > * {
+    view-timeline: --last-project block;
+  }
+}
+
+// How far the years have faded in and out (see `.years ol`), registered
+// so they animate. 1 where they don't.
+@property --years-in {
+  syntax: "<number>";
+  inherits: false;
+  initial-value: 1;
+}
+
+@property --years-out {
+  syntax: "<number>";
+  inherits: false;
+  initial-value: 1;
+}
+
+@keyframes years-in {
+  from {
+    --years-in: 0;
+  }
+}
+
+@keyframes years-out {
+  to {
+    --years-out: 0;
   }
 }
 
@@ -76,8 +109,28 @@
     font-size: calc(5svh * var(--years-out-scale, 1));
     line-height: 1.2;
     color: black;
-    opacity: var(--years-opacity, 0.1);
+    opacity: calc(
+      var(--years-opacity, 0.1) * var(--years-in) * var(--years-out)
+    );
     transform: translateY(var(--years-offset, 0px));
+  }
+
+  // Faded by the scroll, where the browser can: in from nothing to their
+  // opacity over half a window's scroll from when the tagline is centred
+  // on the window (see the header's `.tagline`), and back out over half a
+  // window's scroll from when the last project has left its top. Without
+  // a tagline, as in the projects prototype, they don't fade in.
+  @supports (animation-timeline: view()) {
+    ol {
+      animation-name: years-in, years-out;
+      animation-duration: auto;
+      animation-timing-function: linear;
+      animation-fill-mode: both;
+      animation-timeline: --tagline, --last-project;
+      animation-range:
+        contain 50% contain calc(50% + 50vh),
+        exit 100% exit calc(100% + 50vh);
+    }
   }
 
   // The focused year grows from its left edge, about its middle, and the
