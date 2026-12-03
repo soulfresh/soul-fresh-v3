@@ -1,12 +1,8 @@
 import { BackgroundGradient } from "@/components/background-gradient";
 import { visibleProjects } from "@/app/projects";
 
-import { CornerHeader } from "../(prototypes)/header/CornerHeader";
-import {
-  hueOffset,
-  layoutProps,
-  presetSettings,
-} from "../(prototypes)/header/headerLayout";
+import { Header } from "../(prototypes)/header/Header";
+import { hueOffset, presetSettings } from "../(prototypes)/header/headerLayout";
 import {
   DEFAULT_LOGO,
   LogoChoice,
@@ -14,7 +10,6 @@ import {
   RandomLogoScript,
 } from "../(prototypes)/header/LogoChoice";
 import { PRESETS } from "../(prototypes)/header/presets";
-import { Tagline } from "../(prototypes)/header/Tagline";
 import { ProjectSettingsProvider } from "../(prototypes)/project/ProjectSettings";
 import { ProjectList } from "../(prototypes)/projects/ProjectList";
 import { PRESETS as PROJECTS_PRESETS } from "../(prototypes)/projects/presets";
@@ -41,26 +36,27 @@ export default function Homepage() {
     <div data-logo={DEFAULT_LOGO} suppressHydrationWarning>
       <RandomLogoScript />
       <LogoSprite />
-      <CornerHeader settings={settings} href="/experiments/homepage">
-        <LogoChoice />
-      </CornerHeader>
-      <main className={headerStyles.page} {...layoutProps(settings).page}>
-        <BackgroundGradient count={visibleProjects.length} hueOffset={hues} />
-        <HomepageDrawing hueOffset={hues} />
-        <section className={headerStyles.hero}>
-          <h1 className={headerStyles.heroTitle}>
-            <LogoChoice className={headerStyles.heroLogo} title="Soul Fresh" />
-          </h1>
-          <Tagline
-            settings={settings.tagline}
-            enhanced={false}
-            className={headerStyles.tagline}
-          />
-        </section>
+      <Header
+        settings={settings}
+        href="/experiments/homepage"
+        restingLogo={
+          <LogoChoice className={headerStyles.heroLogo} title="Soul Fresh" />
+        }
+        cornerLogo={<LogoChoice />}
+        background={
+          <>
+            <BackgroundGradient
+              count={visibleProjects.length}
+              hueOffset={hues}
+            />
+            <HomepageDrawing hueOffset={hues} />
+          </>
+        }
+      >
         <ProjectSettingsProvider snapshot={PROJECTS_PRESETS[0]}>
           <ProjectList />
         </ProjectSettingsProvider>
-      </main>
+      </Header>
       {showSettings && <HomepageSettings />}
     </div>
   );

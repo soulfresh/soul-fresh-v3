@@ -12,20 +12,18 @@ import panelStyles from "../../panel.module.scss";
 import { PresetControls } from "../../PresetControls";
 import { Range } from "../../Range";
 
-import { CornerHeader } from "./CornerHeader";
-import { hueOffset, layoutProps, presetSettings } from "./headerLayout";
-import { HeroLogo } from "./HeroLogo";
-import { PhaseControls, phaseSeconds } from "./PhaseControls";
+import { Header, useHeaderTimelines } from "./Header";
+import { hueOffset, presetSettings } from "./headerLayout";
+import { PhaseControls } from "./PhaseControls";
 import { PRESETS } from "./presets";
 import type { HeaderSettings } from "./settings";
-import { Tagline, TaglineMotionControls } from "./Tagline";
+import { TaglineMotionControls } from "./Tagline";
 import {
   DEFAULT_TAGLINE_FILTER,
   DEFAULT_TAGLINE_FONT,
   TaglineControls,
   TextTagline,
 } from "./TextTagline";
-import { useTimeline } from "./useTimeline";
 
 import styles from "./header.module.scss";
 
@@ -36,12 +34,8 @@ export interface LogoOption {
 }
 
 /**
- * The page around a saved logo: the small logo in the fixed header and the
- * large one in the hero, with the tagline under it. The server renders the
- * first preset's logo and the SVG tagline at rest. Once mounted, the large
- * logo plays the preset's entrance and moves into the header logo's place
- * on scroll, the CSS swap between the two logos is turned off, and the
- * tagline's lines rise in with the preset's tagline motion. The settings
+ * The homepage's header (see `Header`) on a tall page, with the first
+ * preset's settings, and the logo the panel chooses. The settings
  * panel loads and saves presets, picks the logo, places the corner logo
  * and sets when it moves there, turns the background's hues, switches its
  * drawing, blends the logos and tagline with it or not, and swaps the
@@ -68,25 +62,16 @@ export function HeaderPrototype({
   // the large logo so its entrance starts afresh. The first preset loading
   // on mount is what the server rendered, so it doesn't replay.
   const [entrances, setEntrances] = React.useState(0);
-  // Here rather than in the large logo, so the panel can scrub them.
-  const entrance = useTimeline(phaseSeconds(settings.entrance));
-  const corner = useTimeline(phaseSeconds(settings.corner));
+  // Here rather than in the header, so the panel can scrub them.
+  const timelines = useHeaderTimelines(settings);
+  const { entrance, corner } = timelines;
   const loadPreset = (preset: HeaderSettings) => {
     const loaded = presetSettings(preset);
     if (JSON.stringify(loaded) === JSON.stringify(settings)) return;
     setSettings(loaded);
     setEntrances((n) => n + 1);
   };
-  // JavaScript animates the logo and tagline instead of the CSS swapping
-  // the logos.
-  const { enhanced, jsOff } = useEnhanced();
-  const cornerRef = React.useRef<HTMLSpanElement>(null);
-  const switchRef = React.useRef<HTMLDivElement>(null);
-  // Whether the large logo has finished moving into the header logo's
-  // place. Until it has, the header's link can't be focused or clicked, as
-  // the CSS hides it without JavaScript, so its focus ring never shows
-  // around an empty corner.
-  const [inCorner, setInCorner] = React.useState(false);
+  const { jsOff } = useEnhanced();
   // Text in any Google font instead of the SVG tagline.
   const [fontTester, setFontTester] = React.useState(false);
   const [taglineFont, setTaglineFont] = React.useState(DEFAULT_TAGLINE_FONT);
@@ -105,52 +90,31 @@ export function HeaderPrototype({
   return (
     // Shows the chosen logo in both places (see LogoChoice).
     <div data-logo={logo}>
-      <CornerHeader
+      <Header
         settings={settings}
         href="/experiments/header"
-        enhanced={enhanced}
-        inert={enhanced && !inCorner}
-        logoRef={cornerRef}
-      >
-        {cornerLogo}
-      </CornerHeader>
-      <main
-        className={`${styles.page} ${styles.tall}`}
-        {...layoutProps(settings).page}
-      >
-        <div ref={switchRef} className={styles.logoSwitch} aria-hidden />
-        <BackgroundGradient count={visibleProjects.length} hueOffset={hues} />
-        {/* Decorative and random, so it renders nothing until mounted. */}
-        <FullWindowDrawing index={drawing} hueOffset={hues} />
-        <section className={styles.hero}>
-          <HeroLogo
-            key={entrances}
-            entrance={settings.entrance}
-            corner={settings.corner}
-            entranceTimeline={entrance}
-            cornerTimeline={corner}
-            enhanced={enhanced}
-            cornerRef={cornerRef}
-            headerLayout={settings.cornerMargin}
-            switchRef={switchRef}
-            onCornerChange={setInCorner}
-            className={styles.heroTitle}
-            svgClassName={styles.heroMotion}
-          >
-            {restingLogo}
-          </HeroLogo>
-          {/* Text tries any Google font without building its outlines. */}
-          {fontTester ? (
-            <TextTagline font={taglineFont} className={styles.tagline} />
-          ) : (
-            <Tagline
-              settings={settings.tagline}
-              enhanced={enhanced}
-              className={styles.tagline}
+        restingLogo={restingLogo}
+        cornerLogo={cornerLogo}
+        timelines={timelines}
+        entranceKey={entrances}
+        className={styles.tall}
+        background={
+          <>
+            <BackgroundGradient
+              count={visibleProjects.length}
+              hueOffset={hues}
             />
-          )}
-        </section>
-      </main>
+            {/* Decorative and random, so it renders nothing until mounted. */}
+            <FullWindowDrawing index={drawing} hueOffset={hues} />
+          </>
+        }
+        // Text tries any Google font without building its outlines.
+        tagline={
+          fontTester ? (
+            <TextTagline font={taglineFont} className={styles.tagline} />
+          ) : undefined
+        }
+      />
 
       <Panel>
         <NoJsToggle checked={jsOff} />

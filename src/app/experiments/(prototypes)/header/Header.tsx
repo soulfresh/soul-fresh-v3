@@ -1,0 +1,132 @@
+"use client";
+
+import React from "react";
+
+import { useEnhanced } from "../../NoJsToggle";
+
+import { CornerHeader } from "./CornerHeader";
+import { layoutProps } from "./headerLayout";
+import { HeroLogo } from "./HeroLogo";
+import { phaseSeconds } from "./PhaseControls";
+import type { HeaderSettings } from "./settings";
+import { Tagline } from "./Tagline";
+import { useTimeline, type Timeline } from "./useTimeline";
+
+import styles from "./header.module.scss";
+
+/** The large logo's two moves. */
+export interface HeaderTimelines {
+  entrance: Timeline;
+  corner: Timeline;
+}
+
+/** Timelines for `settings`' entrance and corner moves. */
+export function useHeaderTimelines(settings: HeaderSettings): HeaderTimelines {
+  return {
+    entrance: useTimeline(phaseSeconds(settings.entrance)),
+    corner: useTimeline(phaseSeconds(settings.corner)),
+  };
+}
+
+/**
+ * The homepage's header and the <main> it starts: the small logo in the
+ * fixed header, and the large one in the hero with the tagline under it,
+ * laid out by `settings`. The server renders them at rest, the CSS
+ * swapping the two logos at the logo switch. Once mounted, the large logo
+ * plays the entrance and moves into the header logo's place on scroll,
+ * instead of the CSS swap, and the tagline's lines rise in. Both logos
+ * show the logo an ancestor's `data-logo` names (see `LogoChoice`).
+ *
+ * `children` follow the hero in the <main>. With `timelines`, the large
+ * logo's moves run on those, so a settings panel can scrub them. Change
+ * `entranceKey` to play the entrance afresh, reading the logo again.
+ */
+export function Header({
+  settings,
+  href,
+  restingLogo,
+  cornerLogo,
+  background,
+  tagline,
+  timelines,
+  entranceKey,
+  className,
+  children,
+}: {
+  settings: HeaderSettings;
+  /** The home link, pointing at the page it's on. */
+  href: string;
+  /** The large logo at rest: every saved logo (`LogoChoice`). */
+  restingLogo: React.ReactNode;
+  /** The header's logo: every saved logo (`LogoChoice`). */
+  cornerLogo: React.ReactNode;
+  /** Behind the page: the gradient and drawings. */
+  background?: React.ReactNode;
+  /** In place of the SVG tagline. */
+  tagline?: React.ReactNode;
+  timelines?: HeaderTimelines;
+  entranceKey?: React.Key;
+  /** For the <main>. */
+  className?: string;
+  children?: React.ReactNode;
+}) {
+  const own = useHeaderTimelines(settings);
+  const { entrance, corner } = timelines ?? own;
+  // JavaScript animates the logo and tagline instead of the CSS swapping
+  // the logos.
+  const { enhanced } = useEnhanced();
+  const cornerRef = React.useRef<HTMLSpanElement>(null);
+  const switchRef = React.useRef<HTMLDivElement>(null);
+  // Whether the large logo has finished moving into the header logo's
+  // place. Until it has, the header's link can't be focused or clicked, as
+  // the CSS hides it without JavaScript, so its focus ring never shows
+  // around an empty corner.
+  const [inCorner, setInCorner] = React.useState(false);
+
+  return (
+    <>
+      <CornerHeader
+        settings={settings}
+        href={href}
+        enhanced={enhanced}
+        inert={enhanced && !inCorner}
+        logoRef={cornerRef}
+      >
+        {cornerLogo}
+      </CornerHeader>
+      <main
+        className={className ? `${styles.page} ${className}` : styles.page}
+        {...layoutProps(settings).page}
+      >
+        <div ref={switchRef} className={styles.logoSwitch} aria-hidden />
+        {background}
+        <section className={styles.hero}>
+          <HeroLogo
+            key={entranceKey}
+            entrance={settings.entrance}
+            corner={settings.corner}
+            entranceTimeline={entrance}
+            cornerTimeline={corner}
+            enhanced={enhanced}
+            cornerRef={cornerRef}
+            headerLayout={settings.cornerMargin}
+            switchRef={switchRef}
+            onCornerChange={setInCorner}
+            className={styles.heroTitle}
+            svgClassName={styles.heroMotion}
+          >
+            {restingLogo}
+          </HeroLogo>
+          {tagline ?? (
+            <Tagline
+              settings={settings.tagline}
+              enhanced={enhanced}
+              className={styles.tagline}
+            />
+          )}
+        </section>
+        {children}
+      </main>
+    </>
+  );
+}
