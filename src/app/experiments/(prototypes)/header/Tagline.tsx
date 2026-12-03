@@ -2,8 +2,11 @@
 
 import React from "react";
 
+import { EasingSelect } from "../../EasingSelect";
+import { Range } from "../../Range";
 import { toPathData } from "../stretch/stretch";
-import type { Glyph } from "../intro/stretchWord";
+
+import type { Glyph } from "./stretchWord";
 import {
   EM,
   layoutLines,
@@ -11,9 +14,10 @@ import {
   useRisingLine,
   WORDS,
   type TaglineSettings,
-} from "../intro/taglineMotion";
+} from "./taglineMotion";
+import { WordMotionControls } from "./WordMotion";
 
-import styles from "./home.module.scss";
+import styles from "./header.module.scss";
 
 /** Distance between baselines, as a multiple of the font size. */
 const LINE_HEIGHT = 1;
@@ -27,7 +31,7 @@ const LINE_HEIGHT = 1;
  *
  * Without JavaScript every line shows at rest. Once `enhanced`, "Creative"
  * and "Software." wait below their slots and rise into place as each slot
- * comes fully into view, as the intro prototype moves them; with reduced
+ * comes fully into view, with the preset's tagline motion; with reduced
  * motion they stay at rest.
  */
 export function Tagline({
@@ -35,7 +39,7 @@ export function Tagline({
   enhanced,
   className,
 }: {
-  /** The motion, from the preset; its size and position are ignored. */
+  /** The motion, from the preset. The page's CSS sizes and places it. */
   settings: TaglineSettings;
   enhanced: boolean;
   className?: string;
@@ -99,6 +103,58 @@ function TaglineLine({
         <path key={j} data-char={glyph.char} d={toPathData(glyph.shape)} />
       ))}
     </svg>
+  );
+}
+
+/** The rising lines' timing and stagger, for the settings panel. */
+export function TaglineMotionControls({
+  settings,
+  onChange,
+}: {
+  settings: TaglineSettings;
+  onChange: (settings: TaglineSettings) => void;
+}) {
+  const set = <K extends keyof TaglineSettings>(
+    key: K,
+    v: TaglineSettings[K],
+  ) => onChange({ ...settings, [key]: v });
+
+  return (
+    <>
+      <EasingSelect
+        label="Progress easing"
+        value={settings.progressEasing}
+        onChange={(v) => set("progressEasing", v)}
+      />
+      <Range
+        label="Point duration"
+        unit="fraction"
+        value={settings.pointDuration}
+        min={0.05}
+        max={1}
+        step={0.01}
+        onChange={(v) => set("pointDuration", v)}
+      />
+      <Range
+        label="Play length"
+        unit="seconds"
+        value={settings.seconds}
+        min={0.25}
+        max={10}
+        step={0.05}
+        onChange={(v) => set("seconds", v)}
+      />
+      <EasingSelect
+        label="Point easing"
+        value={settings.easing}
+        onChange={(v) => set("easing", v)}
+      />
+      <WordMotionControls
+        legend="Creative / Software."
+        value={settings.motion}
+        onChange={(v) => set("motion", v)}
+      />
+    </>
   );
 }
 

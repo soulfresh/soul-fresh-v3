@@ -5,7 +5,7 @@ import { easings, type Easing, type EasingName } from "../../easings";
 import panelStyles from "../../panel.module.scss";
 import { Range } from "../../Range";
 
-import styles from "./intro.module.scss";
+import styles from "./header.module.scss";
 
 /** How one word of the logo enters. */
 export interface WordMotion {

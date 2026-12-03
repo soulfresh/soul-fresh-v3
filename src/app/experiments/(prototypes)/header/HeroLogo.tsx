@@ -4,16 +4,15 @@ import React from "react";
 
 import { placeLogo, type Logo } from "@/logos";
 
+import { Word } from "./LogoMark";
 import {
   cornerTransform,
   entranceDistances,
   logoFrame,
   type LogoGeometry,
-} from "../intro/logoMotion";
-import { phaseSeconds, type PhaseSettings } from "../intro/PhaseControls";
-import { useTimeline } from "../intro/useTimeline";
-
-import { Word } from "./LogoMark";
+} from "./logoMotion";
+import type { PhaseSettings } from "./PhaseControls";
+import type { Timeline } from "./useTimeline";
 
 /** Where the logo rests in the window, and where it moves, once mounted. */
 interface Stage {
@@ -35,15 +34,20 @@ interface Stage {
  * where the heading's box is when the page is scrolled to the top, and it
  * holds there as the page scrolls. The logo stretches in from offscreen,
  * then into the header logo's place (`corner`) once the page scrolls past
- * the CSS `--logo-switch`, and back out above it, as the intro prototype
- * moves it.
+ * the CSS `--logo-switch`, and back out above it. `switchRef`'s height is that distance, as CSS resolves it.
+ * The two moves' timelines come from outside, so the settings panel can
+ * scrub them.
  */
 export function HeroLogo({
   logo,
   entrance: entranceSettings,
   corner: cornerSettings,
+  entranceTimeline: entrance,
+  cornerTimeline: corner,
   enhanced,
   cornerRef,
+  headerLayout,
+  switchRef,
   onCornerChange,
   className,
   svgClassName,
@@ -51,10 +55,20 @@ export function HeroLogo({
   logo: Logo;
   entrance: PhaseSettings;
   corner: PhaseSettings;
+  /** Each lasting its phase's `phaseSeconds`. */
+  entranceTimeline: Timeline;
+  cornerTimeline: Timeline;
   /** Mounted, so the logo can be fixed and animated. */
   enhanced: boolean;
   /** The header logo, whose place the logo moves to. */
   cornerRef: React.RefObject<SVGSVGElement | null>;
+  /**
+   * Changes whenever the header logo moves without changing size, which
+   * no ResizeObserver sees, so its place is measured again.
+   */
+  headerLayout?: unknown;
+  /** An element as tall as the scroll distance to the logo switch. */
+  switchRef: React.RefObject<HTMLElement | null>;
   /** Called with whether the logo has finished moving into the corner. */
   onCornerChange: (inCorner: boolean) => void;
   className?: string;
@@ -66,8 +80,6 @@ export function HeroLogo({
   const placed = React.useMemo(() => placeLogo(logo), [logo]);
   const { x1, y1, x2, y2 } = placed.bounds;
 
-  const entrance = useTimeline(phaseSeconds(entranceSettings));
-  const corner = useTimeline(phaseSeconds(cornerSettings));
   // Which side of the switch the page is scrolled to. Only crossing it plays
   // the corner move, so scrolling further either way doesn't restart it.
   const pastSwitch = React.useRef(false);
@@ -113,23 +125,20 @@ export function HeroLogo({
       if (element) observer.observe(element);
     }
     return () => observer.disconnect();
-  }, [enhanced, placed, cornerRef, x1, y1, x2]);
+  }, [enhanced, placed, cornerRef, headerLayout, x1, y1, x2]);
 
   // Watch the scroll and play the corner move across the switch. A page
   // loaded past the switch starts in the corner.
   const { play: playCorner, scrub: scrubCorner } = corner;
   React.useLayoutEffect(() => {
-    const heading = headingRef.current;
-    if (!enhanced || !heading) return;
+    const marker = switchRef.current;
+    if (!enhanced || !marker) return;
     const reduced = reducedMotion();
-    // The CSS sets the switch, as a percentage of the page's scroll range.
-    const at =
-      parseFloat(getComputedStyle(heading).getPropertyValue("--logo-switch")) /
-      100;
+    // The scroll distance to the switch, in CSS px. It changes with the
+    // font size, or the setting.
+    let at = marker.offsetHeight;
     const update = (initial: boolean) => {
-      const root = document.documentElement;
-      const range = root.scrollHeight - root.clientHeight;
-      const past = range > 0 && window.scrollY / range >= at;
+      const past = window.scrollY >= at;
       if (!initial && past === pastSwitch.current) return;
       pastSwitch.current = past;
       if (initial || reduced) scrubCorner(past ? 1 : 0);
@@ -138,8 +147,16 @@ export function HeroLogo({
     update(true);
     const onScroll = () => update(false);
     window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
-  }, [enhanced, playCorner, scrubCorner]);
+    const observer = new ResizeObserver(() => {
+      at = marker.offsetHeight;
+      update(false);
+    });
+    observer.observe(marker);
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      observer.disconnect();
+    };
+  }, [enhanced, switchRef, playCorner, scrubCorner]);
 
   // Enter from offscreen, unless the page starts in the corner or motion is
   // reduced. Runs after the scroll check above, which sets `pastSwitch`.

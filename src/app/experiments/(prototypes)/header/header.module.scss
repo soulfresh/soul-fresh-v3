@@ -1,17 +1,5 @@
 @use 'variables' as *;
 
-// How far down the page, as a share of its scroll range, the logo switches
-// from the large one in the hero to the small one in the header.
-$logo-switch: 10%;
-
-// The tagline's font size, which is also each of its lines' height.
-$tagline-size: clamp(3rem, 17vw, 9.5rem);
-// How much of the tagline's first line shows in the first screen, in ems of
-// its font size, measured down from the tops of the letters. "Quality," is
-// about 0.94em from those to the bottoms of its descenders, so this shows
-// about 40% of it.
-$tagline-peek: 0.575;
-
 // The logos wait this long after the page loads, then fade in over it, so
 // the large logo doesn't flash at rest before the JavaScript takes it
 // offscreen to enter. Once the JavaScript runs, the fade stops and the
@@ -30,14 +18,27 @@ $fade-in: fade-in var(--logo-fade) var(--logo-fade) both;
   }
 }
 
-.home {
-  // Read by the JavaScript, which moves the logo at the same point once
-  // mounted.
-  --logo-switch: #{$logo-switch};
+// The preset's corner settings are set inline on the header and the page,
+// as rem:
+// --logo-switch: how far the page scrolls before the logo switches from the
+//   large one in the hero to the small one in the header.
+// --corner-height: the header logo's height.
+// --corner-margin: the header logo's distance from the window's top left.
+// And the tagline's, on the page:
+// --tagline-max: its largest font size, as rem.
+// --tagline-line-height: the distance between its baselines, as a multiple
+//   of its font size.
+// --tagline-peek: how much of its first line shows in the first screen, in
+//   ems of its font size, down from the tops of the letters.
+.page {
+  // The tagline's font size, which is also each of its lines' height.
+  --tagline-size: clamp(3rem, 17vw, var(--tagline-max));
+
   // The background gradient fills this.
   position: relative;
-  // Tall enough to scroll the hero away and see the header logo stay put.
-  min-height: 300vh;
+  // Tall enough to scroll through the background gradient gradually, as
+  // the homepage will with its projects below the hero.
+  min-height: 800vh;
   font-family: $f-body;
   fill: #111;
 }
@@ -46,23 +47,26 @@ $fade-in: fade-in var(--logo-fade) var(--logo-fade) both;
 // positioned so it paints over the gradient.
 .header {
   position: fixed;
-  top: 1.5rem;
-  left: 1.5rem;
+  top: var(--corner-margin);
+  left: var(--corner-margin);
   z-index: 1;
+
+  animation: $fade-in;
+
   // Exclusion with black changes nothing, so the blended logos are white.
   // Blended here, as the header's stacking context, so the logo blends with
   // the page behind it.
-  fill: #fff;
-  mix-blend-mode: exclusion;
-
-  animation: $fade-in;
+  &[data-blend] {
+    fill: #fff;
+    mix-blend-mode: exclusion;
+  }
 
   // Hidden until the logo switch, while the hero logo shows. Browsers
   // without scroll-driven animations always show it.
   @supports (animation-timeline: scroll()) {
     animation: $fade-in, show steps(1, end) both;
     animation-timeline: auto, scroll(root);
-    animation-range: normal, 0% $logo-switch;
+    animation-range: normal, 0 var(--logo-switch);
   }
 
   // Once mounted the large logo moves into its place instead, so the CSS
@@ -113,8 +117,20 @@ $fade-in: fade-in var(--logo-fade) var(--logo-fade) both;
 }
 
 .headerLogo {
-  height: 2rem;
+  height: var(--corner-height);
   width: auto;
+}
+
+// As tall as the scroll distance to the logo switch, for the JavaScript to
+// read as CSS resolves it. From the top of the page, which is where
+// scrolling starts.
+.logoSwitch {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 0;
+  height: var(--logo-switch);
+  visibility: hidden;
 }
 
 // The large logo centred in the first screen, with the tagline under it, in
@@ -125,7 +141,10 @@ $fade-in: fade-in var(--logo-fade) var(--logo-fade) both;
 .hero {
   position: relative;
   display: grid;
-  grid-template-rows: calc(100svh - #{$tagline-peek} * #{$tagline-size}) auto;
+  grid-template-rows: calc(
+      100svh - var(--tagline-peek) * var(--tagline-size)
+    )
+    auto;
   justify-items: center;
   padding: 0 1.5rem 6rem;
 }
@@ -146,10 +165,13 @@ $fade-in: fade-in var(--logo-fade) var(--logo-fade) both;
   display: block;
   width: 100%;
   height: 100%;
-  fill: #fff;
-  mix-blend-mode: exclusion;
 
   animation: $fade-in;
+
+  .page[data-logo-blend] & {
+    fill: #fff;
+    mix-blend-mode: exclusion;
+  }
 
   // Hidden at the logo switch, as the header logo shows, so the logo seems
   // to move to the corner. Browsers without scroll-driven animations always
@@ -157,7 +179,7 @@ $fade-in: fade-in var(--logo-fade) var(--logo-fade) both;
   @supports (animation-timeline: scroll()) {
     animation: $fade-in, hide steps(1, end) both;
     animation-timeline: auto, scroll(root);
-    animation-range: normal, 0% $logo-switch;
+    animation-range: normal, 0 var(--logo-switch);
   }
 
   // Once mounted it enters and moves into the header logo's place, so the
@@ -175,10 +197,15 @@ $fade-in: fade-in var(--logo-fade) var(--logo-fade) both;
   display: flex;
   flex-direction: column;
   align-items: center;
-  // In ems, so it scales with the tagline.
-  gap: 0.7em;
   margin: 0;
-  font-size: $tagline-size;
+  font-size: var(--tagline-size);
+
+  // Text in the font tester, outlines otherwise.
+  .page[data-tagline-blend] & {
+    color: #fff;
+    fill: #fff;
+    mix-blend-mode: exclusion;
+  }
 }
 
 // One line of the text tagline, one line-height tall like the SVG lines.
@@ -186,6 +213,14 @@ $fade-in: fade-in var(--logo-fade) var(--logo-fade) both;
   display: block;
   line-height: 1;
   white-space: nowrap;
+}
+
+// Each line is 1em tall, so the space between them makes up the rest of the
+// line height. A margin rather than a gap, as it's negative for lines
+// closer than 1em.
+.taglineText + .taglineText,
+.taglineLine + .taglineLine {
+  margin-top: calc((var(--tagline-line-height) - 1) * 1em);
 }
 
 .taglineLine {
@@ -196,6 +231,22 @@ $fade-in: fade-in var(--logo-fade) var(--logo-fade) both;
   // A rising line waits below its slot, hidden by the clip.
   &[data-rises] {
     overflow: hidden;
+  }
+}
+
+// One word's settings in the panel.
+.word {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  margin: 0;
+  padding: 0.75rem 0 0;
+  border: 0;
+  border-top: 1px solid rgba(0, 0, 0, 0.15);
+
+  legend {
+    padding: 0 0.5rem 0 0;
+    font-weight: bold;
   }
 }
 
@@ -240,13 +291,15 @@ $fade-in: fade-in var(--logo-fade) var(--logo-fade) both;
 }
 
 // Forced colours (Windows high contrast) recolour text and backgrounds but
-// not SVG fills, and leave blends on, so the white, blended logos and the
-// near-black tagline could vanish against the forced background. Draw them
-// in the system text colour instead. Last, so it overrides the fills above.
+// not SVG fills, and leave blends on, so the white, blended logos and
+// tagline, or the near-black ones, could vanish against the forced
+// background. Draw them in the system text colour instead. Last, so it
+// overrides the fills above.
 @media (forced-colors: active) {
-  .home,
-  .header,
-  .heroLogo {
+  .page,
+  .header[data-blend],
+  .page[data-logo-blend] .heroLogo,
+  .page[data-tagline-blend] .tagline {
     fill: CanvasText;
     mix-blend-mode: normal;
   }

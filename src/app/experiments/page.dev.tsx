@@ -9,10 +9,9 @@ const experiments = [
   { slug: "stretch", name: "Stretch" },
   { slug: "reveal", name: "Reveal" },
   { slug: "morph", name: "Morph" },
-  { slug: "intro", name: "Intro" },
-  { slug: "home", name: "Home" },
-  { slug: "projects", name: "Projects" },
   { slug: "details", name: "Details" },
+  { slug: "header", name: "Header" },
+  { slug: "projects", name: "Projects" },
 ];
 
 export default function Experiments() {

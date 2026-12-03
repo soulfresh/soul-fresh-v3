@@ -12,8 +12,8 @@ import { useTimeline } from "./useTimeline";
 import { staggerSpan, type WordMotion } from "./WordMotion";
 
 /**
- * The tagline's words and motion, shared by the intro and home prototypes
- * so they lay out and animate it the same way.
+ * The tagline's words and motion. The project titles rise with the same
+ * motion.
  */
 
 export const WORDS = ["Quality,", "Creative", "Software."];
@@ -26,12 +26,15 @@ export const EM = 100;
 
 /** How the tagline is sized, placed and animated, independently of the logo. */
 export interface TaglineSettings {
-  /** Font size in CSS px. */
+  /** The largest font size, in rem. Narrow windows shrink it. */
   fontSize: number;
   /** Distance between baselines, as a multiple of the font size. */
   lineHeight: number;
-  /** Distance from the top of the page to the tops of the letters, in vh. */
-  top: number;
+  /**
+   * How much of the first line shows in the first screen, in ems of the
+   * font size, down from the tops of the letters.
+   */
+  peek: number;
   /** How long each rising line, or each letter of a split one, takes. */
   seconds: number;
   pointDuration: number;
@@ -44,9 +47,11 @@ export interface TaglineSettings {
 }
 
 export const DEFAULT_TAGLINE: TaglineSettings = {
-  fontSize: 120,
+  fontSize: 7.5,
   lineHeight: 1,
-  top: 65,
+  // "Quality," is about 0.94em from the tops of its letters to the bottoms
+  // of its descenders, so this shows about 40% of it.
+  peek: 0.575,
   seconds: 0.6,
   pointDuration: 0.3,
   easing: "easeInOutCubic",

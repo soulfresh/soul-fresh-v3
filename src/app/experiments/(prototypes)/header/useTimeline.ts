@@ -12,7 +12,7 @@ export interface Timeline {
 }
 
 /**
- * One phase of the intro's progress, animated over `totalSeconds` for a full
+ * One phase of the logo's or tagline's progress, animated over `totalSeconds` for a full
  * 0–1 run; a partial run takes proportionally less. With `autoplay`, it
  * plays from the start on mount.
  */

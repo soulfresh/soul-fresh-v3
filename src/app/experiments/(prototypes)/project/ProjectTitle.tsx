@@ -5,7 +5,7 @@ import React from "react";
 import { calSans400, layoutText } from "@/fonts";
 
 import { SHRINK } from "../../MorphingRect";
-import { useRisingLine, type TaglineSettings } from "../intro/taglineMotion";
+import { useRisingLine, type TaglineSettings } from "../header/taglineMotion";
 import type { Point } from "../morph/morph";
 import { OUT_SCALE } from "../reveal/revealMotion";
 import { toPathData } from "../stretch/stretch";
@@ -42,7 +42,7 @@ const FIT = 0.9;
  * of the video (the element with the id `videoId`), behind it, shrunk to
  * fit inside it at its smallest, and stretch out to their place, growing
  * back to full size, once `VIDEO_IN_VIEW` of the video is in view, with
- * `motion`, as home's tagline lines rise, and back when the video drops
+ * `motion`, as the header's tagline lines rise, and back when the video drops
  * below the bottom of the window. However small the video and its clip
  * get, the waiting letters stay hidden behind it, and seem to grow out
  * from behind it.

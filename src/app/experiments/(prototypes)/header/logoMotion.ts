@@ -7,8 +7,7 @@ import { phaseSeconds, phaseStagger, type PhaseSettings } from "./PhaseControls"
 import { offset, stretchWord, type Glyph } from "./stretchWord";
 
 /**
- * The logo's motion, shared by the intro and home prototypes so they move
- * the logo the same way. Everything is in logo coordinates; each prototype
+ * The logo's motion. Everything is in logo coordinates; the large logo
  * works out where the window's edges and the corner are in them.
  */
 

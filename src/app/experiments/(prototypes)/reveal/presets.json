@@ -47,5 +47,32 @@
     "stretchShadow": true,
     "outShadowStretch": 1.15,
     "name": "Standard"
+  },
+  {
+    "morph": {
+      "pointCount": 4,
+      "spacing": 2,
+      "angle": 180,
+      "pointDuration": 0.59,
+      "easing": "easeOutExpo",
+      "progressEasing": "easeInOutCirc",
+      "showPoints": false,
+      "seed": 1
+    },
+    "scaleEasing": "easeInOutSine",
+    "gap": 16,
+    "shadowOpacity": 0.04,
+    "outShadowOpacity": 0.2,
+    "lightX": -0.09,
+    "lightY": 0.35,
+    "lightHeight": 4390,
+    "elevation": 362,
+    "outElevation": 30,
+    "shadowDistance": 128,
+    "outShadowDistance": 19,
+    "shadowTilt": 0,
+    "stretchShadow": true,
+    "outShadowStretch": 1,
+    "name": "Fast"
   }
 ]
