@@ -15,6 +15,9 @@ import {
 } from "../(prototypes)/header/LogoChoice";
 import { PRESETS } from "../(prototypes)/header/presets";
 import { Tagline } from "../(prototypes)/header/Tagline";
+import { ProjectSettingsProvider } from "../(prototypes)/project/ProjectSettings";
+import { ProjectList } from "../(prototypes)/projects/ProjectList";
+import { PRESETS as PROJECTS_PRESETS } from "../(prototypes)/projects/presets";
 import headerStyles from "../(prototypes)/header/header.module.scss";
 
 import { HomepageDrawing } from "./HomepageDrawing";
@@ -25,8 +28,9 @@ import "./homepage.scss";
 // build drops the settings panel and its code.
 const showSettings = process.env.NODE_ENV === "development";
 
-// The new homepage, built here until it replaces `src/app/page.tsx`. Laid
-// out by the first header preset.
+// The new homepage, built here until it replaces `src/app/page.tsx`. The
+// header is laid out by the first header preset, and the projects move with
+// the first projects preset.
 export default function Homepage() {
   const settings = presetSettings(PRESETS[0]);
   const hues = hueOffset(settings);
@@ -53,6 +57,9 @@ export default function Homepage() {
             className={headerStyles.tagline}
           />
         </section>
+        <ProjectSettingsProvider snapshot={PROJECTS_PRESETS[0]}>
+          <ProjectList />
+        </ProjectSettingsProvider>
       </main>
       {showSettings && <HomepageSettings />}
     </div>

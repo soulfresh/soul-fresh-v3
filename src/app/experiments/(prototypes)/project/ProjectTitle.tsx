@@ -31,10 +31,11 @@ const VIDEO_IN_VIEW = 0.8;
 const FIT = 0.9;
 
 /**
- * A project's name as a heading, drawn as Cal Sans letter paths. The SVG
- * is sized in ems, so it scales with the font size the heading sets, and
- * shrinks to fit a narrower container. The name is in the heading as hidden
- * text, so assistive tech, search and translation read it as text.
+ * A project's name as a heading under the list's "Projects", drawn as Cal
+ * Sans letter paths. The SVG is sized in ems, so it scales with the font
+ * size the heading sets, and shrinks to fit a narrower container. The name
+ * is in the heading as hidden text, so assistive tech, search and
+ * translation read it as text.
  *
  * The heading's box covers the title and the video below it, which paints
  * over it (see the CSS). Without JavaScript, or with reduced motion, the
@@ -112,7 +113,7 @@ export function ProjectTitle({
   );
 
   return (
-    <h2
+    <h3
       ref={boxRef}
       className={className ? `${styles.title} ${className}` : styles.title}
       style={{ "--title-gap": `${GAP}em` } as React.CSSProperties}
@@ -131,7 +132,7 @@ export function ProjectTitle({
           <path key={i} data-char={glyph.char} d={toPathData(glyph.shape)} />
         ))}
       </svg>
-    </h2>
+    </h3>
   );
 }
 

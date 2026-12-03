@@ -1,25 +1,24 @@
 @use 'variables' as *;
 @use '../project/layout';
 
-// Positioned so the gradient covers the full scrolling height. Clips the
-// shadows, which fall past the window's right edge on narrow screens,
-// rather than letting them scroll the page sideways. `clip`, unlike
-// `hidden`, doesn't make a scroll container, so nothing inside stops
-// scrolling with the window.
+// Positioned so the gradient covers the full scrolling height.
 .page {
   position: relative;
-  overflow-x: clip;
 }
 
 // Paints above the gradient and the drawings, but lets clicks through to
-// the drawings so they can still be cycled.
+// the drawings so they can still be cycled. Clips the shadows, which fall
+// past the window's right edge on narrow screens, rather than letting them
+// scroll the page sideways. `clip`, unlike `hidden`, doesn't make a scroll
+// container, so nothing inside stops scrolling with the window.
 .projects {
   position: relative;
+  overflow-x: clip;
   pointer-events: none;
   font-family: $f-body;
 }
 
-// For screen readers, which otherwise meet the videos with no heading.
+// Visually hidden (see ProjectList).
 .heading {
   position: absolute;
   width: 1px;
