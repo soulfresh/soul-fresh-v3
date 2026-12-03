@@ -13,12 +13,13 @@ import panelStyles from "../../panel.module.scss";
 import { PresetControls } from "../../PresetControls";
 import { Range } from "../../Range";
 
+import { CornerHeader } from "./CornerHeader";
+import { hueOffset, layoutProps, presetSettings } from "./headerLayout";
 import { HeroLogo } from "./HeroLogo";
 import { PhaseControls, phaseSeconds } from "./PhaseControls";
 import { PRESETS } from "./presets";
 import type { HeaderSettings } from "./settings";
 import { Tagline, TaglineMotionControls } from "./Tagline";
-import { DEFAULT_TAGLINE } from "./taglineMotion";
 import {
   DEFAULT_TAGLINE_FILTER,
   DEFAULT_TAGLINE_FONT,
@@ -28,21 +29,6 @@ import {
 import { useTimeline } from "./useTimeline";
 
 import styles from "./header.module.scss";
-
-/** Where the background gradient's hues start without an offset. */
-const DEFAULT_START_HUE = 90;
-
-/** Presets store lengths as rem, so they follow the reader's font size. */
-const rem = (n: number) => `${n}rem`;
-
-/**
- * A preset's settings. Presets saved before a tagline setting existed lack
- * it, so it falls back to the default. The preset's name comes along, and
- * saving replaces it.
- */
-function presetSettings(preset: HeaderSettings): HeaderSettings {
-  return { ...preset, tagline: { ...DEFAULT_TAGLINE, ...preset.tagline } };
-}
 
 /**
  * The page around a saved logo: the small logo in the fixed header and the
@@ -88,19 +74,6 @@ export function HeaderPrototype({
   const { enhanced, jsOff } = useEnhanced();
   const cornerRef = React.useRef<HTMLSpanElement>(null);
   const switchRef = React.useRef<HTMLDivElement>(null);
-  // Set on the header and the page, as the header is outside it.
-  const cornerVars = {
-    "--logo-switch": rem(settings.trigger),
-    "--corner-height": rem(settings.cornerHeight),
-    "--corner-margin": rem(settings.cornerMargin),
-  } as React.CSSProperties;
-  // The page's only, as the tagline is in it.
-  const pageVars = {
-    ...cornerVars,
-    "--tagline-max": rem(settings.tagline.fontSize),
-    "--tagline-line-height": settings.tagline.lineHeight,
-    "--tagline-peek": settings.tagline.peek,
-  } as React.CSSProperties;
   // Whether the large logo has finished moving into the header logo's
   // place. Until it has, the header's link can't be focused or clicked, as
   // the CSS hides it without JavaScript, so its focus ring never shows
@@ -113,7 +86,7 @@ export function HeaderPrototype({
     DEFAULT_TAGLINE_FILTER,
   );
   // The drawings turn with the background gradient's first hue.
-  const hueOffset = settings.startHue - DEFAULT_START_HUE;
+  const hues = hueOffset(settings);
   // How many times the background has been switched. The drawing shuffles
   // its own order, so this counts through that.
   const [drawing, setDrawing] = React.useState(0);
@@ -124,40 +97,23 @@ export function HeaderPrototype({
   return (
     // Shows the chosen logo in both places (see LogoChoice).
     <div data-logo={logo.id}>
-      {/* Outside <main>, so it's the page's banner landmark. */}
-      <header
-        className={styles.header}
-        data-enhanced={enhanced || undefined}
-        data-blend={settings.difference || undefined}
-        style={cornerVars}
+      <CornerHeader
+        settings={settings}
+        href="/experiments/header"
+        enhanced={enhanced}
         inert={enhanced && !inCorner}
+        logoRef={cornerRef}
       >
-        {/* The home link, here pointing at this page as "/" will on the
-            homepage, so it says it's the current page. */}
-        <a
-          className={styles.headerLink}
-          href="/experiments/header"
-          aria-current="page"
-          aria-label="Soul Fresh"
-        >
-          <span ref={cornerRef} className={styles.headerLogo}>
-            {cornerLogo}
-          </span>
-        </a>
-      </header>
+        {cornerLogo}
+      </CornerHeader>
       <main
-        className={styles.page}
-        data-logo-blend={settings.difference || undefined}
-        data-tagline-blend={settings.tagline.difference || undefined}
-        style={pageVars}
+        className={`${styles.page} ${styles.tall}`}
+        {...layoutProps(settings).page}
       >
         <div ref={switchRef} className={styles.logoSwitch} aria-hidden />
-        <BackgroundGradient
-          count={visibleProjects.length}
-          hueOffset={hueOffset}
-        />
+        <BackgroundGradient count={visibleProjects.length} hueOffset={hues} />
         {/* Decorative and random, so it renders nothing until mounted. */}
-        <FullWindowDrawing index={drawing} hueOffset={hueOffset} />
+        <FullWindowDrawing index={drawing} hueOffset={hues} />
         <section className={styles.hero}>
           <HeroLogo
             key={entrances}

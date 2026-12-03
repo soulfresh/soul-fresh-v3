@@ -36,11 +36,14 @@ $fade-in: fade-in var(--logo-fade) var(--logo-fade) both;
 
   // The background gradient fills this.
   position: relative;
-  // Tall enough to scroll through the background gradient gradually, as
-  // the homepage will with its projects below the hero.
-  min-height: 800vh;
   font-family: $f-body;
   fill: #111;
+}
+
+// The prototype's page: tall enough to scroll through the background
+// gradient gradually, as the homepage does with its projects below the hero.
+.tall {
+  min-height: 800vh;
 }
 
 // The small logo, fixed in the top-left corner. Above the hero, which is
