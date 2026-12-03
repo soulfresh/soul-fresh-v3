@@ -8,6 +8,7 @@ import { NoJsToggle, useEnhanced } from "../../NoJsToggle";
 import { Panel } from "../../Panel";
 import panelStyles from "../../panel.module.scss";
 import { PanelSection } from "../../PanelSection";
+import { PresetControls } from "../../PresetControls";
 import { Range } from "../../Range";
 import { PRESETS as INTRO_PRESETS } from "../home/presets";
 import { DEFAULT_TAGLINE, type TaglineSettings } from "../intro/taglineMotion";
@@ -15,34 +16,6 @@ import { DEFAULT_SETTINGS, type RevealSettings } from "../reveal/settings";
 
 import { PRESETS as REVEAL_PRESETS } from "./presets";
 import { DEFAULT_SPRING, type SpringSettings } from "./ScrollSpring";
-
-interface Settings {
-  /** The intro preset's name, so a title can rise afresh when it changes. */
-  introPreset: string | undefined;
-  /** How the titles rise. */
-  tagline: TaglineSettings;
-  /** How the videos move and cast their shadows. */
-  reveal: RevealSettings;
-  /** The springs the details trail the scroll on. */
-  spring: SpringSettings;
-  /** Whether the titles blend with what's behind them, or are plain white. */
-  titleBlend: boolean;
-  /** How far the projects' years move for each pixel the page scrolls. */
-  yearsRate: number;
-  /** How the projects' years blend with what's behind them. */
-  yearsBlend: YearsBlend;
-  /** How opaque the projects' years are, 0 to 1. */
-  yearsOpacity: number;
-  /** How wide the focused year grows, as a percentage of the window's. */
-  yearsWidth: number;
-  /** How the focused year grows and shrinks, and the others part. */
-  yearsEasing: EasingName;
-  /** How long the focused year takes to grow or shrink, in seconds. */
-  yearsDuration: number;
-}
-
-/** How far the projects' years move for each pixel scrolled, by default. */
-const DEFAULT_YEARS_RATE = 0.05;
 
 /** The blend modes to try for the projects' years, the first by default. */
 const YEARS_BLENDS = [
@@ -57,6 +30,59 @@ const YEARS_BLENDS = [
 
 type YearsBlend = (typeof YEARS_BLENDS)[number];
 
+/** How the projects' years look and move (see `ProjectYears`). */
+export interface YearsSettings {
+  /** How far they move for each pixel the page scrolls. */
+  rate: number;
+  /** How they blend with what's behind them. */
+  blend: YearsBlend;
+  /** How opaque they are, 0 to 1. */
+  opacity: number;
+  /** How wide the focused year grows, as a percentage of the window's. */
+  width: number;
+  /** How the focused year grows and shrinks, and the others part. */
+  easing: EasingName;
+  /** How long the focused year takes to grow or shrink, in seconds. */
+  duration: number;
+}
+
+const DEFAULT_YEARS: YearsSettings = {
+  rate: 0.05,
+  blend: YEARS_BLENDS[0],
+  opacity: 0.1,
+  width: 45,
+  easing: "easeInOutExpo",
+  duration: 0.7,
+};
+
+interface Settings {
+  /** The intro preset's name, so a title can rise afresh when it changes. */
+  introPreset: string | undefined;
+  /** How the titles rise. */
+  tagline: TaglineSettings;
+  /** How the videos move and cast their shadows. */
+  reveal: RevealSettings;
+  /** The springs the details trail the scroll on. */
+  spring: SpringSettings;
+  /** Whether the titles blend with what's behind them, or are plain white. */
+  titleBlend: boolean;
+  /** How the projects' years look and move. */
+  years: YearsSettings;
+}
+
+/**
+ * What a preset of this panel keeps: the names of the intro and reveal
+ * presets chosen, so it follows changes to them, and the rest of the
+ * panel's settings.
+ */
+interface ProjectsSnapshot {
+  intro: string | undefined;
+  reveal: string | undefined;
+  spring: SpringSettings;
+  titleBlend: boolean;
+  years: YearsSettings;
+}
+
 const SettingsContext = React.createContext<Settings | null>(null);
 
 /**
@@ -64,40 +90,61 @@ const SettingsContext = React.createContext<Settings | null>(null);
  * and reveal presets, the default spring and blended titles, until changed
  * in the settings panel this renders, which also has No JS to show the
  * page as it is without JavaScript. One per page, around its projects.
- * With `years`, the panel also sets how fast the projects' years move,
- * how they blend, how opaque they are, and how wide the focused one
- * grows, how and for how long.
+ * With `years`, the panel also sets how the projects' years look and move.
+ * With `presets`, the dev-only route that stores them, the panel saves and
+ * loads presets of all its settings, and loads the first on mount.
  */
 export function ProjectSettings({
-  years,
+  years: showYears,
+  presets,
   children,
 }: {
   years?: boolean;
+  presets?: string;
   children: React.ReactNode;
 }) {
-  const [preset, setPreset] = React.useState(INTRO_PRESETS[0]);
-  const [revealPreset, setRevealPreset] = React.useState(REVEAL_PRESETS[0]);
+  // The intro and reveal presets by name, looked up each render, so
+  // changes to them show here as soon as their JSON reloads. Undefined
+  // while the other prototype has no presets.
+  const [introName, setIntroName] = React.useState<string | undefined>(
+    INTRO_PRESETS[0]?.name,
+  );
+  const [revealName, setRevealName] = React.useState<string | undefined>(
+    REVEAL_PRESETS[0]?.name,
+  );
+  const preset = byName(INTRO_PRESETS, introName);
+  const revealPreset = byName(REVEAL_PRESETS, revealName);
   const [spring, setSpring] = React.useState(DEFAULT_SPRING);
   const [titleBlend, setTitleBlend] = React.useState(true);
-  const [yearsRate, setYearsRate] = React.useState(DEFAULT_YEARS_RATE);
-  const [yearsBlend, setYearsBlend] = React.useState<YearsBlend>(
-    YEARS_BLENDS[0],
-  );
-  const [yearsOpacity, setYearsOpacity] = React.useState(0.1);
-  const [yearsWidth, setYearsWidth] = React.useState(45);
-  const [yearsEasing, setYearsEasing] =
-    React.useState<EasingName>("easeInOutExpo");
-  const [yearsDuration, setYearsDuration] = React.useState(0.7);
+  const [years, setYears] = React.useState(DEFAULT_YEARS);
   const { jsOff } = useEnhanced();
   const updateSpring = (changes: Partial<SpringSettings>) =>
     setSpring({ ...spring, ...changes });
+  const updateYears = (changes: Partial<YearsSettings>) =>
+    setYears({ ...years, ...changes });
+
+  const snapshot: ProjectsSnapshot = {
+    intro: preset?.name,
+    reveal: revealPreset?.name,
+    spring,
+    titleBlend,
+    years,
+  };
+  // Presets saved before a setting existed lack it, so fall back to the
+  // defaults.
+  const loadSnapshot = (saved: ProjectsSnapshot) => {
+    setIntroName(saved.intro);
+    setRevealName(saved.reveal);
+    setSpring({ ...DEFAULT_SPRING, ...saved.spring });
+    setTitleBlend(saved.titleBlend ?? true);
+    setYears({ ...DEFAULT_YEARS, ...saved.years });
+  };
 
   const settings = React.useMemo<Settings>(
     () => ({
       introPreset: preset?.name,
       tagline: { ...DEFAULT_TAGLINE, ...preset?.tagline },
-      // Presets saved before a setting existed lack it, so fall back to the
-      // defaults, as the reveal prototype does when loading one.
+      // As the reveal prototype does when loading one.
       reveal: {
         ...DEFAULT_SETTINGS,
         ...revealPreset,
@@ -105,31 +152,22 @@ export function ProjectSettings({
       },
       spring,
       titleBlend,
-      yearsRate,
-      yearsBlend,
-      yearsOpacity,
-      yearsWidth,
-      yearsEasing,
-      yearsDuration,
+      years,
     }),
-    [
-      preset,
-      revealPreset,
-      spring,
-      titleBlend,
-      yearsRate,
-      yearsBlend,
-      yearsOpacity,
-      yearsWidth,
-      yearsEasing,
-      yearsDuration,
-    ],
+    [preset, revealPreset, spring, titleBlend, years],
   );
 
   return (
     <SettingsContext.Provider value={settings}>
       {children}
       <Panel>
+        {presets && (
+          <PresetControls
+            endpoint={presets}
+            settings={snapshot}
+            onLoad={loadSnapshot}
+          />
+        )}
         <NoJsToggle checked={jsOff} />
         <label className={panelStyles.checkbox}>
           <input
@@ -139,44 +177,18 @@ export function ProjectSettings({
           />
           Title blend
         </label>
-        <label className={panelStyles.field}>
-          Intro preset
-          <select
-            value={preset?.name ?? ""}
-            disabled={INTRO_PRESETS.length === 0}
-            onChange={(e) =>
-              setPreset(
-                INTRO_PRESETS.find((p) => p.name === e.target.value) ??
-                  INTRO_PRESETS[0],
-              )
-            }
-          >
-            {INTRO_PRESETS.map((p) => (
-              <option key={p.name} value={p.name}>
-                {p.name}
-              </option>
-            ))}
-          </select>
-        </label>
-        <label className={panelStyles.field}>
-          Reveal preset
-          <select
-            value={revealPreset?.name ?? ""}
-            disabled={REVEAL_PRESETS.length === 0}
-            onChange={(e) =>
-              setRevealPreset(
-                REVEAL_PRESETS.find((p) => p.name === e.target.value) ??
-                  REVEAL_PRESETS[0],
-              )
-            }
-          >
-            {REVEAL_PRESETS.map((p) => (
-              <option key={p.name} value={p.name}>
-                {p.name}
-              </option>
-            ))}
-          </select>
-        </label>
+        <PresetSelect
+          label="Intro preset"
+          presets={INTRO_PRESETS}
+          value={preset?.name}
+          onChange={setIntroName}
+        />
+        <PresetSelect
+          label="Reveal preset"
+          presets={REVEAL_PRESETS}
+          value={revealPreset?.name}
+          onChange={setRevealName}
+        />
         <PanelSection title="Detail spring" defaultOpen>
           <Range
             label="Stiffness"
@@ -197,54 +209,56 @@ export function ProjectSettings({
             onChange={(dampingRatio) => updateSpring({ dampingRatio })}
           />
         </PanelSection>
-        {years && (
+        {showYears && (
           <PanelSection title="Years" defaultOpen>
             <Range
               label="Rate"
               unit="times"
-              value={yearsRate}
+              value={years.rate}
               min={0}
               max={0.3}
               step={0.005}
-              onChange={setYearsRate}
+              onChange={(rate) => updateYears({ rate })}
             />
             <Range
               label="Opacity"
               unit="fraction"
-              value={yearsOpacity}
+              value={years.opacity}
               min={0}
               max={1}
               step={0.01}
-              onChange={setYearsOpacity}
+              onChange={(opacity) => updateYears({ opacity })}
             />
             <Range
               label="Focused width"
               unit="percent"
-              value={yearsWidth}
+              value={years.width}
               min={5}
               max={100}
               step={1}
-              onChange={setYearsWidth}
+              onChange={(width) => updateYears({ width })}
             />
             <EasingSelect
               label="Easing"
-              value={yearsEasing}
-              onChange={setYearsEasing}
+              value={years.easing}
+              onChange={(easing) => updateYears({ easing })}
             />
             <Range
               label="Duration"
               unit="seconds"
-              value={yearsDuration}
+              value={years.duration}
               min={0}
               max={3}
               step={0.05}
-              onChange={setYearsDuration}
+              onChange={(duration) => updateYears({ duration })}
             />
             <label className={panelStyles.field}>
               Blend
               <select
-                value={yearsBlend}
-                onChange={(e) => setYearsBlend(e.target.value as YearsBlend)}
+                value={years.blend}
+                onChange={(e) =>
+                  updateYears({ blend: e.target.value as YearsBlend })
+                }
               >
                 {YEARS_BLENDS.map((blend) => (
                   <option key={blend} value={blend}>
@@ -257,6 +271,41 @@ export function ProjectSettings({
         )}
       </Panel>
     </SettingsContext.Provider>
+  );
+}
+
+/** The preset named `name`, or the first if none is. */
+function byName<T extends { name: string }>(presets: T[], name?: string) {
+  return presets.find((p) => p.name === name) ?? presets[0];
+}
+
+/** A picker for one of another prototype's presets, by name. */
+function PresetSelect({
+  label,
+  presets,
+  value,
+  onChange,
+}: {
+  label: string;
+  presets: { name: string }[];
+  value: string | undefined;
+  onChange: (name: string) => void;
+}) {
+  return (
+    <label className={panelStyles.field}>
+      {label}
+      <select
+        value={value ?? ""}
+        disabled={presets.length === 0}
+        onChange={(e) => onChange(e.target.value)}
+      >
+        {presets.map((p) => (
+          <option key={p.name} value={p.name}>
+            {p.name}
+          </option>
+        ))}
+      </select>
+    </label>
   );
 }
 

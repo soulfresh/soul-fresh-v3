@@ -1,0 +1,20 @@
+[
+  {
+    "intro": "Fast",
+    "reveal": "Simpler",
+    "spring": {
+      "stiffness": 400,
+      "dampingRatio": 1.5
+    },
+    "titleBlend": true,
+    "years": {
+      "rate": 0.05,
+      "blend": "overlay",
+      "opacity": 0.1,
+      "width": 45,
+      "easing": "easeInOutExpo",
+      "duration": 0.7
+    },
+    "name": "Default"
+  }
+]

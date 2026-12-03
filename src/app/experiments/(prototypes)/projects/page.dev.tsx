@@ -36,7 +36,7 @@ export default function ProjectsExperiment() {
     <div className={styles.page}>
       <BackgroundGradient count={visibleProjects.length} />
       <FullWindowDrawing />
-      <ProjectSettings years>
+      <ProjectSettings years presets="/experiments/projects/presets">
         <ProjectYears projects={projectYears} />
         <main className={styles.projects}>
           <h1 className={styles.heading}>Projects</h1>

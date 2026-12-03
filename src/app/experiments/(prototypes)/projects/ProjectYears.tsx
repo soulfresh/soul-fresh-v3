@@ -13,7 +13,7 @@ import styles from "./projects.module.scss";
 /**
  * The projects' years, oldest first, each once, in a layer fixed behind
  * the projects. As the page scrolls down the years drift down, the other
- * way to the projects and a fraction as far (`yearsRate` in the
+ * way to the projects and a fraction as far (`years.rate` in the
  * `ProjectSettings` it must be inside), so they seem to pass
  * behind them. They're centred on the window halfway down the page. The
  * year of the project crossing the middle of the window grows, and the
@@ -36,12 +36,7 @@ export function ProjectYears({
 }) {
   const { enhanced } = useEnhanced();
   const {
-    yearsRate: rate,
-    yearsBlend,
-    yearsOpacity,
-    yearsWidth,
-    yearsEasing,
-    yearsDuration,
+    years: { rate, blend, opacity, width, easing, duration },
   } = useProjectSettings();
   const layerRef = React.useRef<HTMLDivElement>(null);
   const listRef = React.useRef<HTMLOListElement>(null);
@@ -125,11 +120,11 @@ export function ProjectYears({
 
   if (!enhanced) return null;
   const focus = focused ? years.indexOf(focused) : -1;
-  // How many times larger the focused year is, to be `yearsWidth` percent
+  // How many times larger the focused year is, to be `width` percent
   // of the window wide; 1 until measured.
   const scale =
     focus >= 0 && sizes?.years[focus]
-      ? ((yearsWidth / 100) * sizes.window) / sizes.years[focus]
+      ? ((width / 100) * sizes.window) / sizes.years[focus]
       : 1;
 
   return (
@@ -138,11 +133,11 @@ export function ProjectYears({
       className={styles.years}
       style={
         {
-          mixBlendMode: yearsBlend,
-          "--years-opacity": yearsOpacity,
+          mixBlendMode: blend,
+          "--years-opacity": opacity,
           "--years-scale": scale,
-          "--years-easing": cssEasing(yearsEasing),
-          "--years-duration": `${yearsDuration}s`,
+          "--years-easing": cssEasing(easing),
+          "--years-duration": `${duration}s`,
         } as React.CSSProperties
       }
       aria-hidden="true"

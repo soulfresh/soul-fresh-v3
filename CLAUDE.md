@@ -78,8 +78,10 @@ brought into line (see `docs/superpowers/specs/`):
   prototypes have them (`usePresets`/`PresetControls` in
   `src/app/experiments/`, stored through a dev-only route into the
   prototype's `presets.json`), and their responsive counterparts read that
-  JSON directly. Other experiments keep settled values as an exported
-  constant.
+  JSON directly. The projects prototype has them too, through the
+  `presets` prop of `ProjectSettings`; they refer to intro and reveal
+  presets by name, so they follow changes to them. Other experiments keep
+  settled values as an exported constant.
 
 ## Working here
 
