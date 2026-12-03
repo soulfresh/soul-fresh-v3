@@ -2,10 +2,10 @@ import type { PhaseSettings } from "./PhaseControls";
 import type { TaglineSettings } from "./taglineMotion";
 
 /**
- * Everything the intro's settings panel controls, except the background
+ * Everything the home prototype's presets keep, except the background
  * drawing, whose order is shuffled on every load.
  */
-export interface IntroSettings {
+export interface HomeSettings {
   /** The saved logo's id. */
   logo: string;
   entrance: PhaseSettings;
@@ -23,6 +23,6 @@ export interface IntroSettings {
   difference: boolean;
 }
 
-export interface IntroPreset extends IntroSettings {
+export interface HomePreset extends HomeSettings {
   name: string;
 }

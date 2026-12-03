@@ -11,7 +11,7 @@ import panelStyles from "../../panel.module.scss";
 import { PanelSection } from "../../PanelSection";
 import { PresetControls } from "../../PresetControls";
 import { Range } from "../../Range";
-import { PRESETS as INTRO_PRESETS } from "../home/presets";
+import { PRESETS as HOME_PRESETS } from "../home/presets";
 import { DEFAULT_TAGLINE, type TaglineSettings } from "../home/taglineMotion";
 import { DEFAULT_SETTINGS, type RevealSettings } from "../reveal/settings";
 
@@ -63,8 +63,8 @@ const DEFAULT_YEARS: YearsSettings = {
 };
 
 interface Settings {
-  /** The intro preset's name, so a title can rise afresh when it changes. */
-  introPreset: string | undefined;
+  /** The home preset's name, so a title can rise afresh when it changes. */
+  homePreset: string | undefined;
   /** How the titles rise. */
   tagline: TaglineSettings;
   /** How the videos move and cast their shadows. */
@@ -78,12 +78,12 @@ interface Settings {
 }
 
 /**
- * What a preset of this panel keeps: the names of the intro and reveal
+ * What a preset of this panel keeps: the names of the home and reveal
  * presets chosen, so it follows changes to them, and the rest of the
  * panel's settings.
  */
 interface ProjectsSnapshot {
-  intro: string | undefined;
+  home: string | undefined;
   reveal: string | undefined;
   spring: SpringSettings;
   titleBlend: boolean;
@@ -93,7 +93,7 @@ interface ProjectsSnapshot {
 const SettingsContext = React.createContext<Settings | null>(null);
 
 /**
- * The settings every `Project` in `children` moves with: the first intro
+ * The settings every `Project` in `children` moves with: the first home
  * and reveal presets, the default spring and blended titles, until changed
  * in the settings panel this renders, which also has No JS to show the
  * page as it is without JavaScript. One per page, around its projects.
@@ -110,16 +110,16 @@ export function ProjectSettings({
   presets?: string;
   children: React.ReactNode;
 }) {
-  // The intro and reveal presets by name, looked up each render, so
+  // The home and reveal presets by name, looked up each render, so
   // changes to them show here as soon as their JSON reloads. Undefined
   // while the other prototype has no presets.
-  const [introName, setIntroName] = React.useState<string | undefined>(
-    INTRO_PRESETS[0]?.name,
+  const [homeName, setHomeName] = React.useState<string | undefined>(
+    HOME_PRESETS[0]?.name,
   );
   const [revealName, setRevealName] = React.useState<string | undefined>(
     REVEAL_PRESETS[0]?.name,
   );
-  const preset = byName(INTRO_PRESETS, introName);
+  const preset = byName(HOME_PRESETS, homeName);
   const revealPreset = byName(REVEAL_PRESETS, revealName);
   const [spring, setSpring] = React.useState(DEFAULT_SPRING);
   const [titleBlend, setTitleBlend] = React.useState(true);
@@ -131,7 +131,7 @@ export function ProjectSettings({
     setYears({ ...years, ...changes });
 
   const snapshot: ProjectsSnapshot = {
-    intro: preset?.name,
+    home: preset?.name,
     reveal: revealPreset?.name,
     spring,
     titleBlend,
@@ -140,7 +140,7 @@ export function ProjectSettings({
   // Presets saved before a setting existed lack it, so fall back to the
   // defaults.
   const loadSnapshot = (saved: ProjectsSnapshot) => {
-    setIntroName(saved.intro);
+    setHomeName(saved.home);
     setRevealName(saved.reveal);
     setSpring({ ...DEFAULT_SPRING, ...saved.spring });
     setTitleBlend(saved.titleBlend ?? true);
@@ -149,7 +149,7 @@ export function ProjectSettings({
 
   const settings = React.useMemo<Settings>(
     () => ({
-      introPreset: preset?.name,
+      homePreset: preset?.name,
       tagline: { ...DEFAULT_TAGLINE, ...preset?.tagline },
       // As the reveal prototype does when loading one.
       reveal: {
@@ -185,10 +185,10 @@ export function ProjectSettings({
           Title blend
         </label>
         <PresetSelect
-          label="Intro preset"
-          presets={INTRO_PRESETS}
+          label="Home preset"
+          presets={HOME_PRESETS}
           value={preset?.name}
-          onChange={setIntroName}
+          onChange={setHomeName}
         />
         <PresetSelect
           label="Reveal preset"

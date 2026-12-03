@@ -79,12 +79,12 @@ line (see `docs/superpowers/specs/`):
   `src/app/experiments/`, stored through a dev-only route into the
   prototype's `presets.json`); the server page reads that JSON directly,
   and the reveal's responsive counterpart, the projects prototype, reads
-  the reveal's. Home's presets (the "intro" settings: logo, entrance,
-  corner and tagline) store lengths as rem numbers, which the page outputs
-  as custom properties. The projects prototype has presets too,
-  through the `presets` prop of `ProjectSettings`; they refer to intro and
-  reveal presets by name, so they follow changes to them. Other experiments
-  keep settled values as an exported constant.
+  the reveal's. Home's presets (logo, entrance, corner and tagline) store
+  lengths as rem numbers, which the page outputs as custom properties. The
+  projects prototype has presets too, through the `presets` prop of
+  `ProjectSettings`; they refer to home and reveal presets by name, so they
+  follow changes to them. Other experiments keep settled values as an
+  exported constant.
 
 ## Working here
 

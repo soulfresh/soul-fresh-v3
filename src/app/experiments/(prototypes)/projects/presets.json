@@ -1,6 +1,6 @@
 [
   {
-    "intro": "Fast",
+    "home": "Fast",
     "reveal": "Simpler",
     "spring": {
       "stiffness": 400,
@@ -18,7 +18,7 @@
     "name": "Default"
   },
   {
-    "intro": "Fast",
+    "home": "Fast",
     "reveal": "Simpler",
     "spring": {
       "stiffness": 400,
@@ -38,7 +38,7 @@
     "name": "Blocky"
   },
   {
-    "intro": "Fast",
+    "home": "Fast",
     "reveal": "Simpler",
     "spring": {
       "stiffness": 400,
@@ -58,7 +58,7 @@
     "name": "Bold"
   },
   {
-    "intro": "Fast",
+    "home": "Fast",
     "reveal": "Simpler",
     "spring": {
       "stiffness": 400,
@@ -77,7 +77,7 @@
     "name": "Tall"
   },
   {
-    "intro": "Fast",
+    "home": "Fast",
     "reveal": "Simpler",
     "spring": {
       "stiffness": 400,
@@ -97,7 +97,7 @@
     "name": "Bungee"
   },
   {
-    "intro": "Fast",
+    "home": "Fast",
     "reveal": "Simpler",
     "spring": {
       "stiffness": 400,
@@ -117,7 +117,7 @@
     "name": "Graphic"
   },
   {
-    "intro": "Fast",
+    "home": "Fast",
     "reveal": "Simpler",
     "spring": {
       "stiffness": 400,

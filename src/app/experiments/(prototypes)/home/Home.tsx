@@ -17,7 +17,7 @@ import { HeroLogo } from "./HeroLogo";
 import { LogoMark } from "./LogoMark";
 import { PhaseControls, phaseSeconds } from "./PhaseControls";
 import { PRESETS } from "./presets";
-import type { IntroSettings } from "./settings";
+import type { HomeSettings } from "./settings";
 import { Tagline, TaglineMotionControls } from "./Tagline";
 import { DEFAULT_TAGLINE } from "./taglineMotion";
 import {
@@ -41,7 +41,7 @@ const rem = (n: number) => `${n}rem`;
  * it, so it falls back to the default. The preset's name comes along, and
  * saving replaces it.
  */
-function presetSettings(preset: IntroSettings): IntroSettings {
+function presetSettings(preset: HomeSettings): HomeSettings {
   return { ...preset, tagline: { ...DEFAULT_TAGLINE, ...preset.tagline } };
 }
 
@@ -61,7 +61,7 @@ export function Home() {
   const [settings, setSettings] = React.useState(() =>
     presetSettings(PRESETS[0]),
   );
-  const change = (changes: Partial<IntroSettings>) =>
+  const change = (changes: Partial<HomeSettings>) =>
     setSettings((s) => ({ ...s, ...changes }));
   // Counts loads that change the settings and changes of logo, which key
   // the large logo so its entrance starts afresh. The first preset loading
@@ -70,7 +70,7 @@ export function Home() {
   // Here rather than in the large logo, so the panel can scrub them.
   const entrance = useTimeline(phaseSeconds(settings.entrance));
   const corner = useTimeline(phaseSeconds(settings.corner));
-  const loadPreset = (preset: IntroSettings) => {
+  const loadPreset = (preset: HomeSettings) => {
     const loaded = presetSettings(preset);
     if (JSON.stringify(loaded) === JSON.stringify(settings)) return;
     setSettings(loaded);

@@ -12,8 +12,8 @@ import { useTimeline } from "./useTimeline";
 import { staggerSpan, type WordMotion } from "./WordMotion";
 
 /**
- * The tagline's words and motion, shared by the intro and home prototypes
- * so they lay out and animate it the same way.
+ * The tagline's words and motion. The project titles rise with the same
+ * motion.
  */
 
 export const WORDS = ["Quality,", "Creative", "Software."];
