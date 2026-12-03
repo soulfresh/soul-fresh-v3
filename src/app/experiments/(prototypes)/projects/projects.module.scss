@@ -46,3 +46,70 @@
     display: contents;
   }
 }
+
+// The projects' years (see `ProjectYears`), fixed behind them, down the
+// left, in the font from `yearFonts.ts`, at a size that fits them all on
+// the window. The list is offset by `--years-offset`, set by the script as
+// the page scrolls. Not on small screens, which have enough moving
+// already. Lets clicks through to the drawings. Its blend mode, and the
+// years' opacity, focused scale, easing and duration, are set inline: the
+// blend on this layer rather than the list, since being fixed makes it a
+// stacking context the list could only blend within.
+.years {
+  display: none;
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+
+  @media (min-width: layout.$inset-breakpoint) {
+    @include layout.side-padding;
+
+    display: flex;
+    align-items: center;
+  }
+
+  ol {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    font-size: 5svh;
+    line-height: 1.2;
+    color: black;
+    opacity: var(--years-opacity, 0.1);
+    transform: translateY(var(--years-offset, 0px));
+  }
+
+  // The focused year grows from its left edge, about its middle, and the
+  // years before and after it move out of its way, each by half the height
+  // it gains, so they part like two lists with it between them.
+  // Transforms, not layout, so the list stays where it is and centred.
+  // `--years-scale` is the focused year's, set by the script to make it
+  // the width chosen. Each year is only as wide as its text, so the script
+  // can measure it.
+  li {
+    width: fit-content;
+    --part: calc((var(--years-scale) - 1) * 1lh / 2);
+
+    transform-origin: left center;
+    transition: transform var(--years-duration, 0.6s)
+      var(--years-easing, ease-in-out);
+  }
+
+  .before {
+    transform: translateY(calc(-1 * var(--part)));
+  }
+
+  .after {
+    transform: translateY(var(--part));
+  }
+
+  .focused {
+    transform: scale(var(--years-scale));
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    li {
+      transition: none;
+    }
+  }
+}

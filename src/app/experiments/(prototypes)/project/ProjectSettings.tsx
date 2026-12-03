@@ -2,6 +2,8 @@
 
 import React from "react";
 
+import { EasingSelect } from "../../EasingSelect";
+import type { EasingName } from "../../easings";
 import { NoJsToggle, useEnhanced } from "../../NoJsToggle";
 import { Panel } from "../../Panel";
 import panelStyles from "../../panel.module.scss";
@@ -25,7 +27,35 @@ interface Settings {
   spring: SpringSettings;
   /** Whether the titles blend with what's behind them, or are plain white. */
   titleBlend: boolean;
+  /** How far the projects' years move for each pixel the page scrolls. */
+  yearsRate: number;
+  /** How the projects' years blend with what's behind them. */
+  yearsBlend: YearsBlend;
+  /** How opaque the projects' years are, 0 to 1. */
+  yearsOpacity: number;
+  /** How wide the focused year grows, as a percentage of the window's. */
+  yearsWidth: number;
+  /** How the focused year grows and shrinks, and the others part. */
+  yearsEasing: EasingName;
+  /** How long the focused year takes to grow or shrink, in seconds. */
+  yearsDuration: number;
 }
+
+/** How far the projects' years move for each pixel scrolled, by default. */
+const DEFAULT_YEARS_RATE = 0.05;
+
+/** The blend modes to try for the projects' years, the first by default. */
+const YEARS_BLENDS = [
+  "overlay",
+  "soft-light",
+  "normal",
+  "multiply",
+  "darken",
+  "color-burn",
+  "luminosity",
+] as const;
+
+type YearsBlend = (typeof YEARS_BLENDS)[number];
 
 const SettingsContext = React.createContext<Settings | null>(null);
 
@@ -34,12 +64,30 @@ const SettingsContext = React.createContext<Settings | null>(null);
  * and reveal presets, the default spring and blended titles, until changed
  * in the settings panel this renders, which also has No JS to show the
  * page as it is without JavaScript. One per page, around its projects.
+ * With `years`, the panel also sets how fast the projects' years move,
+ * how they blend, how opaque they are, and how wide the focused one
+ * grows, how and for how long.
  */
-export function ProjectSettings({ children }: { children: React.ReactNode }) {
+export function ProjectSettings({
+  years,
+  children,
+}: {
+  years?: boolean;
+  children: React.ReactNode;
+}) {
   const [preset, setPreset] = React.useState(INTRO_PRESETS[0]);
   const [revealPreset, setRevealPreset] = React.useState(REVEAL_PRESETS[0]);
   const [spring, setSpring] = React.useState(DEFAULT_SPRING);
   const [titleBlend, setTitleBlend] = React.useState(true);
+  const [yearsRate, setYearsRate] = React.useState(DEFAULT_YEARS_RATE);
+  const [yearsBlend, setYearsBlend] = React.useState<YearsBlend>(
+    YEARS_BLENDS[0],
+  );
+  const [yearsOpacity, setYearsOpacity] = React.useState(0.1);
+  const [yearsWidth, setYearsWidth] = React.useState(45);
+  const [yearsEasing, setYearsEasing] =
+    React.useState<EasingName>("easeInOutExpo");
+  const [yearsDuration, setYearsDuration] = React.useState(0.7);
   const { jsOff } = useEnhanced();
   const updateSpring = (changes: Partial<SpringSettings>) =>
     setSpring({ ...spring, ...changes });
@@ -57,8 +105,25 @@ export function ProjectSettings({ children }: { children: React.ReactNode }) {
       },
       spring,
       titleBlend,
+      yearsRate,
+      yearsBlend,
+      yearsOpacity,
+      yearsWidth,
+      yearsEasing,
+      yearsDuration,
     }),
-    [preset, revealPreset, spring, titleBlend],
+    [
+      preset,
+      revealPreset,
+      spring,
+      titleBlend,
+      yearsRate,
+      yearsBlend,
+      yearsOpacity,
+      yearsWidth,
+      yearsEasing,
+      yearsDuration,
+    ],
   );
 
   return (
@@ -132,6 +197,64 @@ export function ProjectSettings({ children }: { children: React.ReactNode }) {
             onChange={(dampingRatio) => updateSpring({ dampingRatio })}
           />
         </PanelSection>
+        {years && (
+          <PanelSection title="Years" defaultOpen>
+            <Range
+              label="Rate"
+              unit="times"
+              value={yearsRate}
+              min={0}
+              max={0.3}
+              step={0.005}
+              onChange={setYearsRate}
+            />
+            <Range
+              label="Opacity"
+              unit="fraction"
+              value={yearsOpacity}
+              min={0}
+              max={1}
+              step={0.01}
+              onChange={setYearsOpacity}
+            />
+            <Range
+              label="Focused width"
+              unit="percent"
+              value={yearsWidth}
+              min={5}
+              max={100}
+              step={1}
+              onChange={setYearsWidth}
+            />
+            <EasingSelect
+              label="Easing"
+              value={yearsEasing}
+              onChange={setYearsEasing}
+            />
+            <Range
+              label="Duration"
+              unit="seconds"
+              value={yearsDuration}
+              min={0}
+              max={3}
+              step={0.05}
+              onChange={setYearsDuration}
+            />
+            <label className={panelStyles.field}>
+              Blend
+              <select
+                value={yearsBlend}
+                onChange={(e) => setYearsBlend(e.target.value as YearsBlend)}
+              >
+                {YEARS_BLENDS.map((blend) => (
+                  <option key={blend} value={blend}>
+                    {blend}
+                  </option>
+                ))}
+              </select>
+            </label>
+          </PanelSection>
+        )}
       </Panel>
     </SettingsContext.Provider>
   );
