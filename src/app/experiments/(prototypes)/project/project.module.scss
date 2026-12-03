@@ -17,9 +17,18 @@ $corner-radius: 5px;
 //
 // `--scroll-spring: on` lets `ScrollSpring` hang the details on a spring,
 // only on larger screens.
+//
+// `DetailsFade` fades the details by where their top is on screen: in
+// once it's `--details-fade-in` above the bottom of the window, and out
+// once it's only `--details-fade-out` below the top, each over
+// `--details-fade-distance` of scroll. Beside the video, the details fade
+// in sooner and only fade out as they leave the top.
 .project {
   // How far the title and details are inset from the left.
   --inset-x: 0px;
+  --details-fade-in: 150px;
+  --details-fade-out: 230px;
+  --details-fade-distance: 150px;
 
   container-type: inline-size;
   display: flex;
@@ -35,6 +44,8 @@ $corner-radius: 5px;
   // reserves that room, so the video and details are centred together.
   @media (min-width: $details-beside) {
     --available: calc(100% - #{$details-gap + $details-width});
+    --details-fade-in: 250px;
+    --details-fade-out: 1px;
 
     margin-inline-end: $details-gap + $details-width;
   }
@@ -106,7 +117,12 @@ $corner-radius: 5px;
 // The details as the current homepage shows them (see
 // `components/projects/project.scss`), in Quicksand. Clickable even where
 // the page lets clicks through to the drawings behind it.
+//
+// Fades in and out as one, by where the details sit in the page, by
+// `--details-lift`, which `DetailsFade` sets on the project (see
+// `.project`); fully opaque without it.
 .projectDetails {
+  opacity: var(--details-lift, 1);
   max-width: 450px;
   pointer-events: auto;
   font-family: $f-thin;
@@ -131,16 +147,6 @@ $corner-radius: 5px;
   // edges, so each overlaps the one above it by a pixel.
   p + p {
     margin-top: -1px;
-  }
-}
-
-// Each group fades in as the video grows, by `--video-lift`, which
-// `VideoMotion` sets on the project. Without it, or below
-// $inset-breakpoint, where the details sit under the video and the fade
-// would hide them before they're legible, the group is fully opaque.
-.group {
-  @media (min-width: $inset-breakpoint) {
-    opacity: var(--video-lift, 1);
   }
 }
 
