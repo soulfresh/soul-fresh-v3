@@ -10,7 +10,9 @@ import { FullWindowDrawing } from "../../FullWindowDrawing";
 import { NoJsToggle, useEnhanced } from "../../NoJsToggle";
 import { Panel } from "../../Panel";
 import panelStyles from "../../panel.module.scss";
+import { PresetControls } from "../../PresetControls";
 import { Range } from "../../Range";
+import type { IntroSettings } from "../intro/settings";
 import { DEFAULT_TAGLINE } from "../intro/taglineMotion";
 
 import { HeroLogo } from "./HeroLogo";
@@ -30,17 +32,41 @@ import styles from "./home.module.scss";
 const DEFAULT_START_HUE = 90;
 
 /**
+ * A preset's settings. Presets saved before a tagline setting existed lack
+ * it, so it falls back to the default. The preset's name comes along, and
+ * saving replaces it.
+ */
+function presetSettings(preset: IntroSettings): IntroSettings {
+  return { ...preset, tagline: { ...DEFAULT_TAGLINE, ...preset.tagline } };
+}
+
+/**
  * The page around a saved logo: the small logo in the fixed header and the
  * large one in the hero, with the tagline under it. The server renders the
  * first preset's logo and the SVG tagline at rest. Once mounted, the large
  * logo plays the preset's entrance and moves into the header logo's place
  * on scroll, the CSS swap between the two logos is turned off, and the
  * tagline's lines rise in with the preset's tagline motion. The
- * settings panel picks the preset, turns the background's hues, switches
- * its drawing, blends the logos and tagline with it or not, and swaps the tagline for a text one to try other fonts.
+ * settings panel loads and saves presets, picks the logo, turns the
+ * background's hues, switches its drawing, blends the logos and tagline
+ * with it or not, and swaps the tagline for a text one to try other fonts.
  */
 export function Home() {
-  const [preset, setPreset] = React.useState(PRESETS[0]);
+  const [settings, setSettings] = React.useState(() =>
+    presetSettings(PRESETS[0]),
+  );
+  const change = (changes: Partial<IntroSettings>) =>
+    setSettings((s) => ({ ...s, ...changes }));
+  // Counts loads that change the settings and changes of logo, which key
+  // the large logo so its entrance starts afresh. The first preset loading
+  // on mount is what the server rendered, so it doesn't replay.
+  const [entrances, setEntrances] = React.useState(0);
+  const loadPreset = (preset: IntroSettings) => {
+    const loaded = presetSettings(preset);
+    if (JSON.stringify(loaded) === JSON.stringify(settings)) return;
+    setSettings(loaded);
+    setEntrances((n) => n + 1);
+  };
   // JavaScript animates the logo and tagline instead of the CSS swapping
   // the logos.
   const { enhanced, jsOff } = useEnhanced();
@@ -56,24 +82,14 @@ export function Home() {
   const [taglineFilter, setTaglineFilter] = React.useState(
     DEFAULT_TAGLINE_FILTER,
   );
-  // The background gradient's first hue; the drawings turn with it. Each
-  // preset has its own, which choosing the preset restores.
-  const [startHue, setStartHue] = React.useState(
-    PRESETS[0].startHue,
-  );
-  const hueOffset = startHue - DEFAULT_START_HUE;
-  // Draw the logos, and the tagline, white with a blend that inverts what's
-  // behind them. Each preset has its own, which choosing it restores.
-  const [logoBlend, setLogoBlend] = React.useState(PRESETS[0].difference);
-  const [taglineBlend, setTaglineBlend] = React.useState(
-    PRESETS[0].tagline.difference,
-  );
+  // The drawings turn with the background gradient's first hue.
+  const hueOffset = settings.startHue - DEFAULT_START_HUE;
   // How many times the background has been switched. The drawing shuffles
   // its own order, so this counts through that.
   const [drawing, setDrawing] = React.useState(0);
   // A preset whose logo is no longer saved falls back to the first logo.
   const logo =
-    logos.logos.find((l) => l.id === preset.logo) ?? logos.logos[0];
+    logos.logos.find((l) => l.id === settings.logo) ?? logos.logos[0];
 
   return (
     <>
@@ -81,7 +97,7 @@ export function Home() {
       <header
         className={styles.header}
         data-enhanced={enhanced || undefined}
-        data-blend={logoBlend || undefined}
+        data-blend={settings.difference || undefined}
         inert={enhanced && !inCorner}
       >
         {/* The home link, here pointing at this page as "/" will on the
@@ -101,8 +117,8 @@ export function Home() {
       </header>
       <main
         className={styles.home}
-        data-logo-blend={logoBlend || undefined}
-        data-tagline-blend={taglineBlend || undefined}
+        data-logo-blend={settings.difference || undefined}
+        data-tagline-blend={settings.tagline.difference || undefined}
       >
         <BackgroundGradient
           count={visibleProjects.length}
@@ -111,12 +127,11 @@ export function Home() {
         {/* Decorative and random, so it renders nothing until mounted. */}
         <FullWindowDrawing index={drawing} hueOffset={hueOffset} />
         <section className={styles.hero}>
-          {/* Keyed by preset, so choosing one starts its entrance afresh. */}
           <HeroLogo
-            key={preset.name}
+            key={entrances}
             logo={logo}
-            entrance={preset.entrance}
-            corner={preset.corner}
+            entrance={settings.entrance}
+            corner={settings.corner}
             enhanced={enhanced}
             cornerRef={cornerRef}
             onCornerChange={setInCorner}
@@ -128,7 +143,7 @@ export function Home() {
             <TextTagline font={taglineFont} className={styles.tagline} />
           ) : (
             <Tagline
-              settings={{ ...DEFAULT_TAGLINE, ...preset.tagline }}
+              settings={settings.tagline}
               enhanced={enhanced}
               className={styles.tagline}
             />
@@ -138,22 +153,23 @@ export function Home() {
 
       <Panel>
         <NoJsToggle checked={jsOff} />
+        <PresetControls
+          endpoint="/experiments/home/presets"
+          settings={settings}
+          onLoad={loadPreset}
+        />
         <label className={panelStyles.field}>
-          Preset
+          Logo
           <select
-            value={preset.name}
+            value={logo.id}
             onChange={(e) => {
-              const chosen =
-                PRESETS.find((p) => p.name === e.target.value) ?? PRESETS[0];
-              setPreset(chosen);
-              setStartHue(chosen.startHue);
-              setLogoBlend(chosen.difference);
-              setTaglineBlend(chosen.tagline.difference);
+              change({ logo: e.target.value });
+              setEntrances((n) => n + 1);
             }}
           >
-            {PRESETS.map((p) => (
-              <option key={p.name} value={p.name}>
-                {p.name}
+            {logos.logos.map((l) => (
+              <option key={l.id} value={l.id}>
+                {l.words.soul.fontKey} + {l.words.fresh.fontKey}
               </option>
             ))}
           </select>
@@ -169,27 +185,31 @@ export function Home() {
         <label className={panelStyles.checkbox}>
           <input
             type="checkbox"
-            checked={logoBlend}
-            onChange={(e) => setLogoBlend(e.target.checked)}
+            checked={settings.difference}
+            onChange={(e) => change({ difference: e.target.checked })}
           />
           Logo difference blend
         </label>
         <label className={panelStyles.checkbox}>
           <input
             type="checkbox"
-            checked={taglineBlend}
-            onChange={(e) => setTaglineBlend(e.target.checked)}
+            checked={settings.tagline.difference}
+            onChange={(e) =>
+              change({
+                tagline: { ...settings.tagline, difference: e.target.checked },
+              })
+            }
           />
           Tagline difference blend
         </label>
         <Range
           label="Starting hue"
           unit="degrees"
-          value={startHue}
+          value={settings.startHue}
           min={0}
           max={359}
           step={1}
-          onChange={setStartHue}
+          onChange={(startHue) => change({ startHue })}
         />
         <button type="button" onClick={() => setDrawing((d) => d + 1)}>
           Switch background

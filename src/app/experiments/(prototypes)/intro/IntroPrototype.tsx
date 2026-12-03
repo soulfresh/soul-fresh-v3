@@ -267,7 +267,7 @@ export function IntroPrototype() {
 
       <Panel>
         <PresetControls
-          endpoint="/experiments/intro/presets"
+          endpoint="/experiments/home/presets"
           settings={settings}
           onLoad={loadPreset}
         />

@@ -20,7 +20,7 @@ export default function HomeExperiment() {
     );
   }
   if (PRESETS.length === 0) {
-    return <p>No intro presets. Save one in the intro prototype.</p>;
+    return <p>No presets. Save one in the settings panel.</p>;
   }
 
   return <Home />;
