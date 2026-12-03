@@ -52,6 +52,19 @@
   padding-bottom: px($s-m);
   font-size: $f-l;
   font-weight: $f-light;
+  line-height: 1.5;
+}
+
+// White behind the intro's, bio's and lists' letters only, like the project
+// details' labels, so each line's background ends with it and the right
+// edge is ragged. Inline, so it wraps with the text; cloned, so every line
+// gets the padding at both ends. Its padding reaches a little past the line
+// height, so the lines' backgrounds overlap rather than leave stripes.
+.highlight {
+  padding: 0.2em 0.6em;
+  background: #fff;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
 }
 
 // Big, faint and tilted, in the links' color, out of the flow so it hangs
@@ -75,25 +88,18 @@
   font-size: $f-ll;
 }
 
-// Each list a line of its own: the label bold, then the items.
+// Each list a paragraph of its own: the label bold, then the items. Grey
+// rather than faded, so their white background stays solid.
 .lists {
-  margin: 0 0 px($s-l);
+  // More room above the links than between the lists.
+  margin-bottom: px($s-xl);
   font-size: 0.9em;
   font-style: italic;
-  opacity: 0.7;
+  line-height: 1.5;
+  color: #4d4d4d;
 
-  div {
+  p {
     margin-bottom: px($s-l);
-  }
-
-  dt {
-    display: inline;
-    font-weight: bold;
-  }
-
-  dd {
-    display: inline;
-    margin: 0;
   }
 }
 

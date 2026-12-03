@@ -63,19 +63,25 @@ export function About({
       <div className={styles.bio}>
         <p className={styles.hello}>Hello,</p>
         <p className={styles.intro}>
-          I&apos;m Marc. I&apos;m a Front-End and Full-Stack developer with{" "}
-          {years}+ years of development, team leadership and product
-          management experience.
+          <span className={styles.highlight}>
+            I&apos;m Marc. I&apos;m a Front-End and Full-Stack developer
+            with {years}+ years of development, team leadership and product
+            management experience.
+          </span>
         </p>
-        <p>{bio}</p>
+        <p>
+          <span className={styles.highlight}>{bio}</span>
+        </p>
       </div>
-      <dl className={styles.lists}>
+      <div className={styles.lists}>
         {LISTS.map(({ label, items }) => (
-          <div key={label}>
-            <dt>{label}:</dt> <dd>{items.join(", ")}</dd>
-          </div>
+          <p key={label}>
+            <span className={styles.highlight}>
+              <strong>{label}:</strong> {items.join(", ")}
+            </span>
+          </p>
         ))}
-      </dl>
+      </div>
       <p className={styles.social}>
         {github && (
           <a href={github} target="_blank" rel="noopener noreferrer">
