@@ -114,12 +114,15 @@
   }
 }
 
+// The links and the email address in a row, which wraps on phones.
 .social {
   display: flex;
+  flex-wrap: wrap;
   gap: px($s-m);
   align-items: center;
 
-  a {
+  a,
+  .copy {
     --link-color: var(--about-color, currentColor);
 
     display: block;
@@ -141,6 +144,52 @@
         transition-duration: $t-s;
       }
     }
+  }
+}
+
+// Holds "Copied" above the address.
+.email {
+  position: relative;
+  margin-left: px($s-l);
+}
+
+// A plain button: just the address's outline, at the bio's size.
+.copy {
+  padding: 0;
+  border: 0;
+  background: none;
+  font-size: $f-l;
+  cursor: pointer;
+
+  svg {
+    display: block;
+    height: auto;
+    fill: currentColor;
+  }
+}
+
+// A small dark label above the address while it's copied, fading in and out.
+.copied {
+  position: absolute;
+  bottom: 100%;
+  left: 50%;
+  margin-bottom: 0.5em;
+  padding: px($s-s) px($s-m);
+  translate: -50% 0;
+  background: #111;
+  color: #fff;
+  font-family: $f-thin;
+  font-size: $f-s;
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+
+  &[data-shown] {
+    opacity: 1;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    transition: opacity $t-s * 2;
   }
 }
 

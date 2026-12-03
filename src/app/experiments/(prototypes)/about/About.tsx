@@ -8,11 +8,16 @@ import { PRESETS } from "../header/presets";
 import type { TaglineSettings } from "../header/taglineMotion";
 
 import { AboutTitle } from "./AboutTitle";
+import { EmailCopy } from "./EmailCopy";
+import { layoutEmail } from "./emailLayout";
 import { YearsSince } from "./YearsSince";
 
 import styles from "./about.module.scss";
 
 const TITLE = "Hi";
+
+// The email address's domain; `data.about.contact` is its user.
+const DOMAIN = "soul-fresh.com";
 
 // The year Marc started developing, for the years of experience.
 const START_YEAR = 2002;
@@ -38,7 +43,8 @@ export interface AboutProps {
  * them (`components/experience/Experience.jsx`), without its "Me" title,
  * under a "Hi" title that rises like the tagline (see `AboutTitle`):
  * a big, faint, tilted "Hello," in the links' color, the introduction, the
- * bio, the skill lists and links to GitHub and LinkedIn. The icons are
+ * bio, the skill lists, links to GitHub and LinkedIn and the email
+ * address, drawn so scrapers can't read it, which copies when clicked. The icons are
  * inline SVG, so it needs no icon font. Server rendered, apart from the
  * title's rise and the years of experience, which count to the year the
  * page was built and, once hydrated, to the current year (`YearsSince`).
@@ -48,7 +54,7 @@ export function About({
   motion = presetSettings(PRESETS[0]).tagline,
   className,
 }: AboutProps) {
-  const { bio, github, linkedin } = data.about;
+  const { bio, contact, github, linkedin } = data.about;
 
   return (
     <div
@@ -101,6 +107,11 @@ export function About({
             </span>
           </a>
         )}
+        <EmailCopy
+          user={contact}
+          domain={DOMAIN}
+          outline={layoutEmail(`${contact}@${DOMAIN}`)}
+        />
       </p>
     </div>
   );
