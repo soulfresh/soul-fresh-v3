@@ -2,9 +2,8 @@
 
 import React from "react";
 
-import { calSans400, layoutText } from "@/fonts";
-
 import { SHRINK } from "../../MorphingRect";
+import { parseGlyphs, type TitleLayout } from "../header/pathGlyphs";
 import { useRisingLine, type TaglineSettings } from "../header/taglineMotion";
 import type { Point } from "../morph/morph";
 import { OUT_SCALE } from "../reveal/revealMotion";
@@ -12,16 +11,8 @@ import { toPathData } from "../stretch/stretch";
 
 import styles from "./project.module.scss";
 
-const FONT = calSans400;
-// Layout units per em. Paths are rounded to 0.01 units, so this keeps the
-// outlines precise.
+// Layout units per em, as `layoutTitle` lays it out.
 const EM = 100;
-// The box runs from the cap height to the descender, so every title is the
-// same height and the stretch has the same room whatever the letters.
-// Font data is y down, so the descender is below the baseline already.
-const TOP = (FONT.capHeight / FONT.unitsPerEm) * EM;
-const BOTTOM = (FONT.descender / FONT.unitsPerEm) * EM;
-const HEIGHT = TOP + BOTTOM;
 // Space between the title and the video, in ems of the title's size.
 const GAP = 0.25;
 // How much of the video must be in view before the title rises.
@@ -31,10 +22,11 @@ const VIDEO_IN_VIEW = 0.8;
 const FIT = 0.9;
 
 /**
- * A project's name as a heading, drawn as Cal Sans letter paths. The SVG
- * is sized in ems, so it scales with the font size the heading sets, and
- * shrinks to fit a narrower container. The name is in the heading as hidden
- * text, so assistive tech, search and translation read it as text.
+ * A project's name as a heading under the list's "Projects", drawn as Cal
+ * Sans letter paths. The SVG is sized in ems, so it scales with the font
+ * size the heading sets, and shrinks to fit a narrower container. The name
+ * is in the heading as hidden text, so assistive tech, search and
+ * translation read it as text.
  *
  * The heading's box covers the title and the video below it, which paints
  * over it (see the CSS). Without JavaScript, or with reduced motion, the
@@ -49,22 +41,26 @@ const FIT = 0.9;
  */
 export function ProjectTitle({
   name,
+  layout,
   videoId,
   motion,
   enhanced,
   className,
 }: {
   name: string;
+  /** The name's letters, laid out on the server (`layoutTitle`). */
+  layout: TitleLayout;
   videoId: string;
   /** The rise; its size and position are ignored. */
   motion: TaglineSettings;
   enhanced: boolean;
   className?: string;
 }) {
-  const { glyphs, width } = React.useMemo(() => {
-    const laid = layoutText(FONT, name, { size: EM });
-    return { glyphs: laid.glyphs, width: Math.round(laid.width * 100) / 100 };
-  }, [name]);
+  const glyphs = React.useMemo(() => parseGlyphs(layout.glyphs), [layout]);
+  // The box runs from the cap height to the descender, so every title is
+  // the same height and the stretch has the same room whatever the letters.
+  const { width, top, bottom } = layout;
+  const height = top + bottom;
   // Only read once enhanced, which is never on the server.
   const rises = enhanced && !reducedMotion();
   // The video is the title's sibling's, so find it by id. Declared before
@@ -80,9 +76,9 @@ export function ProjectTitle({
   const svgRef = React.useRef<SVGSVGElement>(null);
   const [path, setPath] = React.useState<WaitPath>({
     angle: 270,
-    distance: HEIGHT,
+    distance: height,
     shrink: 1,
-    at: [width / 2, HEIGHT / 2 - TOP],
+    at: [width / 2, height / 2 - top],
   });
   React.useEffect(() => {
     const box = boxRef.current;
@@ -90,7 +86,7 @@ export function ProjectTitle({
     const video = document.getElementById(videoId);
     if (!rises || !box || !svg || !video) return;
     const measure = () => {
-      const next = pathFromVideo(box, svg, video, width);
+      const next = pathFromVideo(box, svg, video, width, top, height);
       if (next) setPath(next);
     };
     const observer = new ResizeObserver(measure);
@@ -98,7 +94,7 @@ export function ProjectTitle({
     observer.observe(svg);
     observer.observe(video);
     return () => observer.disconnect();
-  }, [rises, width, videoId]);
+  }, [rises, width, top, height, videoId]);
   const shown = useRisingLine(
     videoRef,
     glyphs,
@@ -112,7 +108,7 @@ export function ProjectTitle({
   );
 
   return (
-    <h2
+    <h3
       ref={boxRef}
       className={className ? `${styles.title} ${className}` : styles.title}
       style={{ "--title-gap": `${GAP}em` } as React.CSSProperties}
@@ -120,18 +116,18 @@ export function ProjectTitle({
       <span className={styles.visuallyHidden}>{name}</span>
       <svg
         ref={svgRef}
-        viewBox={`0 ${-TOP} ${width} ${HEIGHT}`}
+        viewBox={`0 ${-top} ${width} ${height}`}
         aria-hidden="true"
         style={{
           width: `${width / EM}em`,
-          aspectRatio: `${width} / ${HEIGHT}`,
+          aspectRatio: `${width} / ${height}`,
         }}
       >
         {shown.map((glyph, i) => (
           <path key={i} data-char={glyph.char} d={toPathData(glyph.shape)} />
         ))}
       </svg>
-    </h2>
+    </h3>
   );
 }
 
@@ -151,8 +147,8 @@ interface WaitPath {
  * The letters' `WaitPath`: waiting at the centre of `video`, shrunk to fit
  * inside it at its smallest, its natural size scaled by the reveal's
  * `OUT_SCALE` and clipped by the morph's `SHRINK`, both about its centre.
- * The letters sit in `svg` (`width` units wide) at the top left of the
- * content of `box`, whose bottom is the video's. From the layout, which
+ * The letters sit in `svg` (`width` by `height` units, its top `top`
+ * above the baseline) at the top left of the content of `box`, whose bottom is the video's. From the layout, which
  * the video's motion doesn't change.
  */
 function pathFromVideo(
@@ -160,6 +156,8 @@ function pathFromVideo(
   svg: SVGSVGElement,
   video: HTMLElement,
   width: number,
+  top: number,
+  height: number,
 ): WaitPath | undefined {
   const svgWidth = svg.clientWidth;
   if (svgWidth === 0 || video.offsetWidth === 0) return;
@@ -171,15 +169,15 @@ function pathFromVideo(
   const cy = (box.offsetHeight - video.offsetHeight / 2) * units;
   // How far the letters' centre must travel back to it.
   const dx = cx - width / 2;
-  const dy = cy - HEIGHT / 2;
+  const dy = cy - height / 2;
   const smallest = OUT_SCALE * SHRINK * FIT * units;
   return {
-    // The SVG's top is `TOP` above the baseline.
-    at: [cx, cy - TOP],
+    // The SVG's top is `top` above the baseline.
+    at: [cx, cy - top],
     shrink: Math.min(
       1,
       (video.offsetWidth * smallest) / width,
-      (video.offsetHeight * smallest) / HEIGHT,
+      (video.offsetHeight * smallest) / height,
     ),
     angle: (Math.atan2(-dy, -dx) * 180) / Math.PI,
     distance: Math.hypot(dx, dy),

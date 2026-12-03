@@ -82,12 +82,16 @@ interface Settings {
  * presets chosen, so it follows changes to them, and the rest of the
  * panel's settings.
  */
-interface ProjectsSnapshot {
+export interface ProjectsSnapshot {
   header: string | undefined;
   reveal: string | undefined;
   spring: SpringSettings;
   titleBlend: boolean;
   years: YearsSettings;
+}
+
+export interface ProjectsPreset extends ProjectsSnapshot {
+  name: string;
 }
 
 const SettingsContext = React.createContext<Settings | null>(null);
@@ -147,25 +151,8 @@ export function ProjectSettings({
     setYears({ ...DEFAULT_YEARS, ...saved.years });
   };
 
-  const settings = React.useMemo<Settings>(
-    () => ({
-      headerPreset: preset?.name,
-      tagline: { ...DEFAULT_TAGLINE, ...preset?.tagline },
-      // As the reveal prototype does when loading one.
-      reveal: {
-        ...DEFAULT_SETTINGS,
-        ...revealPreset,
-        morph: { ...DEFAULT_SETTINGS.morph, ...revealPreset?.morph },
-      },
-      spring,
-      titleBlend,
-      years,
-    }),
-    [preset, revealPreset, spring, titleBlend, years],
-  );
-
   return (
-    <SettingsContext.Provider value={settings}>
+    <ProjectSettingsProvider snapshot={snapshot}>
       {children}
       <Panel>
         {presets && (
@@ -290,6 +277,45 @@ export function ProjectSettings({
           </PanelSection>
         )}
       </Panel>
+    </ProjectSettingsProvider>
+  );
+}
+
+/**
+ * The settings every `Project` in `children` moves with, from `snapshot`,
+ * with no panel: a projects preset, as the homepage uses one. Presets saved
+ * before a setting existed lack it, so it falls back to the default.
+ */
+export function ProjectSettingsProvider({
+  snapshot,
+  children,
+}: {
+  snapshot: ProjectsSnapshot;
+  children: React.ReactNode;
+}) {
+  const preset = byName(HEADER_PRESETS, snapshot.header);
+  const revealPreset = byName(REVEAL_PRESETS, snapshot.reveal);
+  const { spring, titleBlend, years } = snapshot;
+  const settings = React.useMemo<Settings>(
+    () => ({
+      headerPreset: preset?.name,
+      tagline: { ...DEFAULT_TAGLINE, ...preset?.tagline },
+      // As the reveal prototype does when loading one.
+      reveal: {
+        ...DEFAULT_SETTINGS,
+        ...revealPreset,
+        morph: { ...DEFAULT_SETTINGS.morph, ...revealPreset?.morph },
+      },
+      spring: { ...DEFAULT_SPRING, ...spring },
+      titleBlend: titleBlend ?? true,
+      years: { ...DEFAULT_YEARS, ...years },
+    }),
+    [preset, revealPreset, spring, titleBlend, years],
+  );
+
+  return (
+    <SettingsContext.Provider value={settings}>
+      {children}
     </SettingsContext.Provider>
   );
 }

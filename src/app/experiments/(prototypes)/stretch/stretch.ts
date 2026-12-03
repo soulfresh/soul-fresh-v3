@@ -107,6 +107,19 @@ export function translate(shape: Shape, dx: number, dy: number): Shape {
   );
 }
 
+/**
+ * `shape` back from path data `toPathData` wrote: absolute M, L, C and Z
+ * commands, each followed by its points' coordinates.
+ */
+export function parsePathData(d: string): Shape {
+  return [...d.matchAll(/([MLCZ])([^MLCZ]*)/g)].map(([, command, args]) => {
+    const n = args.trim() ? args.trim().split(/\s+/).map(Number) : [];
+    const points: Point[] = [];
+    for (let i = 0; i < n.length; i += 2) points.push([n[i], n[i + 1]]);
+    return [command, ...points] as Segment;
+  });
+}
+
 /** SVG path data for `shape`. */
 export function toPathData(shape: Shape): string {
   return shape

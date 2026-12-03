@@ -2,6 +2,8 @@
 
 import { useEnhanced } from "../../NoJsToggle";
 
+import type { TitleLayout } from "../header/pathGlyphs";
+
 import { DetailsFade } from "./DetailsFade";
 import { ProjectTitle } from "./ProjectTitle";
 import { useProjectSettings } from "./ProjectSettings";
@@ -23,12 +25,15 @@ import styles from "./project.module.scss";
  */
 export function ProjectMotion({
   name,
+  title,
   videoId,
   scopeId,
   width,
   height,
 }: {
   name: string;
+  /** The name's letters, laid out on the server (`layoutTitle`). */
+  title: TitleLayout;
   /** The video the title rises over. */
   videoId: string;
   /** The project, which holds the details. */
@@ -46,6 +51,7 @@ export function ProjectMotion({
       <ProjectTitle
         key={headerPreset}
         name={name}
+        layout={title}
         videoId={videoId}
         motion={tagline}
         enhanced={enhanced}

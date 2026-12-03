@@ -4,7 +4,6 @@ import React from "react";
 
 import { visibleProjects } from "@/app/projects";
 import { BackgroundGradient } from "@/components/background-gradient";
-import { logos } from "@/logos";
 
 import { FullWindowDrawing } from "../../FullWindowDrawing";
 import { NoJsToggle, useEnhanced } from "../../NoJsToggle";
@@ -13,51 +12,51 @@ import panelStyles from "../../panel.module.scss";
 import { PresetControls } from "../../PresetControls";
 import { Range } from "../../Range";
 
-import { HeroLogo } from "./HeroLogo";
-import { LogoMark } from "./LogoMark";
-import { PhaseControls, phaseSeconds } from "./PhaseControls";
+import { Header, useHeaderTimelines } from "./Header";
+import { hueOffset, presetSettings } from "./headerLayout";
+import type { TaglineLayout } from "./pathGlyphs";
+import { PhaseControls } from "./PhaseControls";
 import { PRESETS } from "./presets";
 import type { HeaderSettings } from "./settings";
-import { Tagline, TaglineMotionControls } from "./Tagline";
-import { DEFAULT_TAGLINE } from "./taglineMotion";
+import { TaglineMotionControls } from "./Tagline";
 import {
   DEFAULT_TAGLINE_FILTER,
   DEFAULT_TAGLINE_FONT,
   TaglineControls,
   TextTagline,
 } from "./TextTagline";
-import { useTimeline } from "./useTimeline";
 
 import styles from "./header.module.scss";
 
-/** Where the background gradient's hues start without an offset. */
-const DEFAULT_START_HUE = 90;
-
-/** Presets store lengths as rem, so they follow the reader's font size. */
-const rem = (n: number) => `${n}rem`;
-
-/**
- * A preset's settings. Presets saved before a tagline setting existed lack
- * it, so it falls back to the default. The preset's name comes along, and
- * saving replaces it.
- */
-function presetSettings(preset: HeaderSettings): HeaderSettings {
-  return { ...preset, tagline: { ...DEFAULT_TAGLINE, ...preset.tagline } };
+/** A saved logo, as the panel offers it. */
+export interface LogoOption {
+  id: string;
+  label: string;
 }
 
 /**
- * The page around a saved logo: the small logo in the fixed header and the
- * large one in the hero, with the tagline under it. The server renders the
- * first preset's logo and the SVG tagline at rest. Once mounted, the large
- * logo plays the preset's entrance and moves into the header logo's place
- * on scroll, the CSS swap between the two logos is turned off, and the
- * tagline's lines rise in with the preset's tagline motion. The settings
+ * The homepage's header (see `Header`) on a tall page, with the first
+ * preset's settings, and the logo the panel chooses. The settings
  * panel loads and saves presets, picks the logo, places the corner logo
  * and sets when it moves there, turns the background's hues, switches its
  * drawing, blends the logos and tagline with it or not, and swaps the
  * tagline for a text one to try other fonts.
  */
-export function HeaderPrototype() {
+export function HeaderPrototype({
+  restingLogo,
+  cornerLogo,
+  logoOptions,
+  taglineLayout,
+}: {
+  /** The large logo at rest: every saved logo (`LogoChoice`). */
+  restingLogo: React.ReactNode;
+  /** The header's logo: every saved logo (`LogoChoice`). */
+  cornerLogo: React.ReactNode;
+  /** The saved logos, for the panel to choose from. */
+  logoOptions: LogoOption[];
+  /** The tagline's lines, laid out on the server (`layoutTagline`). */
+  taglineLayout: TaglineLayout;
+}) {
   const [settings, setSettings] = React.useState(() =>
     presetSettings(PRESETS[0]),
   );
@@ -67,38 +66,16 @@ export function HeaderPrototype() {
   // the large logo so its entrance starts afresh. The first preset loading
   // on mount is what the server rendered, so it doesn't replay.
   const [entrances, setEntrances] = React.useState(0);
-  // Here rather than in the large logo, so the panel can scrub them.
-  const entrance = useTimeline(phaseSeconds(settings.entrance));
-  const corner = useTimeline(phaseSeconds(settings.corner));
+  // Here rather than in the header, so the panel can scrub them.
+  const timelines = useHeaderTimelines(settings);
+  const { entrance, corner } = timelines;
   const loadPreset = (preset: HeaderSettings) => {
     const loaded = presetSettings(preset);
     if (JSON.stringify(loaded) === JSON.stringify(settings)) return;
     setSettings(loaded);
     setEntrances((n) => n + 1);
   };
-  // JavaScript animates the logo and tagline instead of the CSS swapping
-  // the logos.
-  const { enhanced, jsOff } = useEnhanced();
-  const cornerRef = React.useRef<SVGSVGElement>(null);
-  const switchRef = React.useRef<HTMLDivElement>(null);
-  // Set on the header and the page, as the header is outside it.
-  const cornerVars = {
-    "--logo-switch": rem(settings.trigger),
-    "--corner-height": rem(settings.cornerHeight),
-    "--corner-margin": rem(settings.cornerMargin),
-  } as React.CSSProperties;
-  // The page's only, as the tagline is in it.
-  const pageVars = {
-    ...cornerVars,
-    "--tagline-max": rem(settings.tagline.fontSize),
-    "--tagline-line-height": settings.tagline.lineHeight,
-    "--tagline-peek": settings.tagline.peek,
-  } as React.CSSProperties;
-  // Whether the large logo has finished moving into the header logo's
-  // place. Until it has, the header's link can't be focused or clicked, as
-  // the CSS hides it without JavaScript, so its focus ring never shows
-  // around an empty corner.
-  const [inCorner, setInCorner] = React.useState(false);
+  const { jsOff } = useEnhanced();
   // Text in any Google font instead of the SVG tagline.
   const [fontTester, setFontTester] = React.useState(false);
   const [taglineFont, setTaglineFont] = React.useState(DEFAULT_TAGLINE_FONT);
@@ -106,80 +83,43 @@ export function HeaderPrototype() {
     DEFAULT_TAGLINE_FILTER,
   );
   // The drawings turn with the background gradient's first hue.
-  const hueOffset = settings.startHue - DEFAULT_START_HUE;
+  const hues = hueOffset(settings);
   // How many times the background has been switched. The drawing shuffles
   // its own order, so this counts through that.
   const [drawing, setDrawing] = React.useState(0);
   // A preset whose logo is no longer saved falls back to the first logo.
   const logo =
-    logos.logos.find((l) => l.id === settings.logo) ?? logos.logos[0];
+    logoOptions.find((l) => l.id === settings.logo)?.id ?? logoOptions[0].id;
 
   return (
-    <>
-      {/* Outside <main>, so it's the page's banner landmark. */}
-      <header
-        className={styles.header}
-        data-enhanced={enhanced || undefined}
-        data-blend={settings.difference || undefined}
-        style={cornerVars}
-        inert={enhanced && !inCorner}
-      >
-        {/* The home link, here pointing at this page as "/" will on the
-            homepage, so it says it's the current page. */}
-        <a
-          className={styles.headerLink}
-          href="/experiments/header"
-          aria-current="page"
-          aria-label="Soul Fresh"
-        >
-          <LogoMark
-            ref={cornerRef}
-            logo={logo}
-            className={styles.headerLogo}
-          />
-        </a>
-      </header>
-      <main
-        className={styles.page}
-        data-logo-blend={settings.difference || undefined}
-        data-tagline-blend={settings.tagline.difference || undefined}
-        style={pageVars}
-      >
-        <div ref={switchRef} className={styles.logoSwitch} aria-hidden />
-        <BackgroundGradient
-          count={visibleProjects.length}
-          hueOffset={hueOffset}
-        />
-        {/* Decorative and random, so it renders nothing until mounted. */}
-        <FullWindowDrawing index={drawing} hueOffset={hueOffset} />
-        <section className={styles.hero}>
-          <HeroLogo
-            key={entrances}
-            logo={logo}
-            entrance={settings.entrance}
-            corner={settings.corner}
-            entranceTimeline={entrance}
-            cornerTimeline={corner}
-            enhanced={enhanced}
-            cornerRef={cornerRef}
-            headerLayout={settings.cornerMargin}
-            switchRef={switchRef}
-            onCornerChange={setInCorner}
-            className={styles.heroTitle}
-            svgClassName={styles.heroLogo}
-          />
-          {/* Text tries any Google font without building its outlines. */}
-          {fontTester ? (
-            <TextTagline font={taglineFont} className={styles.tagline} />
-          ) : (
-            <Tagline
-              settings={settings.tagline}
-              enhanced={enhanced}
-              className={styles.tagline}
+    // Shows the chosen logo in both places (see LogoChoice).
+    <div data-logo={logo}>
+      <Header
+        settings={settings}
+        href="/experiments/header"
+        restingLogo={restingLogo}
+        cornerLogo={cornerLogo}
+        taglineLayout={taglineLayout}
+        timelines={timelines}
+        entranceKey={entrances}
+        className={styles.tall}
+        background={
+          <>
+            <BackgroundGradient
+              count={visibleProjects.length}
+              hueOffset={hues}
             />
-          )}
-        </section>
-      </main>
+            {/* Decorative and random, so it renders nothing until mounted. */}
+            <FullWindowDrawing index={drawing} hueOffset={hues} />
+          </>
+        }
+        // Text tries any Google font without building its outlines.
+        tagline={
+          fontTester ? (
+            <TextTagline font={taglineFont} className={styles.tagline} />
+          ) : undefined
+        }
+      />
 
       <Panel>
         <NoJsToggle checked={jsOff} />
@@ -191,15 +131,15 @@ export function HeaderPrototype() {
         <label className={panelStyles.field}>
           Logo
           <select
-            value={logo.id}
+            value={logo}
             onChange={(e) => {
               change({ logo: e.target.value });
               setEntrances((n) => n + 1);
             }}
           >
-            {logos.logos.map((l) => (
+            {logoOptions.map((l) => (
               <option key={l.id} value={l.id}>
-                {l.words.soul.fontKey} + {l.words.fresh.fontKey}
+                {l.label}
               </option>
             ))}
           </select>
@@ -241,7 +181,9 @@ export function HeaderPrototype() {
             min={-1}
             max={2}
             step={0.025}
-            onChange={(peek) => change({ tagline: { ...settings.tagline, peek } })}
+            onChange={(peek) =>
+              change({ tagline: { ...settings.tagline, peek } })
+            }
           />
           <TaglineMotionControls
             settings={settings.tagline}
@@ -326,6 +268,6 @@ export function HeaderPrototype() {
           Switch background
         </button>
       </Panel>
-    </>
+    </div>
   );
 }

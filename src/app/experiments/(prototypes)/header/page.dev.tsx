@@ -1,7 +1,11 @@
 import { logos } from "@/logos";
 
+import { layoutTagline } from "./calSansLayout";
 import { HeaderPrototype } from "./HeaderPrototype";
+import { LogoChoice, LogoSprite } from "./LogoChoice";
 import { PRESETS } from "./presets";
+
+import styles from "./header.module.scss";
 
 /**
  * The homepage header's resting state, rendered on the server with no
@@ -23,5 +27,23 @@ export default function HeaderExperiment() {
     return <p>No presets. Save one in the settings panel.</p>;
   }
 
-  return <HeaderPrototype />;
+  // Drawn and laid out here, on the server, so the glyph data stays out of
+  // the browser's JavaScript: the moving logo reads its letters back from
+  // the page, and the tagline gets its letters as path data.
+  return (
+    <>
+      <LogoSprite />
+      <HeaderPrototype
+        restingLogo={
+          <LogoChoice className={styles.heroLogo} title="Soul Fresh" />
+        }
+        cornerLogo={<LogoChoice />}
+        taglineLayout={layoutTagline()}
+        logoOptions={logos.logos.map((l) => ({
+          id: l.id,
+          label: `${l.words.soul.fontKey} + ${l.words.fresh.fontKey}`,
+        }))}
+      />
+    </>
+  );
 }

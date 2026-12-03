@@ -53,8 +53,12 @@ $corner-radius: 5px;
 
 // The video, with the details under it, or beside it on large screens,
 // lined up with its top. The details come after the video and, like its
-// shadow's layer, are positioned, so they paint over its shadow; the
-// video's own layer, with a z-index, still paints over them.
+// shadow's layer, are positioned, so they paint over its shadow. The video
+// only shrinks within its box, so it never overlaps them. The details'
+// z-index lifts them over the page's fixed header, as the large logo, which
+// moves into the header's place once mounted, paints under them. On these
+// pieces, not the page or the project, so nothing around the titles makes
+// a stacking context that would stop them blending with the background.
 .media {
   // The article has already made room for the details, so the video fills
   // this box rather than making room again.
@@ -68,6 +72,7 @@ $corner-radius: 5px;
 
   .projectDetails {
     position: relative;
+    z-index: 1;
     margin-inline-start: var(--inset-x);
   }
 
@@ -103,6 +108,12 @@ $corner-radius: 5px;
   line-height: 1;
   fill: #fff;
   mix-blend-mode: exclusion;
+  // Over the page's fixed header, like the details (see `.media`), and so
+  // over the video's shadow too. The video, later in the page with the same
+  // z-index, still paints over it. A z-index on the blended element itself
+  // doesn't stop it blending with the background.
+  position: relative;
+  z-index: 1;
 
   svg {
     display: block;

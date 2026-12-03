@@ -6,10 +6,10 @@ import { EasingSelect } from "../../EasingSelect";
 import { Range } from "../../Range";
 import { toPathData } from "../stretch/stretch";
 
+import { parseGlyphs, type TaglineLayout } from "./pathGlyphs";
 import type { Glyph } from "./stretchWord";
 import {
   EM,
-  layoutLines,
   RISES,
   useRisingLine,
   WORDS,
@@ -35,16 +35,27 @@ const LINE_HEIGHT = 1;
  * motion they stay at rest.
  */
 export function Tagline({
+  layout,
   settings,
   enhanced,
   className,
 }: {
+  /** Its lines, laid out on the server (`layoutTagline`). */
+  layout: TaglineLayout;
   /** The motion, from the preset. The page's CSS sizes and places it. */
   settings: TaglineSettings;
   enhanced: boolean;
   className?: string;
 }) {
-  const { lines, ascent } = React.useMemo(() => layoutLines(), []);
+  const lines = React.useMemo(
+    () =>
+      layout.lines.map((line) => ({
+        width: line.width,
+        glyphs: parseGlyphs(line.glyphs),
+      })),
+    [layout],
+  );
+  const { ascent } = layout;
   // Only read once enhanced, which is never on the server.
   const rise = enhanced && !reducedMotion();
 
