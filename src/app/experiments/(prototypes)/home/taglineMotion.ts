@@ -26,7 +26,7 @@ export const EM = 100;
 
 /** How the tagline is sized, placed and animated, independently of the logo. */
 export interface TaglineSettings {
-  /** Font size in CSS px. */
+  /** The largest font size, in rem. Narrow windows shrink it. */
   fontSize: number;
   /** Distance between baselines, as a multiple of the font size. */
   lineHeight: number;
@@ -47,7 +47,7 @@ export interface TaglineSettings {
 }
 
 export const DEFAULT_TAGLINE: TaglineSettings = {
-  fontSize: 120,
+  fontSize: 7.5,
   lineHeight: 1,
   // "Quality," is about 0.94em from the tops of its letters to the bottoms
   // of its descenders, so this shows about 40% of it.

@@ -10,11 +10,11 @@ export interface IntroSettings {
   logo: string;
   entrance: PhaseSettings;
   corner: PhaseSettings;
-  /** How far down the page the corner move starts, in CSS px. */
+  /** How far down the page the corner move starts, in rem. */
   trigger: number;
-  /** The logo's height in the corner, in CSS px. */
+  /** The logo's height in the corner, in rem. */
   cornerHeight: number;
-  /** The logo's distance from the corner, in CSS px. */
+  /** The logo's distance from the corner, in rem. */
   cornerMargin: number;
   tagline: TaglineSettings;
   /** The background gradient's first hue, in degrees. */

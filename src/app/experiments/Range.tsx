@@ -10,6 +10,8 @@ const UNITS = {
   degrees: (v: number) => `${round(v)}°`,
   /** A multiplier. */
   times: (v: number) => `${round(v)}×`,
+  /** CSS rem, to a sixteenth (a pixel at the default font size). */
+  rem: (v: number) => `${round(v, 4)}rem`,
   /** CSS pixels. */
   px: (v: number) => `${round(v)}px`,
   /** Multiples of the font size. */

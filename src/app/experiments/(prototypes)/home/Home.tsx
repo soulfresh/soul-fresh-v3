@@ -33,11 +33,8 @@ import styles from "./home.module.scss";
 /** Where the background gradient's hues start without an offset. */
 const DEFAULT_START_HUE = 90;
 
-/**
- * Presets store lengths in CSS px at the default font size; the page uses
- * rem, so it follows the reader's font size.
- */
-const rem = (px: number) => `${px / 16}rem`;
+/** Presets store lengths as rem, so they follow the reader's font size. */
+const rem = (n: number) => `${n}rem`;
 
 /**
  * A preset's settings. Presets saved before a tagline setting existed lack
@@ -217,11 +214,11 @@ export function Home() {
         >
           <Range
             label="Max font size"
-            unit="px"
+            unit="rem"
             value={settings.tagline.fontSize}
-            min={16}
-            max={300}
-            step={1}
+            min={1}
+            max={19}
+            step={0.0625}
             onChange={(fontSize) =>
               change({ tagline: { ...settings.tagline, fontSize } })
             }
@@ -267,29 +264,29 @@ export function Home() {
         >
           <Range
             label="Scroll trigger"
-            unit="px"
+            unit="rem"
             value={settings.trigger}
             min={0}
-            max={1000}
-            step={10}
+            max={62.5}
+            step={0.625}
             onChange={(trigger) => change({ trigger })}
           />
           <Range
             label="Corner height"
-            unit="px"
+            unit="rem"
             value={settings.cornerHeight}
-            min={16}
-            max={200}
-            step={1}
+            min={1}
+            max={12.5}
+            step={0.0625}
             onChange={(cornerHeight) => change({ cornerHeight })}
           />
           <Range
             label="Corner margin"
-            unit="px"
+            unit="rem"
             value={settings.cornerMargin}
             min={0}
-            max={100}
-            step={1}
+            max={6.25}
+            step={0.0625}
             onChange={(cornerMargin) => change({ cornerMargin })}
           />
         </PhaseControls>
