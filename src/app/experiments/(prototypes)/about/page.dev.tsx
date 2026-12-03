@@ -1,15 +1,12 @@
-import { projects } from "@/app/projects";
-
 import { About } from "./About";
 
 import styles from "./about-page.module.scss";
 
-// The color the current homepage gives the about section's links: its
-// project hue (`app/page.tsx`'s project colors), until the homepage picks
-// one from where it sits in the gradient.
-const index = projects.findIndex((p) => p.preview?.type === "experience");
-const hue = ((360 / projects.length) * index + 90) % 360;
-const color = `hsl(${hue}deg 50% 50%)`;
+// Purple, the color the title's white exclusion blend makes of the page's
+// background (`about-page.module.scss`), so the links match the title:
+// exclusion with white inverts each channel, which turns the hue by 180°
+// and keeps 50% saturation and lightness.
+const color = "hsl(270deg 50% 50%)";
 
 /**
  * A place to work out the about section, on a solid background, with room
