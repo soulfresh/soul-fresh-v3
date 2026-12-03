@@ -6,6 +6,7 @@ import { ProjectTitle } from "./ProjectTitle";
 import { useProjectSettings } from "./ProjectSettings";
 import { ScrollSpring } from "./ScrollSpring";
 import { VideoMotion } from "./VideoMotion";
+import { VideoPlayback } from "./VideoPlayback";
 
 import styles from "./project.module.scss";
 
@@ -14,7 +15,8 @@ import styles from "./project.module.scss";
  * it: its title, rising with the intro preset's tagline motion (the server
  * renders the first preset's), blended or plain white, the video's motion
  * and shadow from the reveal preset, and the springs the details in
- * `scopeId` trail the scroll on, where its CSS turns them on.
+ * `scopeId` trail the scroll on, where its CSS turns them on. The video
+ * plays while it's on screen.
  *
  * `width` and `height` are the video's natural size, for its morph.
  */
@@ -55,6 +57,7 @@ export function ProjectMotion({
         height={height}
         settings={reveal}
       />
+      <VideoPlayback videoId={videoId} />
       <ScrollSpring scopeId={scopeId} spring={spring} />
     </>
   );
