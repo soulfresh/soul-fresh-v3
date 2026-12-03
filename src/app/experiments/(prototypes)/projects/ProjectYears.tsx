@@ -3,10 +3,9 @@
 import React from "react";
 
 import { cssEasing } from "../../easings";
+import { googleFontsUrl } from "../../logo/catalog";
 import { useEnhanced } from "../../NoJsToggle";
 import { useProjectSettings } from "../project/ProjectSettings";
-
-import { yearFont } from "./yearFonts";
 
 import styles from "./projects.module.scss";
 
@@ -14,14 +13,14 @@ import styles from "./projects.module.scss";
  * The projects' years, oldest first, each once, in a layer fixed behind
  * the projects. As the page scrolls down the years drift down, the other
  * way to the projects and a fraction as far (`years.rate` in the
- * `ProjectSettings` it must be inside), so they seem to pass
- * behind them. They're centred on the window halfway down the page. The
- * year of the project crossing the middle of the window grows, and the
- * years before and after it part to make room, as if it were passing from
- * one list to the other. Their blend with the background behind them,
- * their opacity, how wide the focused year grows, as a percentage of the
- * window's width, and the easing and duration of their growing and
- * parting come from the `ProjectSettings`.
+ * `ProjectSettings` it must be inside), so they seem to pass behind them.
+ * They're centred on the window halfway down the page. The year of the
+ * project crossing the middle of the window grows, and the years before
+ * and after it part to make room, as if it were passing from one list to
+ * the other. Their Google font, their blend with the background behind
+ * them, their opacity, their size while not focused, how wide the focused
+ * year grows, as a percentage of the window's width, and the easing and
+ * duration of their growing and parting come from the `ProjectSettings`.
  *
  * `projects` are the ids of the projects' elements, with their years.
  *
@@ -36,7 +35,7 @@ export function ProjectYears({
 }) {
   const { enhanced } = useEnhanced();
   const {
-    years: { rate, blend, opacity, width, easing, duration },
+    years: { font, rate, blend, opacity, outScale, width, easing, duration },
   } = useProjectSettings();
   const layerRef = React.useRef<HTMLDivElement>(null);
   const listRef = React.useRef<HTMLOListElement>(null);
@@ -135,6 +134,7 @@ export function ProjectYears({
         {
           mixBlendMode: blend,
           "--years-opacity": opacity,
+          "--years-out-scale": outScale,
           "--years-scale": scale,
           "--years-easing": cssEasing(easing),
           "--years-duration": `${duration}s`,
@@ -142,7 +142,12 @@ export function ProjectYears({
       }
       aria-hidden="true"
     >
-      <ol ref={listRef} className={yearFont.className}>
+      <link
+        rel="stylesheet"
+        href={googleFontsUrl([font])}
+        precedence="default"
+      />
+      <ol ref={listRef} style={{ fontFamily: `"${font}"` }}>
         {years.map((year, i) => (
           <li key={year} className={yearClass(i, focus)}>
             {year}

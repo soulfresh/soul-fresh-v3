@@ -48,12 +48,13 @@
 }
 
 // The projects' years (see `ProjectYears`), fixed behind them, down the
-// left, in the font from `yearFonts.ts`, at a size that fits them all on
-// the window. The list is offset by `--years-offset`, set by the script as
-// the page scrolls. Only on large screens, where the details sit beside
-// the videos. Lets clicks through to the drawings. Its blend mode, and the
-// years' opacity, focused scale, easing and duration, are set inline: the
-// blend on this layer rather than the list, since being fixed makes it a
+// left, in the Google font chosen in the panel, at a size that fits them
+// all on the window, scaled by `--years-out-scale`. The list is offset
+// by `--years-offset`, set by the script as the page scrolls. Only on
+// large screens, where the details sit beside the videos. Lets clicks
+// through to the drawings. Its blend mode, and the years' font, opacity,
+// out and focused scale, easing and duration, are set inline: the blend
+// on this layer rather than the list, since being fixed makes it a
 // stacking context the list could only blend within.
 .years {
   display: none;
@@ -72,7 +73,8 @@
     margin: 0;
     padding: 0;
     list-style: none;
-    font-size: 5svh;
+    // The size that fits them all, scaled by the panel's out scale.
+    font-size: calc(5svh * var(--years-out-scale, 1));
     line-height: 1.2;
     color: black;
     opacity: var(--years-opacity, 0.1);

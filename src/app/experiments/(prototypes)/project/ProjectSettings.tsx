@@ -4,6 +4,7 @@ import React from "react";
 
 import { EasingSelect } from "../../EasingSelect";
 import type { EasingName } from "../../easings";
+import { useFavorites } from "../../logo/useFavorites";
 import { NoJsToggle, useEnhanced } from "../../NoJsToggle";
 import { Panel } from "../../Panel";
 import panelStyles from "../../panel.module.scss";
@@ -32,12 +33,16 @@ type YearsBlend = (typeof YEARS_BLENDS)[number];
 
 /** How the projects' years look and move (see `ProjectYears`). */
 export interface YearsSettings {
+  /** Their Google font's family. */
+  font: string;
   /** How far they move for each pixel the page scrolls. */
   rate: number;
   /** How they blend with what's behind them. */
   blend: YearsBlend;
   /** How opaque they are, 0 to 1. */
   opacity: number;
+  /** Their size while not focused, times the size that fits them all. */
+  outScale: number;
   /** How wide the focused year grows, as a percentage of the window's. */
   width: number;
   /** How the focused year grows and shrinks, and the others part. */
@@ -47,9 +52,11 @@ export interface YearsSettings {
 }
 
 const DEFAULT_YEARS: YearsSettings = {
+  font: "Cal Sans",
   rate: 0.05,
   blend: YEARS_BLENDS[0],
   opacity: 0.1,
+  outScale: 1,
   width: 45,
   easing: "easeInOutExpo",
   duration: 0.7,
@@ -211,6 +218,10 @@ export function ProjectSettings({
         </PanelSection>
         {showYears && (
           <PanelSection title="Years" defaultOpen>
+            <FavoriteFontSelect
+              value={years.font}
+              onChange={(font) => updateYears({ font })}
+            />
             <Range
               label="Rate"
               unit="times"
@@ -228,6 +239,15 @@ export function ProjectSettings({
               max={1}
               step={0.01}
               onChange={(opacity) => updateYears({ opacity })}
+            />
+            <Range
+              label="Out scale"
+              unit="times"
+              value={years.outScale}
+              min={0.2}
+              max={4}
+              step={0.05}
+              onChange={(outScale) => updateYears({ outScale })}
             />
             <Range
               label="Focused width"
@@ -305,6 +325,54 @@ function PresetSelect({
           </option>
         ))}
       </select>
+    </label>
+  );
+}
+
+/**
+ * A picker for one of the fonts favorited in the logo experiment, in
+ * alphabetical order, read from its favorites as they load. The font
+ * chosen stays offered even if it isn't, or is no longer, a favorite.
+ * Up and down step straight to the previous or next font, wrapping
+ * around, instead of opening the native picker (as macOS does).
+ */
+function FavoriteFontSelect({
+  value,
+  onChange,
+}: {
+  value: string;
+  onChange: (font: string) => void;
+}) {
+  const { favorites, error } = useFavorites();
+  const fonts = [...new Set([value, ...favorites])].sort((a, b) =>
+    a.localeCompare(b),
+  );
+  const onKeyDown = (e: React.KeyboardEvent<HTMLSelectElement>) => {
+    const step = { ArrowUp: -1, ArrowDown: 1 }[e.key];
+    if (!step || e.altKey || e.metaKey) return;
+    e.preventDefault();
+    const index = fonts.indexOf(value);
+    onChange(fonts[(index + step + fonts.length) % fonts.length]);
+  };
+  return (
+    <label className={panelStyles.field}>
+      Font
+      <select
+        value={value}
+        onChange={(e) => onChange(e.target.value)}
+        onKeyDown={onKeyDown}
+      >
+        {fonts.map((font) => (
+          <option key={font} value={font}>
+            {font}
+          </option>
+        ))}
+      </select>
+      {error && (
+        <span className={panelStyles.error} role="alert">
+          {error}
+        </span>
+      )}
     </label>
   );
 }
