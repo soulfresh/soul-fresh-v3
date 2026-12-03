@@ -17,7 +17,7 @@ export function ProjectDetails({ project }: { project: Project }) {
 
   return (
     <div className={styles.projectDetails} data-scroll-spring>
-      <div className={styles.group}>
+      <div>
         {company && (
           <p className={styles.company}>
             <span className={styles.label}>{company}</span>
@@ -34,7 +34,7 @@ export function ProjectDetails({ project }: { project: Project }) {
           </p>
         )}
       </div>
-      <div className={styles.group}>
+      <div>
         {tools.length > 0 && (
           <p className={styles.tools}>
             <span className={styles.label}>{tools.join(", ")}</span>

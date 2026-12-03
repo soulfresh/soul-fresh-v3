@@ -1,0 +1,177 @@
+"use client";
+
+import React from "react";
+
+import { cssEasing } from "../../easings";
+import { googleFontsUrl } from "../../logo/catalog";
+import { useEnhanced } from "../../NoJsToggle";
+import { useProjectSettings } from "../project/ProjectSettings";
+
+import styles from "./projects.module.scss";
+
+/**
+ * The projects' years, oldest first, each once, in a layer fixed behind
+ * the projects. As the page scrolls down the years drift down, the other
+ * way to the projects and a fraction as far (`years.rate` in the
+ * `ProjectSettings` it must be inside), so they seem to pass behind them.
+ * They're centred on the window halfway down the page. The year of the
+ * project crossing the middle of the window grows, and the years before
+ * and after it part to make room, as if it were passing from one list to
+ * the other. Their Google font, their blend with the background behind
+ * them, their opacity, their size while not focused, how wide the focused
+ * year grows, as a percentage of the window's width, and the easing and
+ * duration of their growing and parting come from the `ProjectSettings`.
+ *
+ * `projects` are the ids of the projects' elements, with their years.
+ *
+ * Decoration only: rendered once enhanced, so not without JavaScript, and
+ * hidden by CSS on all but large screens. With reduced motion they stay
+ * centred, and the focused year grows without animating.
+ */
+export function ProjectYears({
+  projects,
+}: {
+  projects: { id: string; year: string | number }[];
+}) {
+  const { enhanced } = useEnhanced();
+  const {
+    years: { font, rate, blend, opacity, outScale, width, easing, duration },
+  } = useProjectSettings();
+  const layerRef = React.useRef<HTMLDivElement>(null);
+  const listRef = React.useRef<HTMLOListElement>(null);
+  const [focused, setFocused] = React.useState<string>();
+  const [sizes, setSizes] = React.useState<Sizes>();
+  const years = [...new Set(projects.map((p) => String(p.year)))].sort(
+    (a, b) => Number(a) - Number(b),
+  );
+
+  // Focus the year of whichever project crosses the middle of the window,
+  // keeping the last one while the middle is in a gap between them.
+  React.useEffect(() => {
+    if (!enhanced) return;
+    const yearOf = new Map(projects.map((p) => [p.id, String(p.year)]));
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (entry.isIntersecting) setFocused(yearOf.get(entry.target.id));
+        }
+      },
+      { rootMargin: "-50% 0px -50% 0px" },
+    );
+    for (const { id } of projects) {
+      const element = document.getElementById(id);
+      if (element) observer.observe(element);
+    }
+    return () => observer.disconnect();
+  }, [enhanced, projects]);
+
+  // Drift the years against the scroll.
+  React.useEffect(() => {
+    const list = listRef.current;
+    if (!enhanced || !list) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+    let frame = 0;
+    const update = () => {
+      frame = 0;
+      const { scrollHeight, clientHeight } = document.documentElement;
+      const middle = (scrollHeight - clientHeight) / 2;
+      list.style.setProperty(
+        "--years-offset",
+        `${(window.scrollY - middle) * rate}px`,
+      );
+    };
+    // Coalesce scroll and resize events into one measurement per frame.
+    const schedule = () => {
+      if (!frame) frame = requestAnimationFrame(update);
+    };
+
+    update();
+    const resize = new ResizeObserver(schedule);
+    resize.observe(document.body);
+    window.addEventListener("scroll", schedule, { passive: true });
+    return () => {
+      if (frame) cancelAnimationFrame(frame);
+      resize.disconnect();
+      window.removeEventListener("scroll", schedule);
+      list.style.removeProperty("--years-offset");
+    };
+  }, [enhanced, rate]);
+
+  // Measure the window, and each year at its natural size, so the focused
+  // one can grow to a fraction of the window's width.
+  React.useEffect(() => {
+    const layer = layerRef.current;
+    const list = listRef.current;
+    if (!enhanced || !layer || !list) return;
+    const items = Array.from(list.children) as HTMLElement[];
+    // Layout sizes, which the years' transforms don't change.
+    const measure = () =>
+      setSizes({
+        window: layer.offsetWidth,
+        years: items.map((item) => item.offsetWidth),
+      });
+    const observer = new ResizeObserver(measure);
+    observer.observe(layer);
+    for (const item of items) observer.observe(item);
+    return () => observer.disconnect();
+  }, [enhanced]);
+
+  if (!enhanced) return null;
+  const focus = focused ? years.indexOf(focused) : -1;
+  // How many times larger the focused year is, to be `width` percent
+  // of the window wide; 1 until measured.
+  const scale =
+    focus >= 0 && sizes?.years[focus]
+      ? ((width / 100) * sizes.window) / sizes.years[focus]
+      : 1;
+
+  return (
+    <div
+      ref={layerRef}
+      className={styles.years}
+      style={
+        {
+          mixBlendMode: blend,
+          "--years-opacity": opacity,
+          "--years-out-scale": outScale,
+          "--years-scale": scale,
+          "--years-easing": cssEasing(easing),
+          "--years-duration": `${duration}s`,
+        } as React.CSSProperties
+      }
+      aria-hidden="true"
+    >
+      <link
+        rel="stylesheet"
+        href={googleFontsUrl([font])}
+        precedence="default"
+      />
+      <ol ref={listRef} style={{ fontFamily: `"${font}"` }}>
+        {years.map((year, i) => (
+          <li key={year} className={yearClass(i, focus)}>
+            {year}
+          </li>
+        ))}
+      </ol>
+    </div>
+  );
+}
+
+/** The window's width, and each year's at its natural size, in px. */
+interface Sizes {
+  window: number;
+  years: number[];
+}
+
+/**
+ * The class of the `index`th year, with the year at `focus` focused: the
+ * years before it move up out of its way, and those after it down. None
+ * move while no year is focused (`focus` is -1).
+ */
+function yearClass(index: number, focus: number) {
+  if (focus < 0) return undefined;
+  if (index < focus) return styles.before;
+  if (index > focus) return styles.after;
+  return styles.focused;
+}

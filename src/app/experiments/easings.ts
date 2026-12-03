@@ -53,3 +53,16 @@ export const easings = {
 export type EasingName = keyof typeof easings;
 
 export const easingNames = Object.keys(easings) as EasingName[];
+
+/**
+ * The easing named `name` as a CSS `linear()` timing function, sampled at
+ * `samples` evenly spaced points, for CSS transitions to ease the way the
+ * script's motion does. Enough samples follow even elastic and bounce.
+ */
+export function cssEasing(name: EasingName, samples = 60) {
+  const ease = easings[name];
+  const points = Array.from({ length: samples + 1 }, (_, i) =>
+    (Math.round(ease(i / samples) * 1000) / 1000).toString(),
+  );
+  return `linear(${points.join(", ")})`;
+}
