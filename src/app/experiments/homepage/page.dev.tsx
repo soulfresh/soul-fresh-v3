@@ -1,6 +1,7 @@
 import { BackgroundGradient } from "@/components/background-gradient";
 import { visibleProjects } from "@/app/projects";
 
+import { HomepageDrawing } from "./HomepageDrawing";
 import { HomepageSettings } from "./HomepageSettings";
 import "./homepage.scss";
 import styles from "./homepage.module.scss";
@@ -14,6 +15,7 @@ export default function Homepage() {
   return (
     <div className={styles.page}>
       <BackgroundGradient count={visibleProjects.length} />
+      <HomepageDrawing />
       <main className={styles.content} />
       {showSettings && <HomepageSettings />}
     </div>
