@@ -1,4 +1,7 @@
-import { BackgroundGradient } from "@/components/background-gradient";
+import {
+  BackgroundGradient,
+  PageBackground,
+} from "@/components/background-gradient";
 import { visibleProjects } from "@/app/projects";
 
 import { layoutTagline } from "../(prototypes)/header/calSansLayout";
@@ -36,6 +39,7 @@ export default function Homepage() {
     // script changes it before React hydrates this element.
     <div data-logo={DEFAULT_LOGO} suppressHydrationWarning>
       <RandomLogoScript />
+      <PageBackground count={visibleProjects.length} hueOffset={hues} />
       <LogoSprite />
       <Header
         settings={settings}
