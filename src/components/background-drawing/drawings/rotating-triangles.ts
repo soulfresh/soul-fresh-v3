@@ -10,7 +10,7 @@ export const rotatingTriangles: DrawingDefinition = {
     const w = width * 0.7;
     const h = w * 0.866; // Equilateral triangle
     const y = height / 2 - w / 2;
-    const x = width / 2 - h / 2;
+    const x = width / 2 - w / 2;
     ctx.translate(x, y);
 
     // Magenta (#ff00ff) at no offset.
