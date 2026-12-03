@@ -1,9 +1,5 @@
 @use 'variables' as *;
 
-// How far down the page, as a share of its scroll range, the logo switches
-// from the large one in the hero to the small one in the header.
-$logo-switch: 10%;
-
 // The tagline's font size, which is also each of its lines' height.
 $tagline-size: clamp(3rem, 17vw, 9.5rem);
 // How much of the tagline's first line shows in the first screen, in ems of
@@ -30,10 +26,13 @@ $fade-in: fade-in var(--logo-fade) var(--logo-fade) both;
   }
 }
 
+// The preset's corner settings are set inline on the header and the page,
+// as rem:
+// --logo-switch: how far the page scrolls before the logo switches from the
+//   large one in the hero to the small one in the header.
+// --corner-height: the header logo's height.
+// --corner-margin: the header logo's distance from the window's top left.
 .home {
-  // Read by the JavaScript, which moves the logo at the same point once
-  // mounted.
-  --logo-switch: #{$logo-switch};
   // The background gradient fills this.
   position: relative;
   // Tall enough to scroll through the background gradient gradually, as
@@ -47,8 +46,8 @@ $fade-in: fade-in var(--logo-fade) var(--logo-fade) both;
 // positioned so it paints over the gradient.
 .header {
   position: fixed;
-  top: 1.5rem;
-  left: 1.5rem;
+  top: var(--corner-margin);
+  left: var(--corner-margin);
   z-index: 1;
 
   animation: $fade-in;
@@ -66,7 +65,7 @@ $fade-in: fade-in var(--logo-fade) var(--logo-fade) both;
   @supports (animation-timeline: scroll()) {
     animation: $fade-in, show steps(1, end) both;
     animation-timeline: auto, scroll(root);
-    animation-range: normal, 0% $logo-switch;
+    animation-range: normal, 0 var(--logo-switch);
   }
 
   // Once mounted the large logo moves into its place instead, so the CSS
@@ -117,8 +116,20 @@ $fade-in: fade-in var(--logo-fade) var(--logo-fade) both;
 }
 
 .headerLogo {
-  height: 2rem;
+  height: var(--corner-height);
   width: auto;
+}
+
+// As tall as the scroll distance to the logo switch, for the JavaScript to
+// read as CSS resolves it. From the top of the page, which is where
+// scrolling starts.
+.logoSwitch {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 0;
+  height: var(--logo-switch);
+  visibility: hidden;
 }
 
 // The large logo centred in the first screen, with the tagline under it, in
@@ -164,7 +175,7 @@ $fade-in: fade-in var(--logo-fade) var(--logo-fade) both;
   @supports (animation-timeline: scroll()) {
     animation: $fade-in, hide steps(1, end) both;
     animation-timeline: auto, scroll(root);
-    animation-range: normal, 0% $logo-switch;
+    animation-range: normal, 0 var(--logo-switch);
   }
 
   // Once mounted it enters and moves into the header logo's place, so the

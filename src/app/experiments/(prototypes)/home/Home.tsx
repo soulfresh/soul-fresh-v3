@@ -32,6 +32,12 @@ import styles from "./home.module.scss";
 const DEFAULT_START_HUE = 90;
 
 /**
+ * Presets store lengths in CSS px at the default font size; the page uses
+ * rem, so it follows the reader's font size.
+ */
+const rem = (px: number) => `${px / 16}rem`;
+
+/**
  * A preset's settings. Presets saved before a tagline setting existed lack
  * it, so it falls back to the default. The preset's name comes along, and
  * saving replaces it.
@@ -46,10 +52,11 @@ function presetSettings(preset: IntroSettings): IntroSettings {
  * first preset's logo and the SVG tagline at rest. Once mounted, the large
  * logo plays the preset's entrance and moves into the header logo's place
  * on scroll, the CSS swap between the two logos is turned off, and the
- * tagline's lines rise in with the preset's tagline motion. The
- * settings panel loads and saves presets, picks the logo, turns the
- * background's hues, switches its drawing, blends the logos and tagline
- * with it or not, and swaps the tagline for a text one to try other fonts.
+ * tagline's lines rise in with the preset's tagline motion. The settings
+ * panel loads and saves presets, picks the logo, places the corner logo
+ * and sets when it moves there, turns the background's hues, switches its
+ * drawing, blends the logos and tagline with it or not, and swaps the
+ * tagline for a text one to try other fonts.
  */
 export function Home() {
   const [settings, setSettings] = React.useState(() =>
@@ -71,6 +78,13 @@ export function Home() {
   // the logos.
   const { enhanced, jsOff } = useEnhanced();
   const cornerRef = React.useRef<SVGSVGElement>(null);
+  const switchRef = React.useRef<HTMLDivElement>(null);
+  // Set on the header and the page, as the header is outside it.
+  const cornerVars = {
+    "--logo-switch": rem(settings.trigger),
+    "--corner-height": rem(settings.cornerHeight),
+    "--corner-margin": rem(settings.cornerMargin),
+  } as React.CSSProperties;
   // Whether the large logo has finished moving into the header logo's
   // place. Until it has, the header's link can't be focused or clicked, as
   // the CSS hides it without JavaScript, so its focus ring never shows
@@ -98,6 +112,7 @@ export function Home() {
         className={styles.header}
         data-enhanced={enhanced || undefined}
         data-blend={settings.difference || undefined}
+        style={cornerVars}
         inert={enhanced && !inCorner}
       >
         {/* The home link, here pointing at this page as "/" will on the
@@ -119,7 +134,9 @@ export function Home() {
         className={styles.home}
         data-logo-blend={settings.difference || undefined}
         data-tagline-blend={settings.tagline.difference || undefined}
+        style={cornerVars}
       >
+        <div ref={switchRef} className={styles.logoSwitch} aria-hidden />
         <BackgroundGradient
           count={visibleProjects.length}
           hueOffset={hueOffset}
@@ -134,6 +151,8 @@ export function Home() {
             corner={settings.corner}
             enhanced={enhanced}
             cornerRef={cornerRef}
+            headerLayout={settings.cornerMargin}
+            switchRef={switchRef}
             onCornerChange={setInCorner}
             className={styles.heroTitle}
             svgClassName={styles.heroLogo}
@@ -181,6 +200,33 @@ export function Home() {
           filter={taglineFilter}
           onFontChange={setTaglineFont}
           onFilterChange={setTaglineFilter}
+        />
+        <Range
+          label="Scroll trigger"
+          unit="px"
+          value={settings.trigger}
+          min={0}
+          max={1000}
+          step={10}
+          onChange={(trigger) => change({ trigger })}
+        />
+        <Range
+          label="Corner height"
+          unit="px"
+          value={settings.cornerHeight}
+          min={16}
+          max={200}
+          step={1}
+          onChange={(cornerHeight) => change({ cornerHeight })}
+        />
+        <Range
+          label="Corner margin"
+          unit="px"
+          value={settings.cornerMargin}
+          min={0}
+          max={100}
+          step={1}
+          onChange={(cornerMargin) => change({ cornerMargin })}
         />
         <label className={panelStyles.checkbox}>
           <input
