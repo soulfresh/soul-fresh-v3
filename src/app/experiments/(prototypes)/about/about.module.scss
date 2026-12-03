@@ -11,6 +11,15 @@
   p {
     margin: 0 0 1em;
   }
+
+  // Lifted over the homepage's fixed header, as the project titles and
+  // details are (see `project.module.scss`). On these pieces, not the
+  // section, so nothing around the title makes a stacking context that
+  // would stop it blending with the background.
+  > * {
+    position: relative;
+    z-index: 1;
+  }
 }
 
 // Sets the size the title's SVG is drawn at, in ems, as the project titles
@@ -109,8 +118,27 @@
   align-items: center;
 
   a {
+    --link-color: var(--about-color, currentColor);
+
     display: block;
-    color: var(--about-color, currentColor);
+    color: var(--link-color);
+
+    // A little darker on hover and keyboard focus, whatever the color.
+    &:hover,
+    &:focus-visible {
+      color: color-mix(in oklab, var(--link-color) 75%, #000);
+    }
+
+    // Darkens quickly and lightens back at a quarter of the speed. The state
+    // being entered sets the duration.
+    @media (prefers-reduced-motion: no-preference) {
+      transition: color $t-s * 4;
+
+      &:hover,
+      &:focus-visible {
+        transition-duration: $t-s;
+      }
+    }
   }
 }
 
