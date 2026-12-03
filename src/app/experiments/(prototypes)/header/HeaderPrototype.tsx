@@ -17,7 +17,7 @@ import { HeroLogo } from "./HeroLogo";
 import { LogoMark } from "./LogoMark";
 import { PhaseControls, phaseSeconds } from "./PhaseControls";
 import { PRESETS } from "./presets";
-import type { HomeSettings } from "./settings";
+import type { HeaderSettings } from "./settings";
 import { Tagline, TaglineMotionControls } from "./Tagline";
 import { DEFAULT_TAGLINE } from "./taglineMotion";
 import {
@@ -28,7 +28,7 @@ import {
 } from "./TextTagline";
 import { useTimeline } from "./useTimeline";
 
-import styles from "./home.module.scss";
+import styles from "./header.module.scss";
 
 /** Where the background gradient's hues start without an offset. */
 const DEFAULT_START_HUE = 90;
@@ -41,7 +41,7 @@ const rem = (n: number) => `${n}rem`;
  * it, so it falls back to the default. The preset's name comes along, and
  * saving replaces it.
  */
-function presetSettings(preset: HomeSettings): HomeSettings {
+function presetSettings(preset: HeaderSettings): HeaderSettings {
   return { ...preset, tagline: { ...DEFAULT_TAGLINE, ...preset.tagline } };
 }
 
@@ -57,11 +57,11 @@ function presetSettings(preset: HomeSettings): HomeSettings {
  * drawing, blends the logos and tagline with it or not, and swaps the
  * tagline for a text one to try other fonts.
  */
-export function Home() {
+export function HeaderPrototype() {
   const [settings, setSettings] = React.useState(() =>
     presetSettings(PRESETS[0]),
   );
-  const change = (changes: Partial<HomeSettings>) =>
+  const change = (changes: Partial<HeaderSettings>) =>
     setSettings((s) => ({ ...s, ...changes }));
   // Counts loads that change the settings and changes of logo, which key
   // the large logo so its entrance starts afresh. The first preset loading
@@ -70,7 +70,7 @@ export function Home() {
   // Here rather than in the large logo, so the panel can scrub them.
   const entrance = useTimeline(phaseSeconds(settings.entrance));
   const corner = useTimeline(phaseSeconds(settings.corner));
-  const loadPreset = (preset: HomeSettings) => {
+  const loadPreset = (preset: HeaderSettings) => {
     const loaded = presetSettings(preset);
     if (JSON.stringify(loaded) === JSON.stringify(settings)) return;
     setSettings(loaded);
@@ -128,7 +128,7 @@ export function Home() {
             homepage, so it says it's the current page. */}
         <a
           className={styles.headerLink}
-          href="/experiments/home"
+          href="/experiments/header"
           aria-current="page"
           aria-label="Soul Fresh"
         >
@@ -140,7 +140,7 @@ export function Home() {
         </a>
       </header>
       <main
-        className={styles.home}
+        className={styles.page}
         data-logo-blend={settings.difference || undefined}
         data-tagline-blend={settings.tagline.difference || undefined}
         style={pageVars}
@@ -184,7 +184,7 @@ export function Home() {
       <Panel>
         <NoJsToggle checked={jsOff} />
         <PresetControls
-          endpoint="/experiments/home/presets"
+          endpoint="/experiments/header/presets"
           settings={settings}
           onLoad={loadPreset}
         />

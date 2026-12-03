@@ -1,15 +1,15 @@
 import { logos } from "@/logos";
 
-import { Home } from "./Home";
+import { HeaderPrototype } from "./HeaderPrototype";
 import { PRESETS } from "./presets";
 
 /**
- * The homepage's resting state, rendered on the server with no JavaScript: a
- * large logo with the tagline under it, scrolling away with the page, and a
- * small logo fixed in the top-left corner. With JavaScript, the logo enters
- * and moves between the two places.
+ * The homepage header's resting state, rendered on the server with no
+ * JavaScript: a large logo with the tagline under it, scrolling away with
+ * the page, and a small logo fixed in the top-left corner. With
+ * JavaScript, the logo enters and moves between the two places.
  */
-export default function HomeExperiment() {
+export default function HeaderExperiment() {
   // logos.json is built from saved.json, which can be emptied.
   if (logos.logos.length === 0) {
     return (
@@ -23,5 +23,5 @@ export default function HomeExperiment() {
     return <p>No presets. Save one in the settings panel.</p>;
   }
 
-  return <Home />;
+  return <HeaderPrototype />;
 }

@@ -2,10 +2,10 @@ import type { PhaseSettings } from "./PhaseControls";
 import type { TaglineSettings } from "./taglineMotion";
 
 /**
- * Everything the home prototype's presets keep, except the background
+ * Everything the header prototype's presets keep, except the background
  * drawing, whose order is shuffled on every load.
  */
-export interface HomeSettings {
+export interface HeaderSettings {
   /** The saved logo's id. */
   logo: string;
   entrance: PhaseSettings;
@@ -23,6 +23,6 @@ export interface HomeSettings {
   difference: boolean;
 }
 
-export interface HomePreset extends HomeSettings {
+export interface HeaderPreset extends HeaderSettings {
   name: string;
 }

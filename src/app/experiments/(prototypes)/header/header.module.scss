@@ -30,7 +30,7 @@ $fade-in: fade-in var(--logo-fade) var(--logo-fade) both;
 //   of its font size.
 // --tagline-peek: how much of its first line shows in the first screen, in
 //   ems of its font size, down from the tops of the letters.
-.home {
+.page {
   // The tagline's font size, which is also each of its lines' height.
   --tagline-size: clamp(3rem, 17vw, var(--tagline-max));
 
@@ -168,7 +168,7 @@ $fade-in: fade-in var(--logo-fade) var(--logo-fade) both;
 
   animation: $fade-in;
 
-  .home[data-logo-blend] & {
+  .page[data-logo-blend] & {
     fill: #fff;
     mix-blend-mode: exclusion;
   }
@@ -201,7 +201,7 @@ $fade-in: fade-in var(--logo-fade) var(--logo-fade) both;
   font-size: var(--tagline-size);
 
   // Text in the font tester, outlines otherwise.
-  .home[data-tagline-blend] & {
+  .page[data-tagline-blend] & {
     color: #fff;
     fill: #fff;
     mix-blend-mode: exclusion;
@@ -296,10 +296,10 @@ $fade-in: fade-in var(--logo-fade) var(--logo-fade) both;
 // background. Draw them in the system text colour instead. Last, so it
 // overrides the fills above.
 @media (forced-colors: active) {
-  .home,
+  .page,
   .header[data-blend],
-  .home[data-logo-blend] .heroLogo,
-  .home[data-tagline-blend] .tagline {
+  .page[data-logo-blend] .heroLogo,
+  .page[data-tagline-blend] .tagline {
     fill: CanvasText;
     mix-blend-mode: normal;
   }

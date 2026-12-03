@@ -3,6 +3,6 @@ import { jsonFileHandlers } from "../../../jsonFile";
 // See logo/saved/route.dev.ts.
 export const dynamic = "force-static";
 
-const handlers = jsonFileHandlers("(prototypes)/home/presets.json");
+const handlers = jsonFileHandlers("(prototypes)/header/presets.json");
 export const GET = handlers.GET;
 export const PUT = handlers.PUT;

@@ -17,7 +17,7 @@ import {
 } from "./taglineMotion";
 import { WordMotionControls } from "./WordMotion";
 
-import styles from "./home.module.scss";
+import styles from "./header.module.scss";
 
 /** Distance between baselines, as a multiple of the font size. */
 const LINE_HEIGHT = 1;

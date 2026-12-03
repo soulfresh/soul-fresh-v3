@@ -51,7 +51,7 @@ every font used by the logo experiment's `saved.json` (these need no export in
 
 ## Experiments and the new homepage
 
-The home and projects prototypes under `src/app/experiments/(prototypes)/`
+The header and projects prototypes under `src/app/experiments/(prototypes)/`
 will become the homepage, replacing the jQuery code in `src/app/init.ts` and
 `src/components/*-interactivity.js`. Every experiment, and the homepage,
 must follow these rules. The reveal prototype is still being brought into
@@ -74,17 +74,17 @@ line (see `docs/superpowers/specs/`):
   `Panel` (`src/app/experiments/Panel.tsx`, with `PanelSection` for groups
   and `panel.module.scss`'s `field`/`checkbox` classes for controls). It is
   hidden below `$panel-breakpoint`.
-- **Presets are for settings chosen at runtime.** The home and reveal
+- **Presets are for settings chosen at runtime.** The header and reveal
   prototypes have them (`usePresets`/`PresetControls` in
   `src/app/experiments/`, stored through a dev-only route into the
   prototype's `presets.json`); the server page reads that JSON directly,
   and the reveal's responsive counterpart, the projects prototype, reads
-  the reveal's. Home's presets (logo, entrance, corner and tagline) store
-  lengths as rem numbers, which the page outputs as custom properties. The
-  projects prototype has presets too, through the `presets` prop of
-  `ProjectSettings`; they refer to home and reveal presets by name, so they
-  follow changes to them. Other experiments keep settled values as an
-  exported constant.
+  the reveal's. The header's presets (logo, entrance, corner and tagline)
+  store lengths as rem numbers, which the page outputs as custom
+  properties. The projects prototype has presets too, through the
+  `presets` prop of `ProjectSettings`; they refer to header and reveal
+  presets by name, so they follow changes to them. Other experiments keep
+  settled values as an exported constant.
 
 ## Working here
 

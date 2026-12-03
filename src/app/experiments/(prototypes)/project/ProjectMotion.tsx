@@ -13,7 +13,7 @@ import styles from "./project.module.scss";
 
 /**
  * A project's motion, with the settings of the `ProjectSettings` around
- * it: its title, rising with the home preset's tagline motion (the server
+ * it: its title, rising with the header preset's tagline motion (the server
  * renders the first preset's), blended or plain white, the video's motion
  * and shadow from the reveal preset, the springs the details in `scopeId`
  * trail the scroll on, where its CSS turns them on, and the details' fade
@@ -36,7 +36,7 @@ export function ProjectMotion({
   width: number;
   height: number;
 }) {
-  const { homePreset, tagline, reveal, spring, titleBlend } =
+  const { headerPreset, tagline, reveal, spring, titleBlend } =
     useProjectSettings();
   const { enhanced } = useEnhanced();
 
@@ -44,7 +44,7 @@ export function ProjectMotion({
     <>
       {/* Keyed by preset, so choosing one rises afresh. */}
       <ProjectTitle
-        key={homePreset}
+        key={headerPreset}
         name={name}
         videoId={videoId}
         motion={tagline}

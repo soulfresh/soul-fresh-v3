@@ -13,7 +13,7 @@ import { useFavorites } from "../../logo/useFavorites";
 import panelStyles from "../../panel.module.scss";
 import { PanelSection } from "../../PanelSection";
 
-import styles from "./home.module.scss";
+import styles from "./header.module.scss";
 
 const WORDS = ["Quality,", "Creative", "Software."];
 

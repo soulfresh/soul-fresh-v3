@@ -7,7 +7,7 @@ import { usePresets } from "./usePresets";
 import styles from "./panel.module.scss";
 
 interface Props<T extends object> {
-  /** The dev-only route that stores the presets, e.g. "/experiments/home/presets". */
+  /** The dev-only route that stores the presets, e.g. "/experiments/header/presets". */
   endpoint: string;
   settings: T;
   onLoad: (settings: T) => void;
