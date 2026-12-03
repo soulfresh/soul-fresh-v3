@@ -78,17 +78,19 @@
 
 // Big, faint and tilted, in the links' color, out of the flow so it hangs
 // up and left of the introduction it starts. Real text, so it reads
-// "Hello, I'm Marc." Over the bio, so it lets clicks through. Sized in rem,
-// so it follows the reader's font size, and offset in ems of its own size,
-// so it stays in place if that changes.
+// "Hello, I'm Marc." Behind the bio's white, in the bio's own stacking
+// context (it's lifted over the header), and lets clicks through. Sized in
+// rem, so it follows the reader's font size, and offset in ems of its own
+// size, so it stays in place if that changes.
 .bio .hello {
   position: absolute;
-  margin: -0.79em 0 0 -0.32em;
+  z-index: -1;
+  margin: -0.99em 0 0 -0.32em;
   color: var(--about-color, currentColor);
   font-family: $f-fat;
   font-size: 11.25rem;
   font-weight: $f-bold;
-  opacity: 0.1;
+  opacity: 0.3;
   transform: rotate(-3deg);
   pointer-events: none;
 }
