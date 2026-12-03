@@ -4,7 +4,8 @@ import { calSans400, layoutText, type FontData } from "@/fonts";
 
 import type { EasingName } from "../../easings";
 import { easings } from "../../easings";
-import { shapePoints } from "../stretch/stretch";
+import { scale, type Point } from "../morph/morph";
+import { shapePoints, translate } from "../stretch/stretch";
 
 import { offset, stretchWord, type Glyph } from "./stretchWord";
 import { useTimeline } from "./useTimeline";
@@ -87,6 +88,10 @@ export function layoutLines() {
  *
  * `angle` is the direction the line travels into place, in degrees, y
  * down: up (270) by default, waiting `slot` back from it.
+ *
+ * `waitScale` shrinks the waiting letters about where they wait,
+ * `waitAt`, in the glyphs' units; they grow back to full size as they
+ * stretch into place.
  */
 export function useRisingLine(
   ref: React.RefObject<Element | null>,
@@ -96,6 +101,8 @@ export function useRisingLine(
   settings: TaglineSettings,
   threshold = 0.99,
   angle = 270,
+  waitScale = 1,
+  waitAt: Point = [0, 0],
 ): Glyph[] {
   const length = staggerSpan(settings.motion) + settings.seconds;
   const timeline = useTimeline(length);
@@ -122,18 +129,37 @@ export function useRisingLine(
   }, [ref, rises, play, threshold]);
 
   if (!rises) return glyphs;
-  return stretchWord(
-    offset(glyphs, angle, slot),
-    glyphs,
+  // Measured from where the letters wait, the stretch's `scale`, which is
+  // about the origin, grows them from `waitScale` back to full size
+  // exactly as they arrive home.
+  const [x, y] = waitAt;
+  const home = move(glyphs, -x, -y);
+  const waiting = offset(home, angle, slot).map((glyph) => ({
+    ...glyph,
+    shape: scale(glyph.shape, waitScale, [0, 0]),
+  }));
+  const shown = stretchWord(
+    waiting,
+    home,
     settings.motion,
     timeline.progress * length,
     settings.seconds,
     {
       angle,
       distance: slot,
+      scale: 1 / waitScale,
       pointDuration: settings.pointDuration,
       easing: easings[settings.easing],
       progressEasing: easings[settings.progressEasing],
     },
   );
+  return move(shown, x, y);
+}
+
+/** `glyphs` moved by `dx`, `dy`. */
+function move(glyphs: Glyph[], dx: number, dy: number): Glyph[] {
+  return glyphs.map((glyph) => ({
+    ...glyph,
+    shape: translate(glyph.shape, dx, dy),
+  }));
 }

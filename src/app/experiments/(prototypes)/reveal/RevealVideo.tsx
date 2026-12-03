@@ -25,25 +25,23 @@ interface Props {
   seedOffset: number;
   /** Eases the placeholder's scale as it scrolls into view. */
   scaleEasing: EasingName;
-  /** Opacity of the shadow behind the clip shape, 0–1. */
+  /**
+   * Opacity of the shadow behind the clip shape at full size and when
+   * shrunk, 0–1. It moves between the two as the placeholder scales, so a
+   * darker shadow when shrunk makes it seem closer to the placeholder.
+   */
   shadowOpacity: number;
+  outShadowOpacity: number;
+  /** The placeholder's centre relative to the light, in px. */
+  lightOffset: Point;
+  /** How high the light is above the page, in px. */
+  lightHeight: number;
   /**
-   * How far the shadow falls from the video at full size and when shrunk,
-   * in px before the placeholder's scale. It moves between the two as the
-   * placeholder scales, so a shorter distance when shrunk makes the
-   * placeholder seem to sink towards its shadow as it moves away.
+   * How high the placeholder floats above the page at full size and when
+   * shrunk, in px. It moves between the two as the placeholder scales.
    */
-  shadowDistance: number;
-  outShadowDistance: number;
-  /** The direction the shadow falls in, as a unit vector. */
-  shadowDirection: Point;
-  /**
-   * How much the shadow is stretched vertically when shrunk, away from the
-   * light; 1 leaves it unstretched. It eases back to 1 as the placeholder
-   * scales up, so the shadow spreads as the placeholder moves away from the
-   * light.
-   */
-  outShadowStretch: number;
+  elevation: number;
+  outElevation: number;
   ref?: React.Ref<HTMLDivElement>;
 }
 
@@ -59,10 +57,11 @@ interface Props {
  * scales along with the element it clips. The point overlay sits outside
  * the clipped wrapper so its markers aren't cut off. A copy of the clip
  * shape sits behind the video, offset, as its shadow, with a box inside
- * scaled and rounded like the video so the corners match. Its offset
- * follows the scroll scale, from `outShadowDistance` when shrunk to
- * `shadowDistance`, in `shadowDirection`, and it is stretched
- * vertically by up to `outShadowStretch`.
+ * scaled and rounded like the video so the corners match. The light at
+ * `lightOffset` and `lightHeight` casts it, with the placeholder floating
+ * from `outElevation` when shrunk to `elevation` as it scales, and its
+ * opacity follows from `outShadowOpacity` to `shadowOpacity` (see
+ * `revealLook`).
  *
  * The scroll scale goes on an inner wrapper so the outer element, which the
  * caller measures for visibility, keeps its natural size; scaling what is
@@ -79,24 +78,27 @@ export function RevealVideo({
   seedOffset,
   scaleEasing,
   shadowOpacity,
-  shadowDistance,
-  outShadowDistance,
-  shadowDirection,
-  outShadowStretch,
+  outShadowOpacity,
+  lightOffset,
+  lightHeight,
+  elevation,
+  outElevation,
   ref,
 }: Props) {
   const videoRef = React.useRef<HTMLVideoElement>(null);
   const morph = useMorphShape(width, height, progress, settings, seedOffset);
   const { shape, coverScale } = morph;
-  const { scale, cornerRadius, shadowTransform, shadowOrigin } = revealLook(
+  const { scale, cornerRadius, shadowTransform, ...look } = revealLook(
     progress,
     morph,
-    shadowDirection,
+    lightOffset,
     {
       scaleEasing,
-      shadowDistance,
-      outShadowDistance,
-      outShadowStretch,
+      shadowOpacity,
+      outShadowOpacity,
+      lightHeight,
+      elevation,
+      outElevation,
     },
   );
 
@@ -134,12 +136,14 @@ export function RevealVideo({
           style={{
             clipPath,
             transform: shadowTransform,
-            transformOrigin: shadowOrigin,
           }}
           aria-hidden
         >
           <div
-            style={{ ...cover, background: `rgb(0 0 0 / ${shadowOpacity})` }}
+            style={{
+              ...cover,
+              background: `rgb(0 0 0 / ${look.shadowOpacity})`,
+            }}
           />
         </div>
         <div className={styles.clip} style={{ clipPath }}>

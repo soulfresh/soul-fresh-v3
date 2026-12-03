@@ -13,12 +13,13 @@ import {
   type MorphOutlines,
 } from "../../MorphingRect";
 import { useEnhanced } from "../../NoJsToggle";
+import { useNearView } from "../../useNearView";
 import { toClipPolygon } from "../morph/morph";
 import {
+  easeProgress,
   fromLight,
   morphProgress,
   revealLook,
-  shadowDirection,
   visibleFraction,
 } from "../reveal/revealMotion";
 import type { RevealSettings } from "../reveal/settings";
@@ -28,11 +29,14 @@ import type { RevealSettings } from "../reveal/settings";
  * moves its placeholders, with the same shared maths, so tuning the reveal
  * tunes this too. As the video comes fully into view it grows from half
  * size and its clip morphs from the shrunk rectangle to the full video.
- * Its shadow falls away from a light at
- * the left of the window, halfway down, so it turns up or down as the
- * video scrolls past, and lengthens and unstretches as the video grows.
+ * Its shadow is cast by a point light above the page, so it falls away
+ * from the light and passes smoothly under the video as the video passes
+ * it, and falls further and lightens as the video grows and rises.
  * Each time the video is fully revealed it picks a new point count, layout
  * and direction, so its next morph moves differently. Renders nothing.
+ *
+ * The scroll sets where the morph should be, and the shown progress eases
+ * after it over time (see `easeProgress`), rather than jumping with it.
  *
  * `width` and `height` are the video's natural size, which the morph's
  * points are placed in, as the reveal places them.
@@ -43,10 +47,10 @@ import type { RevealSettings } from "../reveal/settings";
  * for anything that fades with it.
  *
  * The server renders the video at rest: full size and unclipped, with its
- * shadow straight across at `shadowDistance`, as it is when the video is
- * centred in the window. This only sets the custom properties the video's
+ * shadow as the light casts it when the video is centred in the window. This only sets the custom properties the video's
  * CSS reads, once enhanced and without reduced motion, so it stays at rest
- * otherwise.
+ * otherwise. It also only runs while the video is near the screen (see
+ * `useNearView`), so a long list of videos only moves the few in sight.
  */
 export function VideoMotion({
   videoId,
@@ -63,10 +67,11 @@ export function VideoMotion({
   settings: RevealSettings;
 }) {
   const { enhanced } = useEnhanced();
+  const near = useNearView(videoId);
 
   React.useEffect(() => {
     const video = document.getElementById(videoId);
-    if (!enhanced || !video) return;
+    if (!enhanced || !near || !video) return;
     const scope = (scopeId && document.getElementById(scopeId)) || video;
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
@@ -75,11 +80,19 @@ export function VideoMotion({
     let morph: MorphSettings = settings.morph;
     let outlines: MorphOutlines = morphOutlines(width, height, morph);
     let lastProgress = -1;
+    // The progress shown, easing after the scroll's; starts where the
+    // scroll puts it, so nothing animates on load.
+    let progress = morphProgress(visibleFraction(video));
+    let lastTime = 0;
 
     let frame = 0;
-    const update = () => {
+    const update = (time?: number) => {
       frame = 0;
-      const progress = morphProgress(visibleFraction(video));
+      const target = morphProgress(visibleFraction(video));
+      const dt = time && lastTime ? (time - lastTime) / 1000 : 0;
+      lastTime = time ?? 0;
+      progress = easeProgress(progress, target, dt);
+
       // Just fully revealed: pick new points and a new direction.
       if (progress === 0 && lastProgress !== 0) {
         morph = { ...morph, ...randomPointLayout(), angle: randomAngle() };
@@ -91,13 +104,8 @@ export function VideoMotion({
       const look = revealLook(
         progress,
         shape,
-        shadowDirection(fromLight(video), settings.shadowTilt),
-        {
-          ...settings,
-          outShadowStretch: settings.stretchShadow
-            ? settings.outShadowStretch
-            : 1,
-        },
+        fromLight(video, [settings.lightX, settings.lightY]),
+        settings,
       );
       const vars = {
         "--video-lift": `${look.lift}`,
@@ -105,11 +113,18 @@ export function VideoMotion({
         "--video-clip": toClipPolygon(shape.shape, width, height),
         "--video-cover": `${shape.coverScale}`,
         "--video-radius": `${look.cornerRadius}px`,
+        "--shadow-motion-opacity": `${look.shadowOpacity}`,
         "--shadow-transform": look.shadowTransform,
-        "--shadow-origin": look.shadowOrigin,
       };
       for (const [name, value] of Object.entries(vars)) {
         scope.style.setProperty(name, value);
+      }
+
+      // Keep easing until caught up; the next scroll starts it again.
+      if (progress !== target) {
+        frame = requestAnimationFrame(update);
+      } else {
+        lastTime = 0;
       }
     };
     // Coalesce scroll and resize events into one measurement per frame.
@@ -126,7 +141,7 @@ export function VideoMotion({
       window.removeEventListener("resize", schedule);
       for (const name of MOTION_VARS) scope.style.removeProperty(name);
     };
-  }, [videoId, scopeId, width, height, settings, enhanced]);
+  }, [videoId, scopeId, width, height, settings, enhanced, near]);
 
   return null;
 }
@@ -137,6 +152,6 @@ const MOTION_VARS = [
   "--video-clip",
   "--video-cover",
   "--video-radius",
+  "--shadow-motion-opacity",
   "--shadow-transform",
-  "--shadow-origin",
 ];

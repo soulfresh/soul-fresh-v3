@@ -17,7 +17,7 @@ import {
 import { PointsOverlay } from "./PointsOverlay";
 
 /** How small the rectangle gets at progress 1, about its centre. */
-const SHRINK = 0.5;
+export const SHRINK = 0.65;
 
 interface Props {
   /** Size of the full rectangle, in SVG user units. */

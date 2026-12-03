@@ -14,6 +14,9 @@ $details-gap: 2rem;
 // is inset from its left edge; the details are too when under it, and down
 // from its top when beside it. Below $inset-breakpoint there's too little
 // room, so nothing is inset from the left.
+// Below it, the details also stop trailing the scroll on a spring, as on a
+// small screen there's already a lot moving, and fading in with the video,
+// and the page's side padding halves, so the content isn't squeezed.
 $details-inset: 2rem;
 $inset-breakpoint: 650px;
 
@@ -25,15 +28,22 @@ $inset-breakpoint: 650px;
   flex-direction: column;
   align-items: center;
   min-height: 100vh;
-  padding: 100svh 4rem;
+  padding: 100svh 2rem;
   overflow-x: clip;
   background: $background;
   font-family: $f-body;
+
+  @media (min-width: $inset-breakpoint) {
+    padding-inline: 4rem;
+  }
 }
 
 // The title over the video and the details under it, as wide as the video
 // so they line up with its left edge. A container, so the title can find
 // the video's centre from its width (`cqw`).
+//
+// `--scroll-spring: on` lets `ScrollSpring` hang the details on a spring,
+// only on larger screens.
 .project {
   // How far the title and details are inset from the left.
   --inset-x: 0px;
@@ -45,6 +55,7 @@ $inset-breakpoint: 650px;
 
   @media (min-width: $inset-breakpoint) {
     --inset-x: #{$details-inset};
+    --scroll-spring: on;
   }
 
   // The video leaves room for the details beside it, and the margin
@@ -57,8 +68,9 @@ $inset-breakpoint: 650px;
 }
 
 // The video, with the details under it, or beside it on large screens,
-// lined up with its top. The details come after the video, so they paint
-// over its shadow.
+// lined up with its top. The details come after the video and, like its
+// shadow's layer, are positioned, so they paint over its shadow; the
+// video's own layer, with a z-index, still paints over them.
 .media {
   // The article has already made room for the details, so the video fills
   // this box rather than making room again.
@@ -71,6 +83,7 @@ $inset-breakpoint: 650px;
   gap: 1rem;
 
   .projectDetails {
+    position: relative;
     margin-inline-start: var(--inset-x);
   }
 
@@ -93,20 +106,15 @@ $inset-breakpoint: 650px;
 // with its bottom on the video's bottom, so the video, which paints over
 // it, hides whatever's behind it. The letters sit in its top left, inset
 // by `--inset-x` and `--title-gap` (set inline) above the video, and stretch
-// in from its centre. The video's height is the project's width (`cqw`)
-// over its aspect ratio.
-//
-// Shrinks and grows with the video, from `--video-scale`, which
-// `VideoMotion` sets on the project, about the video's centre, so the title
-// stays the same distance above it.
+// in from the video's centre, shrunk to fit behind it (see `ProjectTitle`),
+// so the title stays full size as the video shrinks and grows. The video's
+// height is the project's width (`cqw`) over its aspect ratio.
 .title {
   --video-height: calc(100cqw / var(--aspect));
 
   align-self: stretch;
   margin: 0 0 calc(-1 * var(--video-height));
   padding: 0 0 calc(var(--title-gap) + var(--video-height)) var(--inset-x);
-  transform: scale(var(--video-scale, 1));
-  transform-origin: 50% calc(100% - var(--video-height) / 2);
   font-size: clamp(2.5rem, 8vw, 5rem);
   line-height: 1;
   fill: #fff;
@@ -143,15 +151,22 @@ $inset-breakpoint: 650px;
   p {
     margin: 0;
   }
+
+  // Touching boxes can show a hairline seam where browsers round their
+  // edges, so each overlaps the one above it by a pixel.
+  p + p {
+    margin-top: -1px;
+  }
 }
 
-// Each group trails the scroll on a spring, by `--spring-y`, which
-// `ScrollSpring` sets, and fades in as the video grows, by `--video-lift`,
-// which `VideoMotion` sets on the project. Without them the group sits in
-// place, fully opaque.
+// Each group fades in as the video grows, by `--video-lift`, which
+// `VideoMotion` sets on the project. Without it, or below
+// $inset-breakpoint, where the details sit under the video and the fade
+// would hide them before they're legible, the group is fully opaque.
 .group {
-  opacity: var(--video-lift, 1);
-  translate: 0 var(--spring-y, 0px);
+  @media (min-width: $inset-breakpoint) {
+    opacity: var(--video-lift, 1);
+  }
 }
 
 // The white box behind each detail, as wide as its text. A block rather
