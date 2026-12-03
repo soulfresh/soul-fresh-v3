@@ -8,6 +8,7 @@ import { PRESETS } from "../header/presets";
 import type { TaglineSettings } from "../header/taglineMotion";
 
 import { AboutTitle } from "./AboutTitle";
+import { YearsSince } from "./YearsSince";
 
 import styles from "./about.module.scss";
 
@@ -39,8 +40,8 @@ export interface AboutProps {
  * a big, faint, tilted "Hello," in the links' color, the introduction, the
  * bio, the skill lists and links to GitHub and LinkedIn. The icons are
  * inline SVG, so it needs no icon font. Server rendered, apart from the
- * title's rise; the years of experience count to the year the page was
- * built.
+ * title's rise and the years of experience, which count to the year the
+ * page was built and, once hydrated, to the current year (`YearsSince`).
  */
 export function About({
   color,
@@ -48,7 +49,6 @@ export function About({
   className,
 }: AboutProps) {
   const { bio, github, linkedin } = data.about;
-  const years = new Date().getFullYear() - START_YEAR;
 
   return (
     <div
@@ -65,7 +65,9 @@ export function About({
         <p className={styles.intro}>
           <span className={styles.highlight}>
             I&apos;m Marc. I&apos;m a Front-End and Full-Stack developer
-            with {years}+ years of development, team leadership and product
+            with{" "}
+            <YearsSince since={START_YEAR} builtIn={new Date().getFullYear()} />
+            + years of development, team leadership and product
             management experience.
           </span>
         </p>
