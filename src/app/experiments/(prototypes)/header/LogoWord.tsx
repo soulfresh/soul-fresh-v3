@@ -20,6 +20,9 @@ export function Word({
   );
 }
 
+/** The id of the group in `LogoSprite` that draws a logo's letters. */
+export const spriteId = (id: string) => `logo-${id}`;
+
 /** A viewBox fitted tightly to a logo's letters. */
 export function logoViewBox({ x1, y1, x2, y2 }: Bounds) {
   return [x1, y1, x2 - x1, y2 - y1].map((n) => n.toFixed(2)).join(" ");

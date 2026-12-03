@@ -4,7 +4,6 @@ import React from "react";
 
 import { visibleProjects } from "@/app/projects";
 import { BackgroundGradient } from "@/components/background-gradient";
-import { logos } from "@/logos";
 
 import { FullWindowDrawing } from "../../FullWindowDrawing";
 import { NoJsToggle, useEnhanced } from "../../NoJsToggle";
@@ -30,6 +29,12 @@ import { useTimeline } from "./useTimeline";
 
 import styles from "./header.module.scss";
 
+/** A saved logo, as the panel offers it. */
+export interface LogoOption {
+  id: string;
+  label: string;
+}
+
 /**
  * The page around a saved logo: the small logo in the fixed header and the
  * large one in the hero, with the tagline under it. The server renders the
@@ -45,11 +50,14 @@ import styles from "./header.module.scss";
 export function HeaderPrototype({
   restingLogo,
   cornerLogo,
+  logoOptions,
 }: {
   /** The large logo at rest: every saved logo (`LogoChoice`). */
   restingLogo: React.ReactNode;
   /** The header's logo: every saved logo (`LogoChoice`). */
   cornerLogo: React.ReactNode;
+  /** The saved logos, for the panel to choose from. */
+  logoOptions: LogoOption[];
 }) {
   const [settings, setSettings] = React.useState(() =>
     presetSettings(PRESETS[0]),
@@ -92,11 +100,11 @@ export function HeaderPrototype({
   const [drawing, setDrawing] = React.useState(0);
   // A preset whose logo is no longer saved falls back to the first logo.
   const logo =
-    logos.logos.find((l) => l.id === settings.logo) ?? logos.logos[0];
+    logoOptions.find((l) => l.id === settings.logo)?.id ?? logoOptions[0].id;
 
   return (
     // Shows the chosen logo in both places (see LogoChoice).
-    <div data-logo={logo.id}>
+    <div data-logo={logo}>
       <CornerHeader
         settings={settings}
         href="/experiments/header"
@@ -117,7 +125,6 @@ export function HeaderPrototype({
         <section className={styles.hero}>
           <HeroLogo
             key={entrances}
-            logo={logo}
             entrance={settings.entrance}
             corner={settings.corner}
             entranceTimeline={entrance}
@@ -155,15 +162,15 @@ export function HeaderPrototype({
         <label className={panelStyles.field}>
           Logo
           <select
-            value={logo.id}
+            value={logo}
             onChange={(e) => {
               change({ logo: e.target.value });
               setEntrances((n) => n + 1);
             }}
           >
-            {logos.logos.map((l) => (
+            {logoOptions.map((l) => (
               <option key={l.id} value={l.id}>
-                {l.words.soul.fontKey} + {l.words.fresh.fontKey}
+                {l.label}
               </option>
             ))}
           </select>

@@ -4,15 +4,12 @@ import "server-only";
 
 import { logos, placeLogo } from "@/logos";
 
-import { logoViewBox, Word } from "./LogoWord";
+import { logoViewBox, spriteId, Word } from "./LogoWord";
 import { PRESETS } from "./presets";
 
 import styles from "./logo-choice.module.scss";
 
 const ids = logos.logos.map((logo) => logo.id);
-
-/** The id of the `<g>` in `LogoSprite` that draws a logo. */
-const spriteId = (id: string) => `logo-${id}`;
 
 /**
  * The logo the page shows without JavaScript: the first preset's, or the
@@ -41,8 +38,14 @@ export function LogoSprite() {
       <defs>
         {logos.logos.map((logo) => {
           const placed = placeLogo(logo);
+          const { x1, y1, x2, y2 } = logo.bounds;
           return (
-            <g key={logo.id} id={spriteId(logo.id)}>
+            // Its bounds, for `readLogo`.
+            <g
+              key={logo.id}
+              id={spriteId(logo.id)}
+              data-bounds={[x1, y1, x2, y2].join(" ")}
+            >
               <Word name="soul" glyphs={placed.soul} />
               <Word name="fresh" glyphs={placed.fresh} />
             </g>

@@ -158,8 +158,8 @@ $fade-in: fade-in var(--logo-fade) var(--logo-fade) both;
   padding: 0 1.5rem 6rem;
 }
 
-// The logo's box in the flow. Its aspect ratio is set inline from the
-// logo's bounds, so it keeps its space once the logo is fixed.
+// The logo's box in the flow, as tall as the resting logo makes it, which
+// stays in the flow, hidden, once the logo is fixed.
 .heroTitle {
   align-self: center;
   margin: 0;

@@ -2,7 +2,7 @@
 
 import React from "react";
 
-import { placeLogo, type Logo } from "@/logos";
+import type { PlacedLogo } from "@/logos";
 
 import { Word } from "./LogoWord";
 import {
@@ -12,6 +12,7 @@ import {
   type LogoGeometry,
 } from "./logoMotion";
 import type { PhaseSettings } from "./PhaseControls";
+import { readLogo } from "./readLogo";
 import type { Timeline } from "./useTimeline";
 
 /** Where the logo rests in the window, and where it moves, once mounted. */
@@ -21,27 +22,31 @@ interface Stage {
   top: number;
   /** CSS px per logo unit. */
   scale: number;
+  /** The logo's letters, read from the page. */
+  placed: PlacedLogo;
   geometry: LogoGeometry;
 }
 
 /**
- * The large logo, as the page's heading. CSS sizes the heading's box from
- * the logo's proportions. At rest, and without JavaScript, `children` (every
- * saved logo, from the server) fill that box and scroll away with it,
- * showing the one an ancestor's `data-logo` names, which should be `logo`.
+ * The large logo, as the page's heading. At rest, and without JavaScript,
+ * `children` (every saved logo, from the server) fill the heading's width
+ * and scroll away with it, showing the one an ancestor's `data-logo` names,
+ * whose proportions give the heading its height.
  *
  * Once `enhanced`, the resting logo is hidden, keeping its space, and an SVG
- * fixed over the whole window draws the logo instead, in CSS px with no
- * viewBox, so the letters have the window to stretch across. Its home is
+ * fixed over the whole window draws the logo instead, with the letters read
+ * back from the page (see `readLogo`), so the glyph data stays out of the
+ * browser's JavaScript. It's in CSS px with no viewBox, so the letters have
+ * the window to stretch across. Its home is
  * where the heading's box is when the page is scrolled to the top, and it
  * holds there as the page scrolls. The logo stretches in from offscreen,
  * then into the header logo's place (`corner`) once the page scrolls past
- * the CSS `--logo-switch`, and back out above it. `switchRef`'s height is that distance, as CSS resolves it.
- * The two moves' timelines come from outside, so the settings panel can
- * scrub them.
+ * the CSS `--logo-switch`, and back out above it. `switchRef`'s height is
+ * that distance, as CSS resolves it. The two moves' timelines come from
+ * outside, so the settings panel can scrub them. Remount it (with a `key`)
+ * when `data-logo` changes, so it reads the new logo.
  */
 export function HeroLogo({
-  logo,
   entrance: entranceSettings,
   corner: cornerSettings,
   entranceTimeline: entrance,
@@ -55,7 +60,6 @@ export function HeroLogo({
   svgClassName,
   children,
 }: {
-  logo: Logo;
   entrance: PhaseSettings;
   corner: PhaseSettings;
   /** Each lasting its phase's `phaseSeconds`. */
@@ -83,8 +87,6 @@ export function HeroLogo({
   const headingRef = React.useRef<HTMLHeadingElement>(null);
   const svgRef = React.useRef<SVGSVGElement>(null);
   const [stage, setStage] = React.useState<Stage | null>(null);
-  const placed = React.useMemo(() => placeLogo(logo), [logo]);
-  const { x1, y1, x2, y2 } = placed.bounds;
 
   // Which side of the switch the page is scrolled to. Only crossing it plays
   // the corner move, so scrolling further either way doesn't restart it.
@@ -96,6 +98,9 @@ export function HeroLogo({
     const svg = svgRef.current;
     const header = cornerRef.current;
     if (!enhanced || !heading || !svg || !header) return;
+    const placed = readLogo(heading);
+    if (!placed) return;
+    const { x1, y1, x2 } = placed.bounds;
     const update = () => {
       const box = heading.getBoundingClientRect();
       // The fixed SVG is the window.
@@ -111,6 +116,7 @@ export function HeroLogo({
         left,
         top,
         scale,
+        placed,
         geometry: {
           ...entranceDistances(placed, x(view.left), y(view.bottom)),
           corner: cornerTransform(placed.bounds, {
@@ -131,7 +137,7 @@ export function HeroLogo({
       if (element) observer.observe(element);
     }
     return () => observer.disconnect();
-  }, [enhanced, placed, cornerRef, headerLayout, x1, y1, x2]);
+  }, [enhanced, cornerRef, headerLayout]);
 
   // Watch the scroll and play the corner move across the switch. A page
   // loaded past the switch starts in the corner.
@@ -179,7 +185,7 @@ export function HeroLogo({
   const frame =
     stage &&
     logoFrame(
-      placed,
+      stage.placed,
       {
         entrance: entranceSettings,
         corner: cornerSettings,
@@ -194,7 +200,6 @@ export function HeroLogo({
       ref={headingRef}
       className={className}
       data-enhanced={enhanced || undefined}
-      style={{ aspectRatio: `${x2 - x1} / ${y2 - y1}` }}
     >
       {children}
       {enhanced && (
@@ -207,7 +212,7 @@ export function HeroLogo({
           {/* Not drawn until measured. */}
           {stage && frame && (
             <g
-              transform={`translate(${stage.left} ${stage.top}) scale(${stage.scale}) translate(${-x1} ${-y1})`}
+              transform={`translate(${stage.left} ${stage.top}) scale(${stage.scale}) translate(${-stage.placed.bounds.x1} ${-stage.placed.bounds.y1})`}
             >
               <Word name="soul" glyphs={frame.soul} />
               <Word name="fresh" glyphs={frame.fresh} />
