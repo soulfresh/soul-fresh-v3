@@ -14,7 +14,6 @@ import { PresetControls } from "../../PresetControls";
 import { Range } from "../../Range";
 
 import { HeroLogo } from "./HeroLogo";
-import { LogoMark } from "./LogoMark";
 import { PhaseControls, phaseSeconds } from "./PhaseControls";
 import { PRESETS } from "./presets";
 import type { HeaderSettings } from "./settings";
@@ -57,7 +56,15 @@ function presetSettings(preset: HeaderSettings): HeaderSettings {
  * drawing, blends the logos and tagline with it or not, and swaps the
  * tagline for a text one to try other fonts.
  */
-export function HeaderPrototype() {
+export function HeaderPrototype({
+  restingLogo,
+  cornerLogo,
+}: {
+  /** The large logo at rest: every saved logo (`LogoChoice`). */
+  restingLogo: React.ReactNode;
+  /** The header's logo: every saved logo (`LogoChoice`). */
+  cornerLogo: React.ReactNode;
+}) {
   const [settings, setSettings] = React.useState(() =>
     presetSettings(PRESETS[0]),
   );
@@ -79,7 +86,7 @@ export function HeaderPrototype() {
   // JavaScript animates the logo and tagline instead of the CSS swapping
   // the logos.
   const { enhanced, jsOff } = useEnhanced();
-  const cornerRef = React.useRef<SVGSVGElement>(null);
+  const cornerRef = React.useRef<HTMLSpanElement>(null);
   const switchRef = React.useRef<HTMLDivElement>(null);
   // Set on the header and the page, as the header is outside it.
   const cornerVars = {
@@ -115,7 +122,8 @@ export function HeaderPrototype() {
     logos.logos.find((l) => l.id === settings.logo) ?? logos.logos[0];
 
   return (
-    <>
+    // Shows the chosen logo in both places (see LogoChoice).
+    <div data-logo={logo.id}>
       {/* Outside <main>, so it's the page's banner landmark. */}
       <header
         className={styles.header}
@@ -132,11 +140,9 @@ export function HeaderPrototype() {
           aria-current="page"
           aria-label="Soul Fresh"
         >
-          <LogoMark
-            ref={cornerRef}
-            logo={logo}
-            className={styles.headerLogo}
-          />
+          <span ref={cornerRef} className={styles.headerLogo}>
+            {cornerLogo}
+          </span>
         </a>
       </header>
       <main
@@ -166,8 +172,10 @@ export function HeaderPrototype() {
             switchRef={switchRef}
             onCornerChange={setInCorner}
             className={styles.heroTitle}
-            svgClassName={styles.heroLogo}
-          />
+            svgClassName={styles.heroMotion}
+          >
+            {restingLogo}
+          </HeroLogo>
           {/* Text tries any Google font without building its outlines. */}
           {fontTester ? (
             <TextTagline font={taglineFont} className={styles.tagline} />
@@ -241,7 +249,9 @@ export function HeaderPrototype() {
             min={-1}
             max={2}
             step={0.025}
-            onChange={(peek) => change({ tagline: { ...settings.tagline, peek } })}
+            onChange={(peek) =>
+              change({ tagline: { ...settings.tagline, peek } })
+            }
           />
           <TaglineMotionControls
             settings={settings.tagline}
@@ -326,6 +336,6 @@ export function HeaderPrototype() {
           Switch background
         </button>
       </Panel>
-    </>
+    </div>
   );
 }

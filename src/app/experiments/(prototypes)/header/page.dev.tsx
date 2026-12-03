@@ -1,7 +1,10 @@
 import { logos } from "@/logos";
 
 import { HeaderPrototype } from "./HeaderPrototype";
+import { LogoChoice, LogoSprite } from "./LogoChoice";
 import { PRESETS } from "./presets";
+
+import styles from "./header.module.scss";
 
 /**
  * The homepage header's resting state, rendered on the server with no
@@ -23,5 +26,16 @@ export default function HeaderExperiment() {
     return <p>No presets. Save one in the settings panel.</p>;
   }
 
-  return <HeaderPrototype />;
+  // Drawn here, on the server, so the glyph data stays in the HTML.
+  return (
+    <>
+      <LogoSprite />
+      <HeaderPrototype
+        restingLogo={
+          <LogoChoice className={styles.heroLogo} title="Soul Fresh" />
+        }
+        cornerLogo={<LogoChoice />}
+      />
+    </>
+  );
 }

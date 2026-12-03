@@ -116,9 +116,15 @@ $fade-in: fade-in var(--logo-fade) var(--logo-fade) both;
   line-height: 0;
 }
 
+// Around the corner logo, for the JavaScript to measure. As wide as its
+// height makes it.
 .headerLogo {
-  height: var(--corner-height);
-  width: auto;
+  display: block;
+
+  svg {
+    height: var(--corner-height);
+    width: auto;
+  }
 }
 
 // As tall as the scroll distance to the logo switch, for the JavaScript to
@@ -158,15 +164,15 @@ $fade-in: fade-in var(--logo-fade) var(--logo-fade) both;
   line-height: 0;
 }
 
-// Fills the heading's box until mounted, then the whole window, so the
-// letters can stretch anywhere in it. Painted above the tagline, which
-// scrolls up under it.
+// The logo at rest, filling the heading's box. Painted above the tagline,
+// which scrolls up under it.
 .heroLogo {
-  display: block;
-  width: 100%;
-  height: 100%;
-
   animation: $fade-in;
+
+  svg {
+    width: 100%;
+    height: auto;
+  }
 
   .page[data-logo-blend] & {
     fill: #fff;
@@ -182,14 +188,31 @@ $fade-in: fade-in var(--logo-fade) var(--logo-fade) both;
     animation-range: normal, 0 var(--logo-switch);
   }
 
-  // Once mounted it enters and moves into the header logo's place, so the
-  // CSS no longer fades or hides it.
-  &[data-fixed] {
+  // Once mounted the fixed SVG below draws the logo instead, so this one
+  // only keeps its space. No animation, as it would set the visibility.
+  .heroTitle[data-enhanced] & {
     animation: none;
-    position: fixed;
-    inset: 0;
-    // Lets clicks through to the page under the window-sized SVG.
-    pointer-events: none;
+    visibility: hidden;
+  }
+}
+
+// Once mounted, the logo is drawn over the whole window, so the letters can
+// stretch anywhere in it. It enters and moves into the header logo's place,
+// so the CSS doesn't fade or hide it.
+.heroMotion {
+  display: block;
+  position: fixed;
+  inset: 0;
+  // An SVG keeps its own size rather than stretching to the insets, and
+  // without one it's 300 by 150.
+  width: 100%;
+  height: 100%;
+  // Lets clicks through to the page under the window-sized SVG.
+  pointer-events: none;
+
+  .page[data-logo-blend] & {
+    fill: #fff;
+    mix-blend-mode: exclusion;
   }
 }
 
