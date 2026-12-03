@@ -24,7 +24,7 @@ const projectYears = projects.map((p) => ({
  * The homepage's projects, each as the details prototype shows it (see
  * `Project`), so tuning a project there tunes them all here. The server
  * renders them at rest, with no JavaScript, spaced by the first reveal
- * preset's gap. Once enhanced, on all but small screens, their years
+ * preset's gap. Once enhanced, on large screens, their years
  * drift behind them (see `ProjectYears`).
  */
 export default function ProjectsExperiment() {

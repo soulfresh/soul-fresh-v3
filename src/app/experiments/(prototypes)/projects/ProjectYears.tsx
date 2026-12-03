@@ -26,8 +26,8 @@ import styles from "./projects.module.scss";
  * `projects` are the ids of the projects' elements, with their years.
  *
  * Decoration only: rendered once enhanced, so not without JavaScript, and
- * hidden by CSS on small screens. With reduced motion they stay centred,
- * and the focused year grows without animating.
+ * hidden by CSS on all but large screens. With reduced motion they stay
+ * centred, and the focused year grows without animating.
  */
 export function ProjectYears({
   projects,

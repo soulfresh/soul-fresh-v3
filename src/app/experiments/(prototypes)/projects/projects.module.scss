@@ -50,8 +50,8 @@
 // The projects' years (see `ProjectYears`), fixed behind them, down the
 // left, in the font from `yearFonts.ts`, at a size that fits them all on
 // the window. The list is offset by `--years-offset`, set by the script as
-// the page scrolls. Not on small screens, which have enough moving
-// already. Lets clicks through to the drawings. Its blend mode, and the
+// the page scrolls. Only on large screens, where the details sit beside
+// the videos. Lets clicks through to the drawings. Its blend mode, and the
 // years' opacity, focused scale, easing and duration, are set inline: the
 // blend on this layer rather than the list, since being fixed makes it a
 // stacking context the list could only blend within.
@@ -61,7 +61,7 @@
   inset: 0;
   pointer-events: none;
 
-  @media (min-width: layout.$inset-breakpoint) {
+  @media (min-width: layout.$details-beside) {
     @include layout.side-padding;
 
     display: flex;
