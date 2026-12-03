@@ -10,3 +10,27 @@
 .content {
   position: relative;
 }
+
+// For now the logo is centred in the first screen. The header prototype's
+// layout replaces this when it comes in.
+.hero {
+  display: grid;
+  place-items: center;
+  min-height: 100svh;
+}
+
+.logo {
+  width: min(80vw, 50rem);
+  margin: 0;
+  line-height: 0;
+
+  svg {
+    width: 100%;
+    height: auto;
+  }
+}
+
+// Every saved logo is in the page; HomepageLogo's styles show one.
+.logoChoice {
+  display: none;
+}
