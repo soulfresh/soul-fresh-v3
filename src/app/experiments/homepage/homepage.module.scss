@@ -1,0 +1,12 @@
+// The gradient fills this box, which is as tall as the page's content, so it
+// stretches over the whole document. At least the window's height, so a
+// short page still has a background all the way down.
+.page {
+  position: relative;
+  min-height: 100dvh;
+}
+
+// Positioned so it paints above the gradient.
+.content {
+  position: relative;
+}
