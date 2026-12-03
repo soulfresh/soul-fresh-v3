@@ -12,6 +12,7 @@ const experiments = [
   { slug: "details", name: "Details" },
   { slug: "header", name: "Header" },
   { slug: "projects", name: "Projects" },
+  { slug: "homepage", name: "Homepage" },
 ];
 
 export default function Experiments() {
