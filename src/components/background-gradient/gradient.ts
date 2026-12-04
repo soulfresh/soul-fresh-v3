@@ -15,25 +15,65 @@ export function rainbowGradient(count: number, hueOffset = 0): string {
   return `linear-gradient(180deg, ${stops.join(", ")})`;
 }
 
-/** The colors of `rainbowGradient` and where they sit, 0 to 100. */
-export function rainbowStops(
-  count: number,
-  hueOffset = 0,
-): { color: string; percent: number }[] {
-  const stops: { color: string; percent: number }[] = [];
+interface Stop {
+  color: string;
+  hue: number;
+  percent: number;
+}
+
+/** The colors of `rainbowGradient`, their hues, and where they sit, 0 to 100. */
+export function rainbowStops(count: number, hueOffset = 0): Stop[] {
+  const stops: Stop[] = [];
   const start = startDegrees + hueOffset;
 
   for (let i = 0; i < count; i++) {
     const degrees = (360 / count) * i;
     const percent = Math.round((i / count) * 100);
     const hue = (((degrees + start) % 360) + 360) % 360;
-    stops.push({ color: color(hue), percent });
+    stops.push({ color: color(hue), hue, percent });
   }
 
-  stops.push({ color: color(((start % 360) + 360) % 360), percent: 100 });
+  const hue = ((start % 360) + 360) % 360;
+  stops.push({ color: color(hue), hue, percent: 100 });
   return stops;
+}
+
+/**
+ * The color of `rainbowGradient` at `fraction` of the way down it, 0 to 1,
+ * as sRGB channels, 0 to 255. Mixed in sRGB between the stops either side,
+ * as the browser draws it.
+ */
+export function rainbowColorAt(
+  count: number,
+  hueOffset: number,
+  fraction: number,
+): [number, number, number] {
+  const stops = rainbowStops(count, hueOffset);
+  const percent = Math.min(100, Math.max(0, fraction * 100));
+  const after = stops.findIndex((stop) => stop.percent >= percent);
+  const to = stops[Math.max(after, 0)];
+  const from = stops[Math.max(after - 1, 0)];
+  const span = to.percent - from.percent;
+  const t = span > 0 ? (percent - from.percent) / span : 0;
+  const a = hslToRgb(from.hue, saturation / 100, brightness / 100);
+  const b = hslToRgb(to.hue, saturation / 100, brightness / 100);
+  return [0, 1, 2].map((i) => a[i] + (b[i] - a[i]) * t) as [
+    number,
+    number,
+    number,
+  ];
 }
 
 function color(hue: number) {
   return `hsla(${hue}, ${saturation}%, ${brightness}%, ${alpha})`;
+}
+
+// CSS's HSL to sRGB, with saturation and lightness 0 to 1.
+function hslToRgb(hue: number, s: number, l: number) {
+  const a = s * Math.min(l, 1 - l);
+  const channel = (n: number) => {
+    const k = (n + hue / 30) % 12;
+    return 255 * (l - a * Math.max(-1, Math.min(k - 3, 9 - k, 1)));
+  };
+  return [channel(0), channel(8), channel(4)];
 }
