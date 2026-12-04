@@ -196,20 +196,13 @@ $hello-ems: 2.94;
 
   a,
   .copy {
-    --link-color: currentColor;
+    // The section's colour as it is, matching the title: unlike the
+    // project details' labels, the links sit on the gradient, not on white,
+    // so they need no darkening.
+    --link-color: var(--about-color, currentColor);
 
     display: block;
     color: var(--link-color);
-
-    // The section's colour, darkened to stand out on the white page, as
-    // the project details darken theirs; the title shows it as it is.
-    .about[data-colored] & {
-      --link-color: color-mix(
-        in srgb,
-        var(--about-color) $label-color-shade,
-        #000
-      );
-    }
 
     // A little darker on hover and keyboard focus, whatever the color.
     &:hover,

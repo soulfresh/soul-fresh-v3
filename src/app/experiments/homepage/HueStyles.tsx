@@ -17,7 +17,7 @@ export function HueStyles({ count }: { count: number }) {
     // bottom, sits on about that color. Its inverse, 255 minus each
     // channel, is the same saturation and lightness turned 180°: what a
     // white exclusion blend would show there, so the title is drawn in
-    // it instead of blending, and the links darken it (see `About`).
+    // it instead of blending, and the links match it (see `About`).
     const aboutHue = (((DEFAULT_START_HUE + offset + 180) % 360) + 360) % 360;
     return `[${HUE_ATTRIBUTE}="${offset}"] {
   --page-gradient: ${rainbowGradient(count, offset)};

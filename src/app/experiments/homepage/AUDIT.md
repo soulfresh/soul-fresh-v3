@@ -62,7 +62,7 @@ Work that runs on phones for nothing
 - ✅ Spring-on checks. useSpringOn subscribes 16 resize listeners and runs 16
   getComputedStyle calls per resize, and React calls that snapshot on every
   render too. One shared matchMedia listener does the same job.
-- iOS toolbar resize storm. Fixed layers sized with top and bottom insets change
+- ✅ iOS toolbar resize storm. Fixed layers sized with top and bottom insets change
   height whenever Safari's toolbar collapses or expands, which fires window
   resize and the ResizeObservers watching them. Near the top of the page, each
   change of scroll direction reallocates and redraws the canvas, re-measures and

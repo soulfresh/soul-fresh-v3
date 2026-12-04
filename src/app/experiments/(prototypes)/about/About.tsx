@@ -36,10 +36,10 @@ const LISTS = [
 
 export interface AboutProps {
   /**
-   * Any CSS color for the title, the "Hello," and, darkened, the links:
-   * the inverse of the gradient behind the section, which the title's
-   * blend shows without one. Without it the title is white and blended,
-   * and the links the text's color.
+   * Any CSS color for the title, the "Hello," and the links: the inverse
+   * of the gradient behind the section, which the title's blend shows
+   * without one. Without it the title is white and blended, and the links
+   * the text's color.
    */
   color?: string;
   /** The title's rise. Defaults to the first header preset's tagline motion. */
