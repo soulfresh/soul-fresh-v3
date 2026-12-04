@@ -123,21 +123,31 @@ export function useRisingLine(
     return () => observer.disconnect();
   }, [ref, rises, play, threshold]);
 
-  if (!rises) return glyphs;
-  // Measured from where the letters wait, the stretch's `scale`, which is
-  // about the origin, grows them from `waitScale` back to full size
-  // exactly as they arrive home.
+  // Where the letters rest and wait, from where they wait, kept while the
+  // layout stays the same, as the line renders on every frame of its rise
+  // and whenever its component renders. Measured from where the letters
+  // wait, the stretch's `scale`, which is about the origin, grows them from
+  // `waitScale` back to full size exactly as they arrive home.
   const [x, y] = waitAt;
-  const home = move(glyphs, -x, -y);
-  const waiting = offset(home, angle, slot).map((glyph) => ({
-    ...glyph,
-    shape: scale(glyph.shape, waitScale, [0, 0]),
-  }));
+  const places = React.useMemo(() => {
+    const home = move(glyphs, -x, -y);
+    const waiting = offset(home, angle, slot).map((glyph) => ({
+      ...glyph,
+      shape: scale(glyph.shape, waitScale, [0, 0]),
+    }));
+    return { home, waiting, waitingShown: move(waiting, x, y) };
+  }, [glyphs, slot, angle, waitScale, x, y]);
+
+  if (!rises) return glyphs;
+  // At either end nothing is stretched: home, as laid out, or waiting.
+  const { progress } = timeline;
+  if (progress >= 1) return glyphs;
+  if (progress <= 0) return places.waitingShown;
   const shown = stretchWord(
-    waiting,
-    home,
+    places.waiting,
+    places.home,
     settings.motion,
-    timeline.progress * length,
+    progress * length,
     settings.seconds,
     {
       angle,

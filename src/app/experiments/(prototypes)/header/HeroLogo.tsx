@@ -194,19 +194,33 @@ export function HeroLogo({
   // In the corner the header's logo stands in, so there's nothing to draw.
   const inCorner = corner.progress === 1;
 
-  const frame =
-    stage &&
-    !inCorner &&
-    logoFrame(
-      stage.placed,
-      {
-        entrance: entranceSettings,
-        corner: cornerSettings,
-        entranceProgress: entrance.progress,
-        cornerProgress: corner.progress,
-      },
-      stage.geometry,
-    );
+  // Only computed again when a move has progressed or the stage is
+  // measured again, not on every render of the heading.
+  const entranceProgress = entrance.progress;
+  const cornerProgress = corner.progress;
+  const frame = React.useMemo(
+    () =>
+      stage &&
+      !inCorner &&
+      logoFrame(
+        stage.placed,
+        {
+          entrance: entranceSettings,
+          corner: cornerSettings,
+          entranceProgress,
+          cornerProgress,
+        },
+        stage.geometry,
+      ),
+    [
+      stage,
+      inCorner,
+      entranceSettings,
+      cornerSettings,
+      entranceProgress,
+      cornerProgress,
+    ],
+  );
 
   return (
     <h1
