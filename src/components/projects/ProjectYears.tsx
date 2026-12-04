@@ -3,7 +3,7 @@
 import React from "react";
 
 import { cssEasing } from "@/components/motion/easings";
-import { googleFontsUrl } from "../../app/experiments/logo/catalog";
+import { googleFontsUrl } from "@/fonts/googleFonts";
 import { useCssFlag } from "@/components/motion/useCssFlag";
 import { useEnhanced } from "@/components/panel/NoJsToggle";
 import { useProjectSettings } from "@/components/project/ProjectSettings";

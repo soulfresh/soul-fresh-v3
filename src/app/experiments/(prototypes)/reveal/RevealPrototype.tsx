@@ -22,20 +22,12 @@ import {
   visibleFraction,
 } from "@/components/reveal/revealMotion";
 import { RevealVideo } from "@/components/reveal/RevealVideo";
-import type { VideoSource } from "@/components/reveal/videoSources";
-import type { Size } from "@/components/reveal/videoSize";
+import type { RevealItem } from "@/components/reveal/RevealItem";
 import { DEFAULT_SETTINGS, type RevealSettings } from "@/components/reveal/settings";
 import styles from "@/components/reveal/reveal.module.scss";
 
 /** What a placeholder picks for itself each time it is fully visible. */
 type Variant = PointLayout & Pick<MorphSettings, "angle">;
-
-export interface RevealItem extends Size {
-  id: string;
-  name: string;
-  sources: VideoSource[];
-  poster?: string;
-}
 
 /**
  * The project videos at their natural sizes, each clipped to a rectangle

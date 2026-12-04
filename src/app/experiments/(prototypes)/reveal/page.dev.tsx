@@ -3,7 +3,8 @@ import { BackgroundGradient } from "@/components/background-gradient";
 
 import { FullWindowDrawing } from "@/components/panel/FullWindowDrawing";
 
-import { RevealPrototype, type RevealItem } from "./RevealPrototype";
+import { RevealPrototype } from "./RevealPrototype";
+import type { RevealItem } from "@/components/reveal/RevealItem";
 import { posterFrame, videoSources } from "@/components/reveal/videoSources";
 import { videoSize } from "@/components/reveal/videoSize";
 import styles from "@/components/reveal/reveal.module.scss";

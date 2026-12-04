@@ -1,5 +1,5 @@
 import type { RevealSettings } from "@/components/reveal/settings";
-import type { RevealItem } from "../../app/experiments/(prototypes)/reveal/RevealPrototype";
+import type { RevealItem } from "@/components/reveal/RevealItem";
 import { restingShadow } from "@/components/reveal/revealMotion";
 
 import styles from "./project.module.scss";

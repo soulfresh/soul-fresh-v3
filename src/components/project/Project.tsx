@@ -1,7 +1,7 @@
 import type { Project as ProjectData } from "@/app/data";
 
 import { layoutTitle } from "@/components/header/calSansLayout";
-import type { RevealItem } from "../../app/experiments/(prototypes)/reveal/RevealPrototype";
+import type { RevealItem } from "@/components/reveal/RevealItem";
 import { posterFrame, videoSources } from "@/components/reveal/videoSources";
 import { videoSize } from "@/components/reveal/videoSize";
 
