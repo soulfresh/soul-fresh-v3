@@ -71,8 +71,9 @@ export function HeaderPrototype({
   // the large logo so its entrance starts afresh. The first preset loading
   // on mount is what the server rendered, so it doesn't replay.
   const [entrances, setEntrances] = React.useState(0);
-  // Here rather than in the header, so the panel can scrub them.
-  const timelines = useHeaderTimelines(settings);
+  // Here rather than in the header, so the panel can scrub them, and show
+  // their progress on every frame.
+  const timelines = useHeaderTimelines(settings, true);
   const { entrance, corner } = timelines;
   const loadPreset = (preset: HeaderSettings) => {
     const loaded = presetSettings(preset);

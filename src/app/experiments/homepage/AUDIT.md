@@ -80,24 +80,29 @@ writes. Two changes fix most of it:
 
 1. One frame scheduler module: a single passive scroll listener, one resize
 listener, one rAF per frame, with subscribers registering a read callback and a
-write callback. All reads run before any write.
+write callback. All reads run before any write. (Next up. Its target is now
+measured: about 70 layouts per second forced from inside script while
+scrolling, after the refs-based rendering moved the path writes into rAF
+callbacks ahead of the video motion's measurements. Those should go to near
+zero.)
 2. ✅ One near-view observer per project. VideoMotion, ScrollSpring and DetailsFade
 each observe the same article. Compute it once in ProjectMotion.tsx and pass it
 down, cutting 48 observers to 16.
 
 Simplifications with no visual change.
 
-- The logo recomputes four stretch passes and re-serializes every path on each
+- ✅ The logo recomputes four stretch passes and re-serializes every path on each
   render, even at rest. Memoize the frame on the two progress values and skip
   the entrance stretch once it is at 1, since it's the identity.
-- The rising-line hook rebuilds the waiting and stretched shapes on every
+- ✅ The rising-line hook rebuilds the waiting and stretched shapes on every
   render. Return the resting glyphs at progress 1 and a memoized waiting shape
   at 0.
 - Every useEnhanced call parses the query string three times per render, across
   about 60 instances. Compute the flags once at module scope.
-- For the biggest JS win during the moves, write path d attributes from the rAF
-  through refs instead of React state. It removes a React render per frame for
-  the logo and titles. Larger change, optional.
+- ✅ For the biggest JS win during the moves, write path d attributes from the
+  rAF through refs instead of React state. It removes a React render per frame
+  for the logo and titles. Larger change, optional. (Measured: the biggest win
+  of the lot; see the learnings below.)
 
 Runtime fallback. Add a small performance-tier store that samples rAF intervals
 in a rolling two-second window while scrolling. If the 75th percentile frame
@@ -123,3 +128,77 @@ and fixed layers are forcing full-screen layers.
 ✅ If you want to act on this, the quickest wins in order are: small encodes
 plus a play threshold, gating the details fade and years on phones, capping the
 canvas DPR, and handing the logo off to the corner once it arrives.
+
+Learnings from doing the work
+
+Measuring. The Chrome DevTools MCP server (.mcp.json) records real performance
+traces: open the homepage, emulate a 390×844×3 mobile viewport with 4× CPU
+throttling, start a trace with reload, run a scripted scroll (wait 3.5 s for
+the entrance, scroll 1800 px over 4 s, rest 1.5 s), stop the trace to a file
+under .chrome-devtools-mcp/. The server's insight summary is about page load
+and says nothing useful about animation; the per-frame picture comes from
+parsing the trace file. analyze-trace.mjs there gives busy, scripting, style
+and paint time per second plus long tasks and layouts forced inside script;
+breakdown.mjs gives scripting time by function for the entrance and the scroll
+windows. Compare windows of equal length, not whole traces: the dev server's
+recompile sometimes delays the reload, shifting where the scroll lands. These
+are development-build numbers; React and Turbopack inflate every render, so
+proportions are trustworthy, absolute values are not. A production build
+(yarn cli build, then yarn cli serve) is the fair measurement and needs the dev
+server stopped.
+
+What the traces showed (5 s scroll window, phone size, 4× throttle):
+
+- Before any JavaScript changes: 3.9 s of main-thread work, of which React
+  rendering was 2.0 s, the video motion 0.45 s, timeline ticks and other rAF
+  work 0.55 s. React rendering was about 40% of the main thread while
+  scrolling, because every frame of a title rise or logo move set React state
+  and re-rendered and re-serialised the paths.
+- Memoizing the motion maths (skipping finished and unstarted phases, caching
+  the resting and waiting shapes) cut the pure maths by about half in a Node
+  benchmark (0.15 ms to 0.07 ms per logo frame) but was within noise in the
+  trace, 3 to 7%. The maths was never the cost; the render was.
+- Writing path d attributes from a timeline subscription instead of React
+  state: scroll window 3.9 s to 2.8 s of main-thread work (−29%), React work
+  2.0 s to 0.2 s (−90%); entrance window −18% overall, the rest of the React
+  time there being hydration. Layouts rose from 128 to 319 in the window,
+  because the writes now land inside rAF before the video motion reads rects:
+  the frame scheduler's job.
+
+Design rules that held up:
+
+- Keep every enhancement behind a CSS custom-property flag (--scroll-spring,
+  --details-fade, --years, --video-small) set in the component's own media
+  query, read once with the shared useCssFlag hook. Turning a feature off in
+  CSS alone leaves its script measuring and writing for nothing; the years and
+  the details fade were both doing that on phones.
+- The blend-free titles work because the gradient is hsl(h 50% 50%) at every
+  stop, so a white exclusion blend over it is exactly hsl(h+180 50% 50%), a
+  colour the page can compute and set. Darken only where text sits on white
+  (the project details' labels); the about links sit on the gradient and must
+  match the title as it is.
+- The timeline state only needs to be React state at the ends of a run; the
+  frames belong to a subscription. Settling the state when a run leaves its
+  start, not only when it arrives, is what keeps the corner handoff
+  (data-in-corner) in step with the first frame of the move back out.
+- A fixed layer must stay 5 px clear of the window's top and bottom on iOS
+  (ios-toolbar-clipping experiment), so sizing it with lvh is out. Instead
+  keep the layer on insets and size what's inside it: the canvas with lvh
+  inside a clipping wrapper, and the logo SVG with svh since its letters
+  overflow it anyway. Resize listeners should ignore height-only changes; the
+  toolbar fires one on nearly every scroll.
+- Small video encodes: set the video's src from the client where the CSS flag
+  says so, rather than editing React's source elements; removing src restores
+  them.
+
+Tooling gotchas met on the way:
+
+- Turbopack's persistent dev cache (dist/dev) doesn't track Sass partials
+  reached through loadPaths. After editing src/style/_variables.scss, stop the
+  server and delete dist/dev, or a new variable fails as "Undefined variable"
+  even across restarts. (Now in CLAUDE.md.)
+- chrome-devtools-mcp needs Node 22.12 or newer; the shell's default nvm alias
+  decides what npx runs it with. The MCP server failing with "Connection
+  closed" on startup was this.
+- Chrome's media attribute on video source elements isn't a reliable way to
+  pick encodes; choose in the client.

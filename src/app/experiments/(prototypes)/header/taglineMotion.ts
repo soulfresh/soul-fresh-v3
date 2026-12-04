@@ -3,7 +3,7 @@ import React from "react";
 import type { EasingName } from "../../easings";
 import { easings } from "../../easings";
 import { scale, type Point } from "../morph/morph";
-import { translate } from "../stretch/stretch";
+import { toPathData, translate } from "../stretch/stretch";
 
 import { offset, stretchWord, type Glyph } from "./stretchWord";
 import { useTimeline } from "./useTimeline";
@@ -72,14 +72,17 @@ export const DEFAULT_TAGLINE: TaglineSettings = {
 };
 
 /**
- * One line's letters as it rises into its slot, one slot height (`slot`)
- * tall. A rising line waits a slot below, so the slot's clip hides it, and
- * plays up when `ref` is in view, and back down when `ref` drops below the
- * bottom of the window. Leaving through the top leaves it in place. A line
- * that doesn't rise is always at home.
+ * Draws one line's letters as it rises into its slot, one slot height
+ * (`slot`) tall. The caller renders the line's paths at rest, from
+ * `glyphs`, in `svg`; this writes each frame's path data straight into
+ * them, outside React, so a rise doesn't render through React on every
+ * frame. A rising line waits a slot below, so the slot's clip hides it, and
+ * plays up when `watch` is in view, and back down when `watch` drops below
+ * the bottom of the window. Leaving through the top leaves it in place. A
+ * line that doesn't rise is always at home.
  *
- * `ref` is usually the slot, and "in view" means `threshold` of it is: all
- * of it by default, allowing for sub-pixel edges.
+ * `watch` is usually the slot, and "in view" means `threshold` of it is:
+ * all of it by default, allowing for sub-pixel edges.
  *
  * `angle` is the direction the line travels into place, in degrees, y
  * down: up (270) by default, waiting `slot` back from it.
@@ -88,23 +91,39 @@ export const DEFAULT_TAGLINE: TaglineSettings = {
  * `waitAt`, in the glyphs' units; they grow back to full size as they
  * stretch into place.
  */
-export function useRisingLine(
-  ref: React.RefObject<Element | null>,
-  glyphs: Glyph[],
-  slot: number,
-  rises: boolean,
-  settings: RiseSettings,
+export function useRisingLine({
+  watch,
+  svg,
+  glyphs,
+  slot,
+  rises,
+  settings,
   threshold = 0.99,
   angle = 270,
   waitScale = 1,
-  waitAt: Point = [0, 0],
-): Glyph[] {
+  waitAt = [0, 0],
+}: {
+  /** The element whose place on screen plays the rise: usually the slot. */
+  watch: React.RefObject<Element | null>;
+  /**
+   * The SVG whose paths, one per glyph in order, are drawn: rendered at
+   * rest, with `glyphs`, and written to here on every frame.
+   */
+  svg: React.RefObject<SVGSVGElement | null>;
+  glyphs: Glyph[];
+  slot: number;
+  rises: boolean;
+  settings: RiseSettings;
+  threshold?: number;
+  angle?: number;
+  waitScale?: number;
+  waitAt?: Point;
+}): void {
   const length = staggerSpan(settings.motion) + settings.seconds;
-  const timeline = useTimeline(length);
-  const { play } = timeline;
+  const { play, current, subscribe } = useTimeline(length);
 
   React.useEffect(() => {
-    const element = ref.current;
+    const element = watch.current;
     if (!rises || !element) return;
     const observer = new IntersectionObserver(
       ([entry]) => {
@@ -121,13 +140,13 @@ export function useRisingLine(
     );
     observer.observe(element);
     return () => observer.disconnect();
-  }, [ref, rises, play, threshold]);
+  }, [watch, rises, play, threshold]);
 
-  // Where the letters rest and wait, from where they wait, kept while the
-  // layout stays the same, as the line renders on every frame of its rise
-  // and whenever its component renders. Measured from where the letters
-  // wait, the stretch's `scale`, which is about the origin, grows them from
-  // `waitScale` back to full size exactly as they arrive home.
+  // Where the letters rest and wait, as path data, and where they wait,
+  // from where they wait, for the stretch, kept while the layout stays the
+  // same. Measured from where the letters wait, the stretch's `scale`,
+  // which is about the origin, grows them from `waitScale` back to full
+  // size exactly as they arrive home.
   const [x, y] = waitAt;
   const places = React.useMemo(() => {
     const home = move(glyphs, -x, -y);
@@ -135,30 +154,65 @@ export function useRisingLine(
       ...glyph,
       shape: scale(glyph.shape, waitScale, [0, 0]),
     }));
-    return { home, waiting, waitingShown: move(waiting, x, y) };
+    return {
+      home,
+      waiting,
+      restData: glyphs.map((glyph) => toPathData(glyph.shape)),
+      waitingData: move(waiting, x, y).map((glyph) => toPathData(glyph.shape)),
+    };
   }, [glyphs, slot, angle, waitScale, x, y]);
 
-  if (!rises) return glyphs;
-  // At either end nothing is stretched: home, as laid out, or waiting.
-  const { progress } = timeline;
-  if (progress >= 1) return glyphs;
-  if (progress <= 0) return places.waitingShown;
-  const shown = stretchWord(
-    places.waiting,
-    places.home,
-    settings.motion,
-    progress * length,
-    settings.seconds,
-    {
-      angle,
-      distance: slot,
-      scale: 1 / waitScale,
-      pointDuration: settings.pointDuration,
-      easing: easings[settings.easing],
-      progressEasing: easings[settings.progressEasing],
-    },
-  );
-  return move(shown, x, y);
+  // Draw each frame straight into the paths, outside React, which keeps
+  // rendering the letters at rest and never touches them again. Before
+  // paint, so the letters are never seen at rest before they wait.
+  React.useLayoutEffect(() => {
+    const element = svg.current;
+    if (!element) return;
+    const paths = element.querySelectorAll<SVGPathElement>(":scope > path");
+    const write = (data: string[]) => {
+      paths.forEach((path, i) => path.setAttribute("d", data[i]));
+    };
+    if (!rises) {
+      write(places.restData);
+      return;
+    }
+    const draw = (progress: number) => {
+      // At either end nothing is stretched: home, as laid out, or waiting.
+      if (progress >= 1) return write(places.restData);
+      if (progress <= 0) return write(places.waitingData);
+      const shown = stretchWord(
+        places.waiting,
+        places.home,
+        settings.motion,
+        progress * length,
+        settings.seconds,
+        {
+          angle,
+          distance: slot,
+          scale: 1 / waitScale,
+          pointDuration: settings.pointDuration,
+          easing: easings[settings.easing],
+          progressEasing: easings[settings.progressEasing],
+        },
+      );
+      write(move(shown, x, y).map((glyph) => toPathData(glyph.shape)));
+    };
+    draw(current());
+    return subscribe(draw);
+  }, [
+    svg,
+    rises,
+    places,
+    settings,
+    length,
+    angle,
+    slot,
+    waitScale,
+    x,
+    y,
+    current,
+    subscribe,
+  ]);
 }
 
 /** `glyphs` moved by `dx`, `dy`. */

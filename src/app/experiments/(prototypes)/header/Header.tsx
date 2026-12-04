@@ -21,11 +21,18 @@ export interface HeaderTimelines {
   corner: Timeline;
 }
 
-/** Timelines for `settings`' entrance and corner moves. */
-export function useHeaderTimelines(settings: HeaderSettings): HeaderTimelines {
+/**
+ * Timelines for `settings`' entrance and corner moves. With `frameState`,
+ * their progress is React state on every frame, for a panel that shows it
+ * (see `useTimeline`); the logo draws its frames outside React either way.
+ */
+export function useHeaderTimelines(
+  settings: HeaderSettings,
+  frameState = false,
+): HeaderTimelines {
   return {
-    entrance: useTimeline(phaseSeconds(settings.entrance)),
-    corner: useTimeline(phaseSeconds(settings.corner)),
+    entrance: useTimeline(phaseSeconds(settings.entrance), false, frameState),
+    corner: useTimeline(phaseSeconds(settings.corner), false, frameState),
   };
 }
 

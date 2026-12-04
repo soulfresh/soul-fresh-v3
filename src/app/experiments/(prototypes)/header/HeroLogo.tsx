@@ -14,6 +14,7 @@ import {
 import type { PhaseSettings } from "./PhaseControls";
 import { readLogo } from "./readLogo";
 import type { Timeline } from "./useTimeline";
+import { toPathData } from "../stretch/stretch";
 
 /** Where the logo rests in the window, and where it moves, once mounted. */
 interface Stage {
@@ -192,35 +193,53 @@ export function HeroLogo({
   }, [enhanced, replayEntrance, scrubEntrance]);
 
   // In the corner the header's logo stands in, so there's nothing to draw.
+  // The timelines' state settles at the ends of each move (see
+  // `useTimeline`), so this is current whenever it matters.
   const inCorner = corner.progress === 1;
 
-  // Only computed again when a move has progressed or the stage is
-  // measured again, not on every render of the heading.
-  const entranceProgress = entrance.progress;
-  const cornerProgress = corner.progress;
-  const frame = React.useMemo(
-    () =>
-      stage &&
-      !inCorner &&
-      logoFrame(
+  // Draw each frame of the moves straight into the letters' paths, outside
+  // React, which renders them at rest and never touches them again. Before
+  // paint, so the letters are never seen at rest before they enter.
+  const { current: entranceAt, subscribe: onEntrance } = entrance;
+  const { current: cornerAt, subscribe: onCorner } = corner;
+  React.useLayoutEffect(() => {
+    const svg = svgRef.current;
+    if (!stage || !svg) return;
+    const words = {
+      soul: svg.querySelectorAll<SVGPathElement>('[data-word="soul"] > path'),
+      fresh: svg.querySelectorAll<SVGPathElement>('[data-word="fresh"] > path'),
+    };
+    const draw = () => {
+      // Hidden in the corner (see `.heroMotion`); drawn again on the way out.
+      if (cornerAt() === 1) return;
+      const frame = logoFrame(
         stage.placed,
         {
           entrance: entranceSettings,
           corner: cornerSettings,
-          entranceProgress,
-          cornerProgress,
+          entranceProgress: entranceAt(),
+          cornerProgress: cornerAt(),
         },
         stage.geometry,
-      ),
-    [
-      stage,
-      inCorner,
-      entranceSettings,
-      cornerSettings,
-      entranceProgress,
-      cornerProgress,
-    ],
-  );
+      );
+      for (const word of ["soul", "fresh"] as const) {
+        frame[word].forEach((glyph, i) => {
+          words[word][i]?.setAttribute("d", toPathData(glyph.shape));
+        });
+      }
+    };
+    draw();
+    const unsubscribes = [onEntrance(draw), onCorner(draw)];
+    return () => unsubscribes.forEach((unsubscribe) => unsubscribe());
+  }, [
+    stage,
+    entranceSettings,
+    cornerSettings,
+    entranceAt,
+    cornerAt,
+    onEntrance,
+    onCorner,
+  ]);
 
   return (
     <h1
@@ -238,13 +257,14 @@ export function HeroLogo({
           aria-label="Soul Fresh"
           data-in-corner={inCorner || undefined}
         >
-          {/* Not drawn until measured. */}
-          {stage && frame && (
+          {/* Not drawn until measured. The letters at rest; the moves draw
+              into their paths (see above). */}
+          {stage && (
             <g
               transform={`translate(${stage.left} ${stage.top}) scale(${stage.scale}) translate(${-stage.placed.bounds.x1} ${-stage.placed.bounds.y1})`}
             >
-              <Word name="soul" glyphs={frame.soul} />
-              <Word name="fresh" glyphs={frame.fresh} />
+              <Word name="soul" glyphs={stage.placed.soul} />
+              <Word name="fresh" glyphs={stage.placed.fresh} />
             </g>
           )}
         </svg>

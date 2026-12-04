@@ -95,17 +95,19 @@ export function ProjectTitle({
     observer.observe(video);
     return () => observer.disconnect();
   }, [rises, width, top, height, videoId]);
-  const shown = useRisingLine(
-    videoRef,
+  // Rendered at rest; the rise draws into the paths itself.
+  useRisingLine({
+    watch: videoRef,
+    svg: svgRef,
     glyphs,
-    path.distance,
+    slot: path.distance,
     rises,
-    motion,
-    VIDEO_IN_VIEW,
-    path.angle,
-    path.shrink,
-    path.at,
-  );
+    settings: motion,
+    threshold: VIDEO_IN_VIEW,
+    angle: path.angle,
+    waitScale: path.shrink,
+    waitAt: path.at,
+  });
 
   return (
     <h3
@@ -123,7 +125,7 @@ export function ProjectTitle({
           aspectRatio: `${width} / ${height}`,
         }}
       >
-        {shown.map((glyph, i) => (
+        {glyphs.map((glyph, i) => (
           <path key={i} data-char={glyph.char} d={toPathData(glyph.shape)} />
         ))}
       </svg>

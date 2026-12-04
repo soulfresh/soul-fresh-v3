@@ -78,7 +78,15 @@ export function AboutTitle({
     observer.observe(behind.parentElement);
     return () => observer.disconnect();
   }, [rises, behindId, width, height]);
-  const shown = useRisingLine(ref, glyphs, distance, rises, motion);
+  // Rendered at rest; the rise draws into the paths itself.
+  useRisingLine({
+    watch: ref,
+    svg: ref,
+    glyphs,
+    slot: distance,
+    rises,
+    settings: motion,
+  });
 
   return (
     <h2 className={className ? `${styles.title} ${className}` : styles.title}>
@@ -92,7 +100,7 @@ export function AboutTitle({
           aspectRatio: `${width} / ${height}`,
         }}
       >
-        {shown.map((glyph, i) => (
+        {glyphs.map((glyph, i) => (
           <path key={i} data-char={glyph.char} d={toPathData(glyph.shape)} />
         ))}
       </svg>
