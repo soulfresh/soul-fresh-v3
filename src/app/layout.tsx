@@ -25,12 +25,6 @@ export default function RootLayout({
   return (
     <html lang="en">
       <body className={`${raleway.variable} ${quicksand.variable}`}>
-        <link
-          rel="stylesheet"
-          href="https://use.fontawesome.com/releases/v5.7.2/css/all.css"
-          integrity="sha384-fnmOCqbTlWIlj8LyTjo7mOUStjsKC4pOpQbqyi7RrhN7udi9RwhKkMHpvLbHG9Sr"
-          crossOrigin="anonymous"
-        />
         {children}
       </body>
     </html>
