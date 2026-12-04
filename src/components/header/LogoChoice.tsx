@@ -2,7 +2,7 @@
 // glyph data in the browser's JavaScript.
 import "server-only";
 
-import { logos, placeLogo } from "../../logos";
+import { logos, placeLogo } from "@/logos";
 
 import { logoViewBox, spriteId, Word } from "./LogoWord";
 

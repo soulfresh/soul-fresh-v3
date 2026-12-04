@@ -2,7 +2,7 @@
 
 import React from "react";
 
-import type { PlacedLogo } from "../../logos";
+import type { PlacedLogo } from "@/logos";
 
 import { Word } from "./LogoWord";
 import {

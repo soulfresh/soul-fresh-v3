@@ -1,6 +1,6 @@
 import type { CSSProperties } from "react";
 
-import { data } from "../../app/data";
+import { data } from "@/app/data";
 
 import { layoutAboutTitle } from "@/components/header/calSansLayout";
 import { presetSettings } from "@/components/header/headerLayout";

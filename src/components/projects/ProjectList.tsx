@@ -1,4 +1,4 @@
-import { visibleProjects } from "../../app/projects";
+import { visibleProjects } from "@/app/projects";
 
 import { PRESETS } from "@/components/project/presets";
 import { Project } from "@/components/project/Project";

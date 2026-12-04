@@ -1,5 +1,5 @@
 import type { Bounds } from "@/fonts/types";
-import type { PlacedLogo } from "../../logos";
+import type { PlacedLogo } from "@/logos";
 
 import { shapePoints } from "@/components/motion/stretch";
 

@@ -2,7 +2,7 @@
 // font's data, and the address, in the browser's JavaScript.
 import "server-only";
 
-import { layoutText, calSans400 } from "../../fonts";
+import { layoutText, calSans400 } from "@/fonts";
 
 import { shapePoints, toPathData } from "@/components/motion/stretch";
 

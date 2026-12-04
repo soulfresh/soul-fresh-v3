@@ -1,4 +1,4 @@
-import type { PlacedGlyph, PlacedLogo } from "../../logos";
+import type { PlacedGlyph, PlacedLogo } from "@/logos";
 
 import { parsePathData } from "@/components/motion/stretch";
 

@@ -1,5 +1,5 @@
 import type { Bounds } from "@/fonts/types";
-import type { PlacedGlyph } from "../../logos";
+import type { PlacedGlyph } from "@/logos";
 
 import { toPathData } from "@/components/motion/stretch";
 

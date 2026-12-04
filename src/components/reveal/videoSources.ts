@@ -1,4 +1,4 @@
-import type { Project } from "../../app/data";
+import type { Project } from "@/app/data";
 
 /** Where the project videos are hosted; the data lists their filenames. */
 const VIDEO_ROOT = "https://storage.googleapis.com/soul-fresh-com-videos";

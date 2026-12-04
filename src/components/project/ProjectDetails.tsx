@@ -1,4 +1,4 @@
-import type { Project } from "../../app/data";
+import type { Project } from "@/app/data";
 
 import styles from "./project.module.scss";
 

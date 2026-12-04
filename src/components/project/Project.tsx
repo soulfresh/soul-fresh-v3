@@ -1,4 +1,4 @@
-import type { Project as ProjectData } from "../../app/data";
+import type { Project as ProjectData } from "@/app/data";
 
 import { layoutTitle } from "@/components/header/calSansLayout";
 import type { RevealItem } from "../../app/experiments/(prototypes)/reveal/RevealPrototype";
