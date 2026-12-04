@@ -11,14 +11,13 @@ import {
   LogoSprite,
 } from "../(prototypes)/header/LogoChoice";
 import { PRESETS } from "../(prototypes)/header/presets";
-import { ProjectSettingsProvider } from "../(prototypes)/project/ProjectSettings";
 import { ProjectList } from "../(prototypes)/projects/ProjectList";
-import { PRESETS as PROJECTS_PRESETS } from "../(prototypes)/projects/presets";
 import headerStyles from "../(prototypes)/header/header.module.scss";
 
 import { HUE_ATTRIBUTE, HUE_OFFSETS, PRESET_ATTRIBUTE } from "./choices";
 import { HomepageDrawing } from "./HomepageDrawing";
 import { HomepageHeader } from "./HomepageHeader";
+import { HomepageProjects } from "./HomepageProjects";
 import { HomepageSettings } from "./HomepageSettings";
 import { HueStyles } from "./HueStyles";
 import { ProjectColors } from "./ProjectColors";
@@ -34,7 +33,8 @@ const showSettings = process.env.NODE_ENV === "development";
 // load picks a saved logo, a header preset for the logo's and tagline's
 // motion, and a starting hue for the background, at random; without
 // JavaScript, the default logo, the first preset and the first hue. The
-// projects move with the first projects preset.
+// projects move with the first projects preset, or in development, the one
+// the settings panel chooses.
 export default function Homepage() {
   const presets = PRESETS.map(presetSettings);
 
@@ -81,9 +81,9 @@ export default function Homepage() {
           </>
         }
       >
-        <ProjectSettingsProvider snapshot={PROJECTS_PRESETS[0]}>
+        <HomepageProjects>
           <ProjectList />
-        </ProjectSettingsProvider>
+        </HomepageProjects>
         <div className={styles.about}>
           <About color="var(--page-about-color)" />
         </div>
