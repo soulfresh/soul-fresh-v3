@@ -22,6 +22,7 @@ import headerStyles from "../(prototypes)/header/header.module.scss";
 
 import { HomepageDrawing } from "./HomepageDrawing";
 import { HomepageSettings } from "./HomepageSettings";
+import { ProjectColors } from "./ProjectColors";
 import "./homepage.scss";
 import styles from "./homepage.module.scss";
 
@@ -43,7 +44,12 @@ export default function Homepage() {
   return (
     // `data-logo` names the logo every LogoChoice in the page shows. The
     // script changes it before React hydrates this element.
-    <div data-logo={DEFAULT_LOGO} suppressHydrationWarning>
+    // `data-hue-offset` is the gradient's, for `ProjectColors`.
+    <div
+      data-logo={DEFAULT_LOGO}
+      data-hue-offset={hues}
+      suppressHydrationWarning
+    >
       <RandomLogoScript />
       <PageBackground count={visibleProjects.length} hueOffset={hues} />
       <LogoSprite />
@@ -62,6 +68,7 @@ export default function Homepage() {
               hueOffset={hues}
             />
             <HomepageDrawing hueOffset={hues} />
+            <ProjectColors count={visibleProjects.length} />
           </>
         }
       >

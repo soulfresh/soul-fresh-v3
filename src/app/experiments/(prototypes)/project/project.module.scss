@@ -178,6 +178,13 @@ $max-video-height: 80svh;
   font-size: 24px;
 }
 
+// The company and links in the project's colour, if it has one (set
+// inline by `ProjectDetails`).
+.company,
+.links {
+  color: var(--project-color, inherit);
+}
+
 .tools {
   font-style: italic;
 }

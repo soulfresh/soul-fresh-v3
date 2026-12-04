@@ -10,13 +10,27 @@ import styles from "./project.module.scss";
  * with, then what it was, each a stack of touching labels. Any the
  * project lacks are left out. Plain text, so `ScrollSpring` can copy it;
  * they trail the scroll on a spring once it runs.
+ *
+ * `color`, if given, colours the company and the links.
  */
-export function ProjectDetails({ project }: { project: Project }) {
+export function ProjectDetails({
+  project,
+  color,
+}: {
+  project: Project;
+  color?: string;
+}) {
   const { company, positions, team, tools, clients, links } = project;
   const description = project.description.trim();
 
   return (
-    <div className={styles.projectDetails} data-scroll-spring>
+    <div
+      className={styles.projectDetails}
+      style={
+        color ? ({ "--project-color": color } as React.CSSProperties) : undefined
+      }
+      data-scroll-spring
+    >
       <div>
         {company && (
           <p className={styles.company}>
