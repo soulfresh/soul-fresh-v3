@@ -5,6 +5,6 @@ import { jsonFileHandlers } from "../../jsonFile";
 // of production builds, so it never actually gets exported.
 export const dynamic = "force-static";
 
-const handlers = jsonFileHandlers("logo/saved.json");
+const handlers = jsonFileHandlers("app/experiments/logo/saved.json");
 export const GET = handlers.GET;
 export const PUT = handlers.PUT;
