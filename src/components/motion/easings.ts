@@ -3,7 +3,7 @@ import * as d3 from "d3-ease";
 export type Easing = (t: number) => number;
 
 /**
- * Every easing the experiments offer, from d3-ease, named as on
+ * Every easing the panels offer and the motion uses, from d3-ease, named as on
  * easings.net. Back and elastic overshoot past 0 and 1 on the way.
  */
 export const easings = {

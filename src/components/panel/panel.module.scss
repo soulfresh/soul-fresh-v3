@@ -1,6 +1,7 @@
 @use 'variables' as *;
 
-// The experiments' settings panel, pinned to the top right. Dev-only.
+// The settings panel the experiments and the homepage use, pinned to the
+// top right. Dev-only.
 .panel {
   position: fixed;
   top: 1rem;
@@ -21,7 +22,7 @@
   // Takes clicks even on pages that let clicks through their content.
   pointer-events: auto;
 
-  // Hidden on small screens, so the prototype can be tried at those sizes
+  // Hidden on small screens, so the page can be tried at those sizes
   // without the panel covering it.
   @media (max-width: #{$panel-breakpoint - 1px}) {
     display: none;

@@ -150,7 +150,7 @@ export function byName<T extends { name: string }>(presets: T[], name?: string) 
 export function useProjectSettings() {
   const settings = React.useContext(SettingsContext);
   if (!settings) {
-    throw new Error("A Project must be inside ProjectSettings.");
+    throw new Error("A Project must be inside ProjectSettingsProvider.");
   }
   return settings;
 }

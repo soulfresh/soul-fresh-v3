@@ -1,7 +1,7 @@
 // The page's one typeface. Loaded by `src/app/layout.tsx` with next/font.
 $f-body: var(--font-quicksand), "Helvetica", sans-serif;
 $f-light: 300;
-$f-bold: 900;
+$f-bold: 700;
 
 // Below this the experiments' settings panel is hidden, so a prototype can
 // be tried at small sizes without the panel covering it.

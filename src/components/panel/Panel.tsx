@@ -18,7 +18,8 @@ interface Props {
 }
 
 /**
- * The experiments' settings panel, fixed to the top right. A header button
+ * The dev-only settings panel the experiments and the homepage use, fixed
+ * to the top right. A header button
  * collapses it to just the header (the children stay mounted, hidden by CSS,
  * so their state survives). It is hidden below the shared breakpoint
  * (see panel.module.scss) and, with `avoid`, while that element overlaps it.

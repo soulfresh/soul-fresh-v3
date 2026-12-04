@@ -33,7 +33,7 @@ export type Feature =
 const noSubscribe = () => () => {};
 
 /**
- * Whether the prototype's JavaScript should enhance the page: false on the
+ * Whether the page's JavaScript should enhance the page: false on the
  * server and while hydrating, and while the panel's No JS is on, so the
  * page shows as it is without JavaScript. With `feature`, also false where
  * `?on=` leaves it out or `?off=` names it. Also returns `jsOff`, for the
