@@ -131,7 +131,8 @@ $max-video-height: 80svh;
 // Fades in and out as one, by where the details sit in the page, by
 // `--details-lift`, which `DetailsFade` sets on the project (see
 // `.project`); fully opaque without it, and below $inset-breakpoint, where
-// there's already a lot moving.
+// there's already a lot moving. Lets clicks through while it's less than
+// half shown (`data-details-faded`), so it doesn't block the logo behind it.
 .projectDetails {
   max-width: 450px;
   pointer-events: auto;
@@ -147,6 +148,10 @@ $max-video-height: 80svh;
 
   @media (min-width: $inset-breakpoint) {
     opacity: var(--details-lift, 1);
+
+    [data-details-faded] & {
+      pointer-events: none;
+    }
   }
 
   div:empty {
