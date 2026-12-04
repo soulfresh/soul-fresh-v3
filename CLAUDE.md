@@ -34,6 +34,11 @@ the commands in `scripts/commands/`.
 - Purely decorative, random output (the background drawings) renders `null`
   until mounted, to avoid hydration mismatches. Page content must not; see
   "Experiments and the new homepage".
+- **After editing `src/style/_variables.scss`, stop the dev server and delete
+  `dist/dev`.** Sass modules reach it through a load path (`sassOptions` in
+  `next.config.ts`), which Turbopack's persistent dev cache doesn't track, so
+  a module compiled earlier keeps using the old variables, even across
+  restarts: a new variable fails as "Undefined variable".
 
 ## Fonts and glyphs
 

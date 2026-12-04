@@ -88,10 +88,13 @@ $max-video-height: 80svh;
   }
 }
 
-// Sets the size the title's SVG is drawn at, in ems. White with an
-// exclusion blend, like the logo, so it shows over any part of the
-// gradient. The page has no stacking context of its own, so it blends with
-// the background behind it.
+// Sets the size the title's SVG is drawn at, in ems. In the project's
+// colour (`--project-color`, with `data-colored`; see `Project`), which
+// matches the gradient's inverse behind it. Until the project has one, so
+// without JavaScript, white with an exclusion blend, like the logo, which
+// shows the same inverse but has the compositor blend the title with the
+// page on every frame. The page has no stacking context of its own, so it
+// blends with the background behind it.
 // As wide as the video and as tall as the title and the video together,
 // with its bottom on the video's bottom, so the video, which paints over
 // it, hides whatever's behind it. The letters sit in its top left, inset
@@ -123,6 +126,11 @@ $max-video-height: 80svh;
     height: auto;
     // The stretch reaches down into the box, behind the video.
     overflow: visible;
+  }
+
+  .project[data-colored] & {
+    fill: var(--project-color);
+    mix-blend-mode: normal;
   }
 }
 
@@ -186,11 +194,14 @@ $max-video-height: 80svh;
   font-size: 24px;
 }
 
-// The company and links in the project's colour, if it has one (set
-// inline by `ProjectDetails`).
-.company,
-.links {
-  color: var(--project-color, inherit);
+// The company and links in the project's colour, if it has one (see
+// `Project`), darkened to stand out on their white labels; the title shows
+// it as it is.
+.project[data-colored] {
+  .company,
+  .links {
+    color: color-mix(in srgb, var(--project-color) $label-color-shade, #000);
+  }
 }
 
 .tools {
@@ -244,11 +255,12 @@ $max-video-height: 80svh;
 }
 
 // Forced colours replace backgrounds but not SVG fills, and leave blends on,
-// so the white, blended title could vanish against the forced background.
-// Draw it in the system text colour instead. Last, so it overrides the fill
-// above.
+// so the white, blended title could vanish against the forced background,
+// and so could a coloured one. Draw it in the system text colour instead.
+// Last, so it overrides the fills above.
 @media (forced-colors: active) {
-  .title {
+  .title,
+  .project[data-colored] .title {
     fill: CanvasText;
     mix-blend-mode: normal;
   }

@@ -40,7 +40,7 @@ These matter most for heat, since nothing stops them when scrolling stops.
   compositor to read back the backdrop. This is a design trade-off, so I'd test
   it last: a small-breakpoint rule setting the titles to plain white without a
   blend, behind a flag, so you can feel the difference on the phone.
-  - Use the project color (without darkening) for the project/about titles
+  - ✅ Use the project color (without darkening) for the project/about titles
     instead of using the blend mode.
 - Clip-path and border-radius change every frame on a video. The morph is barely
   legible at phone width, and re-clipping a decoding video each frame is GPU
