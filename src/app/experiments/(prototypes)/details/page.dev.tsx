@@ -24,7 +24,7 @@ export default function DetailsExperiment() {
   return (
     <main className={styles.details}>
       <ProjectSettings>
-        <Project project={project} />
+        <Project project={project} color="purple" />
       </ProjectSettings>
     </main>
   );

@@ -25,9 +25,17 @@ import styles from "./project.module.scss";
  * details trail the scroll on springs, all with the settings of the
  * `ProjectSettings` it must be inside.
  *
+ * `color`, if given, colours the company and links in the details.
+ *
  * `project` must have a video preview, and there must be a reveal preset.
  */
-export function Project({ project }: { project: ProjectData }) {
+export function Project({
+  project,
+  color,
+}: {
+  project: ProjectData;
+  color?: string;
+}) {
   const projectId = `${project.id}-project`;
   const videoId = `${project.id}-video`;
   const item: RevealItem = {
@@ -54,7 +62,7 @@ export function Project({ project }: { project: ProjectData }) {
       />
       <div className={styles.media}>
         <ProjectVideo item={item} settings={PRESETS[0]} id={videoId} />
-        <ProjectDetails project={project} />
+        <ProjectDetails project={project} color={color} />
       </div>
     </article>
   );
