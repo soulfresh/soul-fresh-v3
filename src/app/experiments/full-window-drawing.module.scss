@@ -1,9 +1,27 @@
 @use 'variables' as *;
 
 // Over the window, but `$window-layer-gap` short of its top and bottom.
+//
+// The layer follows the insets, so a phone's toolbar collapsing and
+// expanding changes its height, but the canvas inside it is as tall as the
+// largest viewport (`lvh`), so it keeps its size, and isn't reallocated
+// and redrawn on every toggle: the layer clips it instead, and its bottom
+// is under the toolbar while the toolbar shows. The layer itself must stay
+// short of the edges; a fixed layer reaching them, with `lvh` or
+// otherwise, makes Safari stop drawing the page behind its toolbar (see the
+// ios-toolbar-clipping experiment). Where `lvh` isn't known, the canvas
+// fills the layer.
 .background {
   position: fixed;
   inset: $window-layer-gap 0;
+  // `clip`, not `hidden`, so it isn't a scroll container.
+  overflow: clip;
+
+  @supports (height: 1lvh) {
+    canvas {
+      height: calc(100lvh - #{2 * $window-layer-gap});
+    }
+  }
 
   &[data-clickable] {
     cursor: pointer;

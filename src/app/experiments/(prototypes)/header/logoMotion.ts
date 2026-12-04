@@ -83,6 +83,11 @@ export function entranceDistances(
  * each word in from offscreen to home ("Fresh" starting `freshDelay` after
  * "Soul"), and the corner move stretches them on from wherever the
  * entrance has them.
+ *
+ * A phase that's over (the entrance at 1) or not begun (the corner move at
+ * 0) leaves the letters where they are, so it's skipped rather than
+ * stretched by nothing: the frame is computed on every animation frame of
+ * either move, and at rest.
  */
 export function logoFrame(
   placed: PlacedLogo,
@@ -91,24 +96,29 @@ export function logoFrame(
 ): { soul: Glyph[]; fresh: Glyph[] } {
   const { soulDistance, freshDistance } = geometry;
 
-  const entranceElapsed = entranceProgress * phaseSeconds(entrance);
-  const entranceStagger = phaseStagger(entrance);
-  const soulIn = stretchWord(
-    offset(placed.soul, 0, soulDistance),
-    placed.soul,
-    entrance.soul,
-    entranceElapsed,
-    entrance.seconds,
-    { ...entranceStagger, angle: 0, distance: soulDistance },
-  );
-  const freshIn = stretchWord(
-    offset(placed.fresh, 270, freshDistance),
-    placed.fresh,
-    entrance.fresh,
-    entranceElapsed - entrance.freshDelay,
-    entrance.seconds,
-    { ...entranceStagger, angle: 270, distance: freshDistance },
-  );
+  let soulIn = placed.soul;
+  let freshIn = placed.fresh;
+  if (entranceProgress < 1) {
+    const entranceElapsed = entranceProgress * phaseSeconds(entrance);
+    const entranceStagger = phaseStagger(entrance);
+    soulIn = stretchWord(
+      offset(placed.soul, 0, soulDistance),
+      placed.soul,
+      entrance.soul,
+      entranceElapsed,
+      entrance.seconds,
+      { ...entranceStagger, angle: 0, distance: soulDistance },
+    );
+    freshIn = stretchWord(
+      offset(placed.fresh, 270, freshDistance),
+      placed.fresh,
+      entrance.fresh,
+      entranceElapsed - entrance.freshDelay,
+      entrance.seconds,
+      { ...entranceStagger, angle: 270, distance: freshDistance },
+    );
+  }
+  if (cornerProgress <= 0) return { soul: soulIn, fresh: freshIn };
 
   const toCorner = { ...phaseStagger(corner), ...geometry.corner };
   const cornerElapsed = cornerProgress * phaseSeconds(corner);

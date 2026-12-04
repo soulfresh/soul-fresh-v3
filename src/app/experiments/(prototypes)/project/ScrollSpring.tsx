@@ -2,8 +2,8 @@
 
 import React from "react";
 
+import { useCssFlag } from "../../useCssFlag";
 import { useEnhanced } from "../../NoJsToggle";
-import { useNearView } from "../../useNearView";
 
 export interface SpringSettings {
   /** How hard it pulls back to its place. Lower trails further and slower. */
@@ -34,29 +34,6 @@ const REST_OFFSET = 0.1;
 const REST_VELOCITY = 1;
 
 /**
- * Whether the CSS of the element with the id `scopeId` sets
- * `--scroll-spring: on`, checked again as the window resizes, since a
- * media query may set it; false on the server.
- */
-function useSpringOn(scopeId: string) {
-  return React.useSyncExternalStore(
-    (onChange) => {
-      window.addEventListener("resize", onChange);
-      return () => window.removeEventListener("resize", onChange);
-    },
-    () => {
-      const scope = document.getElementById(scopeId);
-      return (
-        !!scope &&
-        getComputedStyle(scope).getPropertyValue("--scroll-spring").trim() ===
-          "on"
-      );
-    },
-    () => false,
-  );
-}
-
-/**
  * Hangs the elements in the element with the id `scopeId` that are marked
  * `data-scroll-spring` on springs, each with the same `spring` settings, so
  * they trail the page as it scrolls. Each scroll leaves them where they
@@ -79,20 +56,22 @@ function useSpringOn(scopeId: string) {
  * so a media query in its Sass module can choose the screens they run on;
  * resizing across it takes the copies away or puts them back. Without it,
  * without JavaScript or with reduced motion, the originals sit in place.
- * They do too while the scope is away from the screen (see
- * `useNearView`), so a long list only springs and copies the few near it;
- * the copies come and go out of sight.
+ * They do too while the scope isn't `near` the screen, which the caller
+ * measures (see `useNearView` and `ProjectMotion`), so a long list only
+ * springs and copies the few near it; the copies come and go out of sight.
  */
 export function ScrollSpring({
   scopeId,
   spring: settings,
+  near,
 }: {
   scopeId: string;
   spring: SpringSettings;
+  /** Whether the scope is near the screen. */
+  near: boolean;
 }) {
   const { enhanced } = useEnhanced("spring");
-  const springOn = useSpringOn(scopeId);
-  const near = useNearView(scopeId);
+  const springOn = useCssFlag(scopeId, "--scroll-spring");
   const active = enhanced && springOn && near;
   // Read by the running simulation, so changes apply without restarting it.
   const settingsRef = React.useRef(settings);

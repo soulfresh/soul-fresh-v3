@@ -98,7 +98,8 @@ function TaglineLine({
 }) {
   const ref = React.useRef<SVGSVGElement>(null);
   const slot = LINE_HEIGHT * EM;
-  const shown = useRisingLine(ref, glyphs, slot, rises, settings);
+  // Rendered at rest; the rise draws into the paths itself.
+  useRisingLine({ watch: ref, svg: ref, glyphs, slot, rises, settings });
 
   return (
     <svg
@@ -111,7 +112,7 @@ function TaglineLine({
       data-rises={rises || undefined}
       style={{ width: `${width / EM}em`, height: `${slot / EM}em` }}
     >
-      {shown.map((glyph, j) => (
+      {glyphs.map((glyph, j) => (
         <path key={j} data-char={glyph.char} d={toPathData(glyph.shape)} />
       ))}
     </svg>

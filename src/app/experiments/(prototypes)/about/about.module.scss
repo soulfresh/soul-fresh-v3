@@ -27,9 +27,12 @@
 }
 
 // Sets the size the title's SVG is drawn at, in ems, as the project titles
-// do. White with an exclusion blend, like the logo, so it shows over any part
-// of the gradient. Nothing between it and the page makes a stacking context,
-// so it blends with the background behind it.
+// do. In the section's colour (`--about-color`, with `data-colored`; see
+// `About`), the inverse of the gradient behind it. Without one, white with
+// an exclusion blend, like the logo, which shows the same inverse but has
+// the compositor blend the title with the page on every frame. Nothing
+// between it and the page makes a stacking context, so it blends with the
+// background behind it.
 .title {
   margin: 0 0 px($s-l);
   font-size: clamp(2.5rem, 8vw, 5rem);
@@ -46,12 +49,18 @@
     // title, hides them (see `AboutTitle`).
     overflow: visible;
   }
+
+  .about[data-colored] & {
+    fill: var(--about-color);
+    mix-blend-mode: normal;
+  }
 }
 
 // Forced colours leave SVG fills and blends alone, so the white, blended
-// title could vanish against the forced background.
+// title, or the coloured one, could vanish against the forced background.
 @media (forced-colors: active) {
-  .title {
+  .title,
+  .about[data-colored] .title {
     fill: CanvasText;
     mix-blend-mode: normal;
   }
@@ -187,6 +196,9 @@ $hello-ems: 2.94;
 
   a,
   .copy {
+    // The section's colour as it is, matching the title: unlike the
+    // project details' labels, the links sit on the gradient, not on white,
+    // so they need no darkening.
     --link-color: var(--about-color, currentColor);
 
     display: block;

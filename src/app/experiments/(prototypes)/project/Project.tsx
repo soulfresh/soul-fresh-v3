@@ -25,7 +25,11 @@ import styles from "./project.module.scss";
  * details trail the scroll on springs, all with the settings of the
  * `ProjectSettings` it must be inside.
  *
- * `color`, if given, colours the company and links in the details.
+ * `color`, if given, colours the title, and, darkened, the company and
+ * links in the details (`--project-color` and `data-colored`, which the
+ * homepage's `ProjectColors` sets instead, from the gradient behind each
+ * title). Without one the title is white, blended with the gradient, and
+ * the details black.
  *
  * `project` must have a video preview, and there must be a reveal preset.
  */
@@ -50,7 +54,13 @@ export function Project({
     <article
       id={projectId}
       className={`${styles.project} ${styles.sized}`}
-      style={videoSizeVars(item)}
+      style={
+        {
+          ...videoSizeVars(item),
+          ...(color && { "--project-color": color }),
+        } as React.CSSProperties
+      }
+      data-colored={color ? true : undefined}
     >
       <ProjectMotion
         name={item.name}
@@ -59,10 +69,11 @@ export function Project({
         scopeId={projectId}
         width={item.width}
         height={item.height}
+        smallSources={videoSources(project, "small")}
       />
       <div className={styles.media}>
         <ProjectVideo item={item} settings={PRESETS[0]} id={videoId} />
-        <ProjectDetails project={project} color={color} />
+        <ProjectDetails project={project} />
       </div>
     </article>
   );

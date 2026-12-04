@@ -10,11 +10,15 @@ export interface VideoSource {
 }
 
 /**
- * The large (unscaled) video files for a project, in the data's order of
- * preference, with types from their extensions.
+ * The video files for a project, in the data's order of preference, with
+ * types from their extensions: the large (unscaled) ones, or the small
+ * encodes for phones.
  */
-export function videoSources(project: Project): VideoSource[] {
-  return (project.preview?.src?.large ?? []).map((file) => ({
+export function videoSources(
+  project: Project,
+  size: "large" | "small" = "large",
+): VideoSource[] {
+  return (project.preview?.src?.[size] ?? []).map((file) => ({
     src: `${VIDEO_ROOT}/${encodeURIComponent(file)}`,
     type: `video/${file.split(".").pop()}`,
   }));

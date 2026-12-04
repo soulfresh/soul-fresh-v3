@@ -35,7 +35,12 @@ const LISTS = [
 ];
 
 export interface AboutProps {
-  /** Any CSS color for the links. Defaults to the text's color. */
+  /**
+   * Any CSS color for the title, the "Hello," and the links: the inverse
+   * of the gradient behind the section, which the title's blend shows
+   * without one. Without it the title is white and blended, and the links
+   * the text's color.
+   */
   color?: string;
   /** The title's rise. Defaults to the first header preset's tagline motion. */
   motion?: TaglineSettings;
@@ -67,6 +72,7 @@ export function About({
     <div
       className={className ? `${styles.about} ${className}` : styles.about}
       style={color ? ({ "--about-color": color } as CSSProperties) : undefined}
+      data-colored={color ? true : undefined}
     >
       {/* Decoration in the background, so hidden from assistive tech. */}
       <p className={styles.hello} aria-hidden="true">

@@ -14,6 +14,7 @@ import {
 import type { PhaseSettings } from "./PhaseControls";
 import { readLogo } from "./readLogo";
 import type { Timeline } from "./useTimeline";
+import { toPathData } from "../stretch/stretch";
 
 /** Where the logo rests in the window, and where it moves, once mounted. */
 interface Stage {
@@ -48,6 +49,12 @@ interface Stage {
  * that distance, as CSS resolves it. The two moves' timelines come from
  * outside, so the settings panel can scrub them. Remount it (with a `key`)
  * when `data-logo` changes, so it reads the new logo.
+ *
+ * Once the corner move is done, the fixed SVG is marked `data-in-corner`
+ * and draws nothing, and the header shows its own logo in the same place
+ * (see `CornerHeader`), so a window-sized, blended layer isn't composited
+ * every frame for a logo in one corner. The heading is named directly
+ * meanwhile, as the SVG that names it is hidden.
  */
 export function HeroLogo({
   entrance: entranceSettings,
@@ -58,7 +65,6 @@ export function HeroLogo({
   cornerRef,
   headerLayout,
   switchRef,
-  onCornerChange,
   className,
   svgClassName,
   children,
@@ -79,8 +85,6 @@ export function HeroLogo({
   headerLayout?: unknown;
   /** An element as tall as the scroll distance to the logo switch. */
   switchRef: React.RefObject<HTMLElement | null>;
-  /** Called with whether the logo has finished moving into the corner. */
-  onCornerChange: (inCorner: boolean) => void;
   className?: string;
   /** For the fixed SVG drawn once enhanced. */
   svgClassName?: string;
@@ -107,7 +111,10 @@ export function HeroLogo({
     const update = () => {
       const box = heading.getBoundingClientRect();
       // The fixed SVG is the window, less a gap at the top and bottom (see
-      // `.heroMotion`), so the letters are placed from its own corner.
+      // `.heroMotion`), so the letters are placed from its own corner. Its
+      // resolved `bottom` is its distance from the window's bottom, whether
+      // the CSS sets it or its height (as a phone's toolbar collapses, the
+      // SVG keeps its height and that distance grows).
       const view = svg.getBoundingClientRect();
       const { bottom: gap } = getComputedStyle(svg);
       const windowBottom = view.bottom + parseFloat(gap);
@@ -185,27 +192,61 @@ export function HeroLogo({
     else replayEntrance();
   }, [enhanced, replayEntrance, scrubEntrance]);
 
+  // In the corner the header's logo stands in, so there's nothing to draw.
+  // The timelines' state settles at the ends of each move (see
+  // `useTimeline`), so this is current whenever it matters.
   const inCorner = corner.progress === 1;
-  React.useEffect(() => onCornerChange(inCorner), [inCorner, onCornerChange]);
 
-  const frame =
-    stage &&
-    logoFrame(
-      stage.placed,
-      {
-        entrance: entranceSettings,
-        corner: cornerSettings,
-        entranceProgress: entrance.progress,
-        cornerProgress: corner.progress,
-      },
-      stage.geometry,
-    );
+  // Draw each frame of the moves straight into the letters' paths, outside
+  // React, which renders them at rest and never touches them again. Before
+  // paint, so the letters are never seen at rest before they enter.
+  const { current: entranceAt, subscribe: onEntrance } = entrance;
+  const { current: cornerAt, subscribe: onCorner } = corner;
+  React.useLayoutEffect(() => {
+    const svg = svgRef.current;
+    if (!stage || !svg) return;
+    const words = {
+      soul: svg.querySelectorAll<SVGPathElement>('[data-word="soul"] > path'),
+      fresh: svg.querySelectorAll<SVGPathElement>('[data-word="fresh"] > path'),
+    };
+    const draw = () => {
+      // Hidden in the corner (see `.heroMotion`); drawn again on the way out.
+      if (cornerAt() === 1) return;
+      const frame = logoFrame(
+        stage.placed,
+        {
+          entrance: entranceSettings,
+          corner: cornerSettings,
+          entranceProgress: entranceAt(),
+          cornerProgress: cornerAt(),
+        },
+        stage.geometry,
+      );
+      for (const word of ["soul", "fresh"] as const) {
+        frame[word].forEach((glyph, i) => {
+          words[word][i]?.setAttribute("d", toPathData(glyph.shape));
+        });
+      }
+    };
+    draw();
+    const unsubscribes = [onEntrance(draw), onCorner(draw)];
+    return () => unsubscribes.forEach((unsubscribe) => unsubscribe());
+  }, [
+    stage,
+    entranceSettings,
+    cornerSettings,
+    entranceAt,
+    cornerAt,
+    onEntrance,
+    onCorner,
+  ]);
 
   return (
     <h1
       ref={headingRef}
       className={className}
       data-enhanced={enhanced || undefined}
+      aria-label={enhanced && inCorner ? "Soul Fresh" : undefined}
     >
       {children}
       {enhanced && (
@@ -214,14 +255,16 @@ export function HeroLogo({
           className={svgClassName}
           role="img"
           aria-label="Soul Fresh"
+          data-in-corner={inCorner || undefined}
         >
-          {/* Not drawn until measured. */}
-          {stage && frame && (
+          {/* Not drawn until measured. The letters at rest; the moves draw
+              into their paths (see above). */}
+          {stage && (
             <g
               transform={`translate(${stage.left} ${stage.top}) scale(${stage.scale}) translate(${-stage.placed.bounds.x1} ${-stage.placed.bounds.y1})`}
             >
-              <Word name="soul" glyphs={frame.soul} />
-              <Word name="fresh" glyphs={frame.fresh} />
+              <Word name="soul" glyphs={stage.placed.soul} />
+              <Word name="fresh" glyphs={stage.placed.fresh} />
             </g>
           )}
         </svg>

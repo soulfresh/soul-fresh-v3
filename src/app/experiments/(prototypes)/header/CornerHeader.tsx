@@ -17,6 +17,7 @@ export function CornerHeader({
   enhanced,
   inlineLayout = true,
   inert,
+  inCorner,
   logoRef,
   children,
 }: {
@@ -28,6 +29,11 @@ export function CornerHeader({
   /** See `Header`'s. */
   inlineLayout?: boolean;
   inert?: boolean;
+  /**
+   * The large logo has arrived, so this logo shows in its place and the
+   * large one stops drawing.
+   */
+  inCorner?: boolean;
   /** The logo's box, which the large logo moves to. */
   logoRef?: React.Ref<HTMLSpanElement>;
   /** The logo: every saved logo (`LogoChoice`). */
@@ -38,6 +44,7 @@ export function CornerHeader({
       className={styles.header}
       style={inlineLayout ? layoutStyle(settings) : undefined}
       data-enhanced={enhanced || undefined}
+      data-in-corner={inCorner || undefined}
       inert={inert}
     >
       <a

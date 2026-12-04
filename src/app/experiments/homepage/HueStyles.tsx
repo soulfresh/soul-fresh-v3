@@ -9,13 +9,15 @@ import { HUE_ATTRIBUTE, HUE_OFFSETS } from "./choices";
  * offset (`HUE_ATTRIBUTE`, see `RandomChoiceScript`), so the first paint
  * has them: the window's background (`PageBackground`), and the custom
  * properties `--page-gradient`, for the `BackgroundGradient`, and
- * `--page-about-color`, for the about section's links.
+ * `--page-about-color`, for the about section's title and links.
  */
 export function HueStyles({ count }: { count: number }) {
   const rules = HUE_OFFSETS.map((offset) => {
     // The gradient ends on its first hue, so the about section, at the
-    // bottom, sits on about that color. Its title's white exclusion blend
-    // turns that hue by 180°, so the links match the title there.
+    // bottom, sits on about that color. Its inverse, 255 minus each
+    // channel, is the same saturation and lightness turned 180°: what a
+    // white exclusion blend would show there, so the title is drawn in
+    // it instead of blending, and the links match it (see `About`).
     const aboutHue = (((DEFAULT_START_HUE + offset + 180) % 360) + 360) % 360;
     return `[${HUE_ATTRIBUTE}="${offset}"] {
   --page-gradient: ${rainbowGradient(count, offset)};

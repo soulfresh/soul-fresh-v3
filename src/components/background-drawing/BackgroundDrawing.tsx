@@ -5,6 +5,13 @@ import React from "react";
 import { drawings, type DrawingName } from "./drawings";
 import styles from "./background-drawing.module.scss";
 
+/**
+ * The most device pixels per CSS pixel the canvas is drawn at. The drawings
+ * are faint line art, which looks the same at 2 as at a phone's 3, and a
+ * window-sized canvas at 3 is over twice the pixels to draw and composite.
+ */
+const MAX_DPR = 2;
+
 export interface BackgroundDrawingProps {
   drawing: DrawingName;
   /** 0–1 progress value driving the drawing. */
@@ -53,7 +60,7 @@ export function BackgroundDrawing({
     // Hidden (e.g. display: none) or not measured yet.
     if (!canvas || !ctx || size.width === 0 || size.height === 0) return;
 
-    const dpr = window.devicePixelRatio || 1;
+    const dpr = Math.min(window.devicePixelRatio || 1, MAX_DPR);
     const bufferW = Math.round(size.width * dpr);
     const bufferH = Math.round(size.height * dpr);
     if (canvas.width !== bufferW || canvas.height !== bufferH) {

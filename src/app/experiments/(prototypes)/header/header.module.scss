@@ -77,16 +77,28 @@ $fade-in: fade-in var(--logo-fade) var(--logo-fade) both;
   }
 
   // Once mounted the large logo moves into its place instead, so the CSS
-  // no longer swaps it in, and only its own logo is hidden. The link stays
-  // drawn, so its focus ring shows around the large logo once that's in
-  // the corner; the JavaScript makes it inert until then. Unblended, so
-  // the ring keeps its colours.
+  // no longer swaps it in, and only its own logo is hidden while the large
+  // one moves. The link stays drawn, so its focus ring shows around the
+  // logo in the corner; the JavaScript makes it inert until then.
+  // Unblended, so the ring keeps its colours, until the large logo arrives
+  // (`data-in-corner`): then this logo shows in its place, blended as the
+  // large one was, and the large one's window-sized layer stops drawing
+  // (see `.heroMotion`), which spares the compositor blending the whole
+  // window every frame for a logo in one corner.
   &[data-enhanced] {
     animation: none;
     mix-blend-mode: normal;
 
     .headerLogo {
       opacity: 0;
+    }
+  }
+
+  &[data-in-corner] {
+    mix-blend-mode: var(--logo-blend);
+
+    .headerLogo {
+      opacity: 1;
     }
   }
 }
@@ -213,11 +225,28 @@ $fade-in: fade-in var(--logo-fade) var(--logo-fade) both;
   // without one it's 300 by 150.
   width: 100%;
   height: calc(100% - #{2 * $window-layer-gap});
+  // As tall as the smallest viewport, so it keeps its size, and the logo
+  // isn't measured and drawn again, as a phone's toolbar collapses and
+  // expands. The smallest, so its box never reaches the window's bottom
+  // edge, which would make Safari stop drawing the page behind its toolbar
+  // (see the ios-toolbar-clipping experiment); the letters draw past the
+  // box anyway. `HeroLogo` still finds the window's bottom from the box's
+  // resolved `bottom`.
+  @supports (height: 1svh) {
+    bottom: auto;
+    height: calc(100svh - #{2 * $window-layer-gap});
+  }
   overflow: visible;
   // Lets clicks through to the page under the window-sized SVG.
   pointer-events: none;
   fill: var(--logo-fill);
   mix-blend-mode: var(--logo-blend);
+
+  // Once the logo is in the corner the header's own logo shows there
+  // instead (see `.header`), so this layer needn't be drawn or blended.
+  &[data-in-corner] {
+    visibility: hidden;
+  }
 }
 
 .tagline {
