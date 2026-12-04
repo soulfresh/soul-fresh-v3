@@ -15,3 +15,11 @@
   padding-block: 7vh 25vh;
   overflow-x: clip;
 }
+
+// The background drawing follows the scroll only from $inset-breakpoint up
+// (see `HomepageDrawing`); on phones it stays on its first frame.
+.drawing {
+  @media (min-width: layout.$inset-breakpoint) {
+    --drawing-scroll: on;
+  }
+}
