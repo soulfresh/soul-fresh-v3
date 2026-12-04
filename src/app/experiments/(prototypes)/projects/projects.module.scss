@@ -139,14 +139,16 @@
   // Transforms, not layout, so the list stays where it is and centred.
   // `--years-scale` is the focused year's, set by the script to make it
   // the width chosen. Each year is only as wide as its text, so the script
-  // can measure it.
+  // can measure it. The years still to come fade as the script sets
+  // their opacity, along with the parting.
   li {
     width: fit-content;
     --part: calc((var(--years-scale) - 1) * 1lh / 2);
 
     transform-origin: left center;
-    transition: transform var(--years-duration, 0.6s)
-      var(--years-easing, ease-in-out);
+    transition-property: transform, opacity;
+    transition-duration: var(--years-duration, 0.6s);
+    transition-timing-function: var(--years-easing, ease-in-out);
   }
 
   .before {

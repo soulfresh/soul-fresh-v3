@@ -10,6 +10,14 @@ import { useProjectSettings } from "../project/ProjectSettings";
 import styles from "./projects.module.scss";
 
 /**
+ * How many of the years still to come, after the focused one, show fully,
+ * and over how many more the rest fade out, so they don't crowd the corner
+ * logo above them.
+ */
+const SHOWN_AHEAD = 3;
+const FADE_AHEAD = 3;
+
+/**
  * The projects' years, oldest first, each once, in a layer fixed behind
  * the projects. As the page scrolls down the years drift down, the other
  * way to the projects and a fraction as far (`years.rate` in the
@@ -19,6 +27,10 @@ import styles from "./projects.module.scss";
  * project crossing the middle of the window grows, and the years before
  * and after it part to make room, as if it were passing from one list to
  * the other. Above the first project and below the last, none is focused.
+ * The years still to come, older ones above, fade out from the fourth past
+ * the focused year, or past the first project's before one is focused, so
+ * they don't crowd the corner logo (see `SHOWN_AHEAD`). Below the last
+ * project, with none to come, they all show.
  * Their Google font, their blend with the background behind
  * them, their opacity, their size while not focused, how wide the focused
  * year grows, as a percentage of the window's width, and the easing and
@@ -42,6 +54,8 @@ export function ProjectYears({
   const layerRef = React.useRef<HTMLDivElement>(null);
   const listRef = React.useRef<HTMLOListElement>(null);
   const [focused, setFocused] = React.useState<string>();
+  // Whether the middle of the window is below the last project.
+  const [past, setPast] = React.useState(false);
   const [sizes, setSizes] = React.useState<Sizes>();
   const years = [...new Set(projects.map((p) => String(p.year)))].sort(
     (a, b) => Number(a) - Number(b),
@@ -68,12 +82,11 @@ export function ProjectYears({
         // a fast scroll can jump past them without either crossing it.
         const middle = entries[0]?.rootBounds?.top;
         if (middle === undefined || !first || !last) return;
-        if (
-          first.getBoundingClientRect().top > middle ||
-          last.getBoundingClientRect().bottom < middle
-        ) {
+        const below = last.getBoundingClientRect().bottom < middle;
+        if (first.getBoundingClientRect().top > middle || below) {
           setFocused(undefined);
         }
+        setPast(below);
       },
       { rootMargin: "-50% 0px -50% 0px" },
     );
@@ -146,6 +159,15 @@ export function ProjectYears({
 
   if (!enhanced) return null;
   const focus = focused ? years.indexOf(focused) : -1;
+  // The year the ones to come are counted from: the focused one, the
+  // first project's above the projects, or the oldest below them, so none
+  // fade.
+  const from =
+    focus >= 0
+      ? focus
+      : past
+        ? 0
+        : years.indexOf(String(projects[0]?.year ?? ""));
   // How many times larger the focused year is, to be `width` percent
   // of the window wide; 1 until measured.
   const scale =
@@ -176,7 +198,11 @@ export function ProjectYears({
       />
       <ol ref={listRef} style={{ fontFamily: `"${font}"` }}>
         {years.map((year, i) => (
-          <li key={year} className={yearClass(i, focus)}>
+          <li
+            key={year}
+            className={yearClass(i, focus)}
+            style={{ opacity: aheadOpacity(from - i) }}
+          >
             {year}
           </li>
         ))}
@@ -205,6 +231,15 @@ function middleOnPage(element: HTMLElement) {
 interface Sizes {
   window: number;
   years: number[];
+}
+
+/**
+ * The opacity of the year `ahead` years still to come past the one
+ * they're counted from: full for the first `SHOWN_AHEAD`, then fading out
+ * over `FADE_AHEAD`. Years already passed (`ahead` below 0) show fully.
+ */
+function aheadOpacity(ahead: number) {
+  return Math.min(1, Math.max(0, 1 - (ahead - SHOWN_AHEAD) / FADE_AHEAD));
 }
 
 /**
