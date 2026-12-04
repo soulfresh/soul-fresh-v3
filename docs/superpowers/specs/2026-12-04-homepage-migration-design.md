@@ -210,9 +210,11 @@ favicons by the layout.
 Each phase of the implementation ends with `yarn cli lint` passing and
 `yarn cli build` succeeding (with the dev server stopped). At the end:
 
-- `dist/` contains no reference to `experiments`, and the built CSS has no
-  rule from `panel.module.scss` (its `sectionBody` class name is distinctive
-  enough to grep for). The production homepage ships no panel code.
+- `dist/` contains no reference to `experiments` and no "Projects preset",
+  the homepage panel's label: the `NODE_ENV` gate drops `HomepageSettings`
+  from the production build. (The panel's Sass does reach production through
+  `NoJsToggle.tsx`, whose `useEnhanced` hook the header uses; that is
+  accepted and unchanged by this migration.)
 - `dist/` contains no `jquery`, `lodash` or `eventemitter3` chunk, and the
   built HTML has no Font Awesome link and no Raleway font.
 - In the dev server, `/` renders the complete resting state with JavaScript
