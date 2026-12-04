@@ -42,6 +42,10 @@ $z-video-overlay: 100;
 
 $hover-state-opacity: 0.85;
 
+// The hard shadow under the white boxes behind text, such as the about
+// section's lines and the project details' labels.
+$text-box-shadow: 5px 5px 0 0 rgb(0 0 0 / 5%);
+
 $left-colors-width: 8;
 $left-colors-years-width: 30;
 
