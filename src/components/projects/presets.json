@@ -19,6 +19,37 @@
     },
     "titleBlend": true,
     "years": {
+      "font": "Bungee",
+      "rate": 0.05,
+      "blend": "overlay",
+      "opacity": 0.1,
+      "outScale": 0.65,
+      "width": 67,
+      "easing": "easeInOutExpo",
+      "duration": 0.7
+    },
+    "name": "Bungee"
+  },
+  {
+    "title": {
+      "seconds": 0.5,
+      "pointDuration": 0.77,
+      "easing": "easeOutExpo",
+      "progressEasing": "linear",
+      "motion": {
+        "split": "letters",
+        "stagger": 0.25,
+        "staggerEasing": "easeOutSine",
+        "reverse": false
+      }
+    },
+    "reveal": "Simpler",
+    "spring": {
+      "stiffness": 400,
+      "dampingRatio": 1.5
+    },
+    "titleBlend": true,
+    "years": {
       "font": "Cal Sans",
       "rate": 0.05,
       "blend": "overlay",
@@ -122,37 +153,6 @@
       "duration": 0.7
     },
     "name": "Tall"
-  },
-  {
-    "title": {
-      "seconds": 0.5,
-      "pointDuration": 0.77,
-      "easing": "easeOutExpo",
-      "progressEasing": "linear",
-      "motion": {
-        "split": "letters",
-        "stagger": 0.25,
-        "staggerEasing": "easeOutSine",
-        "reverse": false
-      }
-    },
-    "reveal": "Simpler",
-    "spring": {
-      "stiffness": 400,
-      "dampingRatio": 1.5
-    },
-    "titleBlend": true,
-    "years": {
-      "font": "Bungee",
-      "rate": 0.05,
-      "blend": "overlay",
-      "opacity": 0.1,
-      "outScale": 0.65,
-      "width": 67,
-      "easing": "easeInOutExpo",
-      "duration": 0.7
-    },
-    "name": "Bungee"
   },
   {
     "title": {

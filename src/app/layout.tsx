@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
-import { Quicksand } from "next/font/google";
+import { Raleway } from "next/font/google";
 import "./globals.scss";
 
-const quicksand = Quicksand({
-  variable: "--font-quicksand",
+const raleway = Raleway({
+  variable: "--font-raleway",
   subsets: ["latin"],
 });
 
@@ -19,7 +19,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en">
-      <body className={quicksand.variable}>
+      <body className={raleway.variable}>
         {children}
       </body>
     </html>
