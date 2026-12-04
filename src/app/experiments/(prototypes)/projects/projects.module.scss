@@ -87,7 +87,8 @@
 // through to the drawings. Its blend mode, and the years' font, opacity,
 // out and focused scale, easing and duration, are set inline: the blend
 // on this layer rather than the list, since being fixed makes it a
-// stacking context the list could only blend within.
+// stacking context the list could only blend within. `--years: on` tells
+// the script the layer shows, so it watches the scroll only then.
 .years {
   display: none;
   position: fixed;
@@ -96,6 +97,8 @@
 
   @media (min-width: layout.$details-beside) {
     @include layout.side-padding;
+
+    --years: on;
 
     display: flex;
     align-items: center;

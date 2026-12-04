@@ -3,6 +3,7 @@
 import { useEnhanced } from "../../NoJsToggle";
 
 import type { TitleLayout } from "../header/pathGlyphs";
+import type { VideoSource } from "../reveal/videoSources";
 
 import { DetailsFade } from "./DetailsFade";
 import { ProjectTitle } from "./ProjectTitle";
@@ -19,7 +20,8 @@ import styles from "./project.module.scss";
  * tagline rises), blended or plain white, the video's motion
  * and shadow from the reveal preset, the springs the details in `scopeId`
  * trail the scroll on, where its CSS turns them on, and the details' fade
- * by their own place on screen. The video plays while it's on screen.
+ * by their own place on screen. The video plays while it's on screen, from
+ * `smallSources` on phones.
  *
  * `width` and `height` are the video's natural size, for its morph.
  */
@@ -30,6 +32,7 @@ export function ProjectMotion({
   scopeId,
   width,
   height,
+  smallSources,
 }: {
   name: string;
   /** The name's letters, laid out on the server (`layoutTitle`). */
@@ -40,6 +43,8 @@ export function ProjectMotion({
   scopeId: string;
   width: number;
   height: number;
+  /** The video's small encodes, for phones (see `VideoPlayback`). */
+  smallSources?: VideoSource[];
 }) {
   const { title: rise, reveal, spring, titleBlend } = useProjectSettings();
   const { enhanced } = useEnhanced("title");
@@ -63,7 +68,7 @@ export function ProjectMotion({
         height={height}
         settings={reveal}
       />
-      <VideoPlayback videoId={videoId} />
+      <VideoPlayback videoId={videoId} smallSources={smallSources} />
       <ScrollSpring scopeId={scopeId} spring={spring} />
       <DetailsFade scopeId={scopeId} easing={reveal.scaleEasing} />
     </>

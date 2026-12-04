@@ -14,7 +14,8 @@ $max-video-height: 80svh;
 // the video's centre from its width (`cqw`).
 //
 // `--scroll-spring: on` lets `ScrollSpring` hang the details on a spring,
-// only on larger screens.
+// and `--details-fade: on` lets `DetailsFade` fade them, both only on
+// larger screens; without the flags their scripts stay off.
 //
 // `DetailsFade` fades the details by where their top is on screen: in
 // once it's `--details-fade-in` above the bottom of the window, and out
@@ -36,6 +37,7 @@ $max-video-height: 80svh;
   @media (min-width: $inset-breakpoint) {
     --inset-x: #{$details-inset};
     --scroll-spring: on;
+    --details-fade: on;
   }
 
   // The video leaves room for the details beside it, and the margin
@@ -277,11 +279,19 @@ $max-video-height: 80svh;
 //   `--shadow-opacity`.
 // - `--shadow-transform` moves and sizes the shadow, in place of
 //   `--shadow-rest`.
+//
+// `--video-small: on` has `VideoPlayback` play the small encode, on phones,
+// where the video is far narrower than the large one.
 .video {
   --corner-radius: var(--video-radius, #{$corner-radius});
   --cover: scale(var(--video-cover, 1));
+  --video-small: on;
 
   position: relative;
+
+  @media (min-width: $inset-breakpoint) {
+    --video-small: initial;
+  }
 }
 
 // The shadow and the video each scale in their own layer, so the video can

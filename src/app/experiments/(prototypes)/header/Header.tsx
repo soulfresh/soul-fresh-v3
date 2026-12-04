@@ -87,10 +87,12 @@ export function Header({
   const cornerRef = React.useRef<HTMLSpanElement>(null);
   const switchRef = React.useRef<HTMLDivElement>(null);
   // Whether the large logo has finished moving into the header logo's
-  // place. Until it has, the header's link can't be focused or clicked, as
-  // the CSS hides it without JavaScript, so its focus ring never shows
-  // around an empty corner.
-  const [inCorner, setInCorner] = React.useState(false);
+  // place. Then the header shows its own logo in its stead, and the large
+  // one stops drawing (see `HeroLogo`). Until it has, the header's link
+  // can't be focused or clicked, as the CSS hides it without JavaScript, so
+  // its focus ring never shows around an empty corner. From the timeline
+  // itself, so both swap in the same frame.
+  const inCorner = enhanced && corner.progress === 1;
 
   return (
     <>
@@ -100,6 +102,7 @@ export function Header({
         enhanced={enhanced}
         inlineLayout={inlineLayout}
         inert={enhanced && !inCorner}
+        inCorner={inCorner}
         logoRef={cornerRef}
       >
         {cornerLogo}
@@ -121,7 +124,6 @@ export function Header({
             cornerRef={cornerRef}
             headerLayout={settings.cornerMargin}
             switchRef={switchRef}
-            onCornerChange={setInCorner}
             className={styles.heroTitle}
             svgClassName={styles.heroMotion}
           >

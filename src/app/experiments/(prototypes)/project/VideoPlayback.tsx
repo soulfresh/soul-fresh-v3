@@ -2,18 +2,57 @@
 
 import React from "react";
 
+import { useCssFlag } from "../../useCssFlag";
 import { useEnhanced } from "../../NoJsToggle";
+import type { VideoSource } from "../reveal/videoSources";
+
+/**
+ * How much of the video must be on screen for it to play, so where two
+ * videos share the screen, only the one mostly on it decodes. A phone's
+ * screen is rarely taller than one video and its gap, so this keeps it to
+ * one at a time.
+ */
+const PLAY_THRESHOLD = 0.5;
 
 /**
  * Plays the video in the `ProjectVideo` with the id `videoId`, muted and
- * looping, only while some of it is on screen, as the reveal prototype's
- * do, and pauses it when it leaves. Renders nothing.
+ * looping, only while at least `PLAY_THRESHOLD` of it is on screen, and
+ * pauses it when less is. Renders nothing.
+ *
+ * Where the video's CSS sets `--video-small: on`, as it does on phones,
+ * the video plays from `smallSources` instead of the sources the server
+ * rendered: the first the browser can play. On a phone the video is a
+ * third of its natural width, so the large encode only costs decoding.
+ * Resizing across the breakpoint switches back.
  *
  * Without JavaScript, or with reduced motion, it doesn't play on its own,
  * and shows its poster.
  */
-export function VideoPlayback({ videoId }: { videoId: string }) {
+export function VideoPlayback({
+  videoId,
+  smallSources = [],
+}: {
+  videoId: string;
+  /** The video's small encodes, in order of preference. */
+  smallSources?: VideoSource[];
+}) {
   const { enhanced } = useEnhanced("playback");
+  const small = useCssFlag(videoId, "--video-small");
+
+  // Swap in the small encode. Setting `src` on the video overrides its
+  // <source> children, which React rendered and still owns, so they're
+  // left alone; removing it restores them.
+  React.useEffect(() => {
+    const video = document.getElementById(videoId)?.querySelector("video");
+    if (!enhanced || !small || !video) return;
+    const source = smallSources.find(({ type }) => video.canPlayType(type));
+    if (!source) return;
+    video.src = source.src;
+    return () => {
+      video.removeAttribute("src");
+      video.load();
+    };
+  }, [videoId, enhanced, small, smallSources]);
 
   React.useEffect(() => {
     const video = document.getElementById(videoId)?.querySelector("video");
@@ -22,14 +61,17 @@ export function VideoPlayback({ videoId }: { videoId: string }) {
     // Browsers only autoplay muted video. React sets `muted` as a property
     // rather than an attribute, so make sure before playing.
     video.muted = true;
-    const observer = new IntersectionObserver(([entry]) => {
-      if (entry.isIntersecting) {
-        // Rejects if playback is interrupted, e.g. by scrolling away.
-        video.play().catch(() => {});
-      } else {
-        video.pause();
-      }
-    });
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.intersectionRatio >= PLAY_THRESHOLD) {
+          // Rejects if playback is interrupted, e.g. by scrolling away.
+          video.play().catch(() => {});
+        } else {
+          video.pause();
+        }
+      },
+      { threshold: PLAY_THRESHOLD },
+    );
     observer.observe(video);
     return () => {
       observer.disconnect();

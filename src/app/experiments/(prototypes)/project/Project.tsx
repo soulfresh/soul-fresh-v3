@@ -59,6 +59,7 @@ export function Project({
         scopeId={projectId}
         width={item.width}
         height={item.height}
+        smallSources={videoSources(project, "small")}
       />
       <div className={styles.media}>
         <ProjectVideo item={item} settings={PRESETS[0]} id={videoId} />

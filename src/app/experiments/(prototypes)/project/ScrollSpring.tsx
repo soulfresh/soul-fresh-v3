@@ -2,6 +2,7 @@
 
 import React from "react";
 
+import { useCssFlag } from "../../useCssFlag";
 import { useEnhanced } from "../../NoJsToggle";
 import { useNearView } from "../../useNearView";
 
@@ -32,29 +33,6 @@ const SUBSTEP = 1 / 240;
 /** Below these, in px and px/s, a spring has settled. */
 const REST_OFFSET = 0.1;
 const REST_VELOCITY = 1;
-
-/**
- * Whether the CSS of the element with the id `scopeId` sets
- * `--scroll-spring: on`, checked again as the window resizes, since a
- * media query may set it; false on the server.
- */
-function useSpringOn(scopeId: string) {
-  return React.useSyncExternalStore(
-    (onChange) => {
-      window.addEventListener("resize", onChange);
-      return () => window.removeEventListener("resize", onChange);
-    },
-    () => {
-      const scope = document.getElementById(scopeId);
-      return (
-        !!scope &&
-        getComputedStyle(scope).getPropertyValue("--scroll-spring").trim() ===
-          "on"
-      );
-    },
-    () => false,
-  );
-}
 
 /**
  * Hangs the elements in the element with the id `scopeId` that are marked
@@ -91,7 +69,7 @@ export function ScrollSpring({
   spring: SpringSettings;
 }) {
   const { enhanced } = useEnhanced("spring");
-  const springOn = useSpringOn(scopeId);
+  const springOn = useCssFlag(scopeId, "--scroll-spring");
   const near = useNearView(scopeId);
   const active = enhanced && springOn && near;
   // Read by the running simulation, so changes apply without restarting it.

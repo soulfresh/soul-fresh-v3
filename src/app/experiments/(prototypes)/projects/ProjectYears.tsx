@@ -4,6 +4,7 @@ import React from "react";
 
 import { cssEasing } from "../../easings";
 import { googleFontsUrl } from "../../logo/catalog";
+import { useCssFlag } from "../../useCssFlag";
 import { useEnhanced } from "../../NoJsToggle";
 import { useProjectSettings } from "../project/ProjectSettings";
 
@@ -38,9 +39,11 @@ const FADE_AHEAD = 3;
  *
  * `projects` are the ids of the projects' elements, with their years.
  *
- * Decoration only: rendered once enhanced, so not without JavaScript, and
- * hidden by CSS on all but large screens. With reduced motion they stay
- * centred, and the focused year grows without animating.
+ * Decoration only: the years are rendered once enhanced, so not without
+ * JavaScript, and only where the layer's CSS sets `--years: on`, on large
+ * screens; elsewhere the layer is hidden and empty, and nothing watches
+ * the scroll or loads the font. With reduced motion they stay centred, and
+ * the focused year grows without animating.
  */
 export function ProjectYears({
   projects,
@@ -53,6 +56,8 @@ export function ProjectYears({
   } = useProjectSettings();
   const layerRef = React.useRef<HTMLDivElement>(null);
   const listRef = React.useRef<HTMLOListElement>(null);
+  const shown = useCssFlag(layerRef, "--years");
+  const active = enhanced && shown;
   const [focused, setFocused] = React.useState<string>();
   // Whether the middle of the window is below the last project.
   const [past, setPast] = React.useState(false);
@@ -65,7 +70,7 @@ export function ProjectYears({
   // keeping the last one while the middle is in a gap between them, and
   // none while it's above the first project or below the last.
   React.useEffect(() => {
-    if (!enhanced) return;
+    if (!active) return;
     const yearOf = new Map(projects.map((p) => [p.id, String(p.year)]));
     const elements = projects
       .map(({ id }) => document.getElementById(id))
@@ -92,13 +97,13 @@ export function ProjectYears({
     );
     for (const element of elements) observer.observe(element);
     return () => observer.disconnect();
-  }, [enhanced, projects]);
+  }, [active, projects]);
 
   // Drift the years against the scroll, from centred on the window when
   // its middle is halfway between the first and last projects' middles.
   React.useEffect(() => {
     const list = listRef.current;
-    if (!enhanced || !list) return;
+    if (!active || !list) return;
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const first = document.getElementById(projects[0]?.id ?? "");
     const last = document.getElementById(projects.at(-1)?.id ?? "");
@@ -136,14 +141,14 @@ export function ProjectYears({
       window.removeEventListener("scroll", schedule);
       list.style.removeProperty("--years-offset");
     };
-  }, [enhanced, projects, rate]);
+  }, [active, projects, rate]);
 
   // Measure the window, and each year at its natural size, so the focused
   // one can grow to a fraction of the window's width.
   React.useEffect(() => {
     const layer = layerRef.current;
     const list = listRef.current;
-    if (!enhanced || !layer || !list) return;
+    if (!active || !layer || !list) return;
     const items = Array.from(list.children) as HTMLElement[];
     // Layout sizes, which the years' transforms don't change.
     const measure = () =>
@@ -155,9 +160,8 @@ export function ProjectYears({
     observer.observe(layer);
     for (const item of items) observer.observe(item);
     return () => observer.disconnect();
-  }, [enhanced]);
+  }, [active]);
 
-  if (!enhanced) return null;
   const focus = focused ? years.indexOf(focused) : -1;
   // The year the ones to come are counted from: the focused one, the
   // first project's above the projects, or the oldest below them, so none
@@ -191,22 +195,28 @@ export function ProjectYears({
       }
       aria-hidden="true"
     >
-      <link
-        rel="stylesheet"
-        href={googleFontsUrl([font])}
-        precedence="default"
-      />
-      <ol ref={listRef} style={{ fontFamily: `"${font}"` }}>
-        {years.map((year, i) => (
-          <li
-            key={year}
-            className={yearClass(i, focus)}
-            style={{ opacity: aheadOpacity(from - i) }}
-          >
-            {year}
-          </li>
-        ))}
-      </ol>
+      {/* The layer is always there, so its flag can be read; the years
+          only once they show. */}
+      {active && (
+        <>
+          <link
+            rel="stylesheet"
+            href={googleFontsUrl([font])}
+            precedence="default"
+          />
+          <ol ref={listRef} style={{ fontFamily: `"${font}"` }}>
+            {years.map((year, i) => (
+              <li
+                key={year}
+                className={yearClass(i, focus)}
+                style={{ opacity: aheadOpacity(from - i) }}
+              >
+                {year}
+              </li>
+            ))}
+          </ol>
+        </>
+      )}
     </div>
   );
 }

@@ -3,6 +3,7 @@
 import React from "react";
 
 import { easings, type EasingName } from "../../easings";
+import { useCssFlag } from "../../useCssFlag";
 import { useEnhanced } from "../../NoJsToggle";
 import { useNearView } from "../../useNearView";
 import { easeProgress } from "../reveal/revealMotion";
@@ -27,8 +28,11 @@ import { easeProgress } from "../reveal/revealMotion";
  *
  * Measures the details where they sit in the page, the original marked
  * `data-scroll-spring`, not the copy, so the spring doesn't sway the fade.
- * Only once enhanced, without reduced motion, and while the scope is near
- * the screen (see `useNearView`); otherwise the details stay opaque.
+ * Only once enhanced, without reduced motion, where the scope's CSS sets
+ * `--details-fade: on` (so a media query can choose the screens, and
+ * phones, whose CSS ignores the fade, skip measuring for it), and while
+ * the scope is near the screen (see `useNearView`); otherwise the details
+ * stay opaque.
  */
 export function DetailsFade({
   scopeId,
@@ -38,13 +42,15 @@ export function DetailsFade({
   easing: EasingName;
 }) {
   const { enhanced } = useEnhanced("details");
+  const fadeOn = useCssFlag(scopeId, "--details-fade");
   const near = useNearView(scopeId);
+  const active = enhanced && fadeOn && near;
 
   React.useEffect(() => {
     const scope = document.getElementById(scopeId);
     // `ScrollSpring` takes the attribute off its copy.
     const details = scope?.querySelector<HTMLElement>("[data-scroll-spring]");
-    if (!enhanced || !near || !scope || !details) return;
+    if (!active || !scope || !details) return;
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
     // Where the fades start, and how long they take, from the CSS, read
@@ -100,7 +106,7 @@ export function DetailsFade({
       scope.style.removeProperty("--details-lift");
       scope.removeAttribute("data-details-faded");
     };
-  }, [scopeId, easing, enhanced, near]);
+  }, [scopeId, easing, active]);
 
   return null;
 }

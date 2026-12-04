@@ -48,6 +48,12 @@ interface Stage {
  * that distance, as CSS resolves it. The two moves' timelines come from
  * outside, so the settings panel can scrub them. Remount it (with a `key`)
  * when `data-logo` changes, so it reads the new logo.
+ *
+ * Once the corner move is done, the fixed SVG is marked `data-in-corner`
+ * and draws nothing, and the header shows its own logo in the same place
+ * (see `CornerHeader`), so a window-sized, blended layer isn't composited
+ * every frame for a logo in one corner. The heading is named directly
+ * meanwhile, as the SVG that names it is hidden.
  */
 export function HeroLogo({
   entrance: entranceSettings,
@@ -58,7 +64,6 @@ export function HeroLogo({
   cornerRef,
   headerLayout,
   switchRef,
-  onCornerChange,
   className,
   svgClassName,
   children,
@@ -79,8 +84,6 @@ export function HeroLogo({
   headerLayout?: unknown;
   /** An element as tall as the scroll distance to the logo switch. */
   switchRef: React.RefObject<HTMLElement | null>;
-  /** Called with whether the logo has finished moving into the corner. */
-  onCornerChange: (inCorner: boolean) => void;
   className?: string;
   /** For the fixed SVG drawn once enhanced. */
   svgClassName?: string;
@@ -185,11 +188,12 @@ export function HeroLogo({
     else replayEntrance();
   }, [enhanced, replayEntrance, scrubEntrance]);
 
+  // In the corner the header's logo stands in, so there's nothing to draw.
   const inCorner = corner.progress === 1;
-  React.useEffect(() => onCornerChange(inCorner), [inCorner, onCornerChange]);
 
   const frame =
     stage &&
+    !inCorner &&
     logoFrame(
       stage.placed,
       {
@@ -206,6 +210,7 @@ export function HeroLogo({
       ref={headingRef}
       className={className}
       data-enhanced={enhanced || undefined}
+      aria-label={enhanced && inCorner ? "Soul Fresh" : undefined}
     >
       {children}
       {enhanced && (
@@ -214,6 +219,7 @@ export function HeroLogo({
           className={svgClassName}
           role="img"
           aria-label="Soul Fresh"
+          data-in-corner={inCorner || undefined}
         >
           {/* Not drawn until measured. */}
           {stage && frame && (
