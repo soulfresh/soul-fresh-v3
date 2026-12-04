@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Raleway, Quicksand } from "next/font/google";
+import "./globals.scss";
 
 const raleway = Raleway({
   variable: "--font-raleway",

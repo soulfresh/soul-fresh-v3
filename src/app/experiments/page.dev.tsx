@@ -13,7 +13,6 @@ const experiments = [
   { slug: "header", name: "Header" },
   { slug: "projects", name: "Projects" },
   { slug: "about", name: "About" },
-  { slug: "homepage", name: "Homepage" },
   { slug: "ios-toolbar-clipping", name: "iOS toolbar clipping" },
 ];
 
