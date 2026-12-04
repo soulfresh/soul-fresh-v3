@@ -4,7 +4,7 @@ import React from "react";
 
 import { SHRINK } from "../../MorphingRect";
 import { parseGlyphs, type TitleLayout } from "../header/pathGlyphs";
-import { useRisingLine, type TaglineSettings } from "../header/taglineMotion";
+import { useRisingLine, type RiseSettings } from "../header/taglineMotion";
 import type { Point } from "../morph/morph";
 import { OUT_SCALE } from "../reveal/revealMotion";
 import { toPathData } from "../stretch/stretch";
@@ -51,8 +51,8 @@ export function ProjectTitle({
   /** The name's letters, laid out on the server (`layoutTitle`). */
   layout: TitleLayout;
   videoId: string;
-  /** The rise; its size and position are ignored. */
-  motion: TaglineSettings;
+  /** How the letters rise. */
+  motion: RiseSettings;
   enhanced: boolean;
   className?: string;
 }) {

@@ -16,6 +16,7 @@ import { Header, useHeaderTimelines } from "./Header";
 import { hueOffset, presetSettings } from "./headerLayout";
 import type { TaglineLayout } from "./pathGlyphs";
 import { PhaseControls } from "./PhaseControls";
+import { HUES } from "./hues";
 import { PRESETS } from "./presets";
 import type { HeaderSettings } from "./settings";
 import { TaglineMotionControls } from "./Tagline";
@@ -36,9 +37,10 @@ export interface LogoOption {
 
 /**
  * The homepage's header (see `Header`) on a tall page, with the first
- * preset's settings, and the logo the panel chooses. The settings
- * panel loads and saves presets, picks the logo, places the corner logo
- * and sets when it moves there, turns the background's hues, switches its
+ * preset's settings, the first saved starting hue, and the logo the panel
+ * chooses. The settings panel loads and saves presets of the motion and
+ * layout, and of starting hues, picks the logo, places the corner logo and
+ * sets when it moves there, turns the background's hues, switches its
  * drawing, blends the logos and tagline with it or not, and swaps the
  * tagline for a text one to try other fonts.
  */
@@ -46,6 +48,7 @@ export function HeaderPrototype({
   restingLogo,
   cornerLogo,
   logoOptions,
+  defaultLogo,
   taglineLayout,
 }: {
   /** The large logo at rest: every saved logo (`LogoChoice`). */
@@ -54,6 +57,8 @@ export function HeaderPrototype({
   cornerLogo: React.ReactNode;
   /** The saved logos, for the panel to choose from. */
   logoOptions: LogoOption[];
+  /** The logo to start with, the one shown without JavaScript. */
+  defaultLogo: string;
   /** The tagline's lines, laid out on the server (`layoutTagline`). */
   taglineLayout: TaglineLayout;
 }) {
@@ -82,14 +87,16 @@ export function HeaderPrototype({
   const [taglineFilter, setTaglineFilter] = React.useState(
     DEFAULT_TAGLINE_FILTER,
   );
+  // Presets of their own: the homepage picks one at random, apart from the
+  // motion's preset.
+  const [startHue, setStartHue] = React.useState(HUES[0]?.startHue ?? 90);
   // The drawings turn with the background gradient's first hue.
-  const hues = hueOffset(settings);
+  const hues = hueOffset(startHue);
   // How many times the background has been switched. The drawing shuffles
   // its own order, so this counts through that.
   const [drawing, setDrawing] = React.useState(0);
-  // A preset whose logo is no longer saved falls back to the first logo.
-  const logo =
-    logoOptions.find((l) => l.id === settings.logo)?.id ?? logoOptions[0].id;
+  // Not part of the presets: the homepage picks one at random.
+  const [logo, setLogo] = React.useState(defaultLogo);
 
   return (
     // Shows the chosen logo in both places (see LogoChoice).
@@ -133,7 +140,7 @@ export function HeaderPrototype({
           <select
             value={logo}
             onChange={(e) => {
-              change({ logo: e.target.value });
+              setLogo(e.target.value);
               setEntrances((n) => n + 1);
             }}
           >
@@ -255,14 +262,20 @@ export function HeaderPrototype({
           />
           Tagline difference blend
         </label>
+        <PresetControls
+          endpoint="/experiments/header/hues"
+          label="Hue preset"
+          settings={{ startHue }}
+          onLoad={(preset) => setStartHue(preset.startHue)}
+        />
         <Range
           label="Starting hue"
           unit="degrees"
-          value={settings.startHue}
+          value={startHue}
           min={0}
           max={359}
           step={1}
-          onChange={(startHue) => change({ startHue })}
+          onChange={setStartHue}
         />
         <button type="button" onClick={() => setDrawing((d) => d + 1)}>
           Switch background

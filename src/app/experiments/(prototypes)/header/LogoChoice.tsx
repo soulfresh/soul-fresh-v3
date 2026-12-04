@@ -5,19 +5,22 @@ import "server-only";
 import { logos, placeLogo } from "@/logos";
 
 import { logoViewBox, spriteId, Word } from "./LogoWord";
-import { PRESETS } from "./presets";
 
 import styles from "./logo-choice.module.scss";
 
 const ids = logos.logos.map((logo) => logo.id);
 
+/** Every saved logo's id, for a page to pick one at random. */
+export const LOGO_IDS = ids;
+
+/** The logo chosen to show without JavaScript. */
+const NO_JS_LOGO = "ffd3a71f-0e32-44bd-b3e0-f445cc33079b";
+
 /**
- * The logo the page shows without JavaScript: the first preset's, or the
- * first saved logo if that one is no longer saved.
+ * The logo the page shows without JavaScript: `NO_JS_LOGO`, or the first
+ * saved logo if that one is no longer saved.
  */
-export const DEFAULT_LOGO = ids.includes(PRESETS[0]?.logo)
-  ? PRESETS[0].logo
-  : ids[0];
+export const DEFAULT_LOGO = ids.includes(NO_JS_LOGO) ? NO_JS_LOGO : ids[0];
 
 /**
  * Every saved logo's letters, drawn once in a hidden SVG for each
@@ -60,7 +63,8 @@ export function LogoSprite() {
  * Every saved logo, from `LogoSprite`, all hidden but the one named by the
  * `data-logo` attribute of an element around it. That element is the
  * caller's: a client component can set the attribute from its state, or
- * `RandomLogoScript` can set it before the page is drawn. Each logo is an
+ * a script can set it before the page is drawn (the homepage's
+ * `RandomChoiceScript`). Each logo is an
  * SVG fitted to its letters, which the caller's CSS sizes.
  */
 export function LogoChoice({
@@ -88,29 +92,6 @@ export function LogoChoice({
         </span>
       ))}
     </span>
-  );
-}
-
-/**
- * Sets its parent's `data-logo` to a random saved logo as the browser reads
- * it, before any logo after it is drawn, so the first paint shows that one.
- * React sees the changed attribute while hydrating, so give the parent
- * `suppressHydrationWarning`. In development it does nothing while the
- * panel's No JS is on (`?js=off`, see `NoJsToggle`), as the page would look
- * without JavaScript.
- */
-export function RandomLogoScript() {
-  const noJs =
-    process.env.NODE_ENV === "development"
-      ? `if (new URLSearchParams(location.search).get("js") === "off") return;`
-      : "";
-  return (
-    <script>{`(() => {
-  ${noJs}
-  const ids = ${JSON.stringify(ids)};
-  document.currentScript.parentElement.dataset.logo =
-    ids[Math.floor(Math.random() * ids.length)];
-})();`}</script>
   );
 }
 

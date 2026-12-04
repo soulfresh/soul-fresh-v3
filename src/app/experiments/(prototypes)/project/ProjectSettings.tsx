@@ -11,8 +11,8 @@ import panelStyles from "../../panel.module.scss";
 import { PanelSection } from "../../PanelSection";
 import { PresetControls } from "../../PresetControls";
 import { Range } from "../../Range";
-import { PRESETS as HEADER_PRESETS } from "../header/presets";
-import { DEFAULT_TAGLINE, type TaglineSettings } from "../header/taglineMotion";
+import { TaglineMotionControls } from "../header/Tagline";
+import type { RiseSettings } from "../header/taglineMotion";
 import { DEFAULT_SETTINGS, type RevealSettings } from "../reveal/settings";
 
 import { PRESETS as REVEAL_PRESETS } from "./presets";
@@ -51,6 +51,23 @@ export interface YearsSettings {
   duration: number;
 }
 
+/**
+ * How the titles rise, unless a preset says otherwise: as the header's
+ * "Fast" preset's tagline did when the projects stopped following it.
+ */
+const DEFAULT_TITLE: RiseSettings = {
+  seconds: 0.6,
+  pointDuration: 0.77,
+  easing: "easeOutExpo",
+  progressEasing: "linear",
+  motion: {
+    split: "letters",
+    stagger: 0.25,
+    staggerEasing: "easeOutSine",
+    reverse: false,
+  },
+};
+
 const DEFAULT_YEARS: YearsSettings = {
   font: "Cal Sans",
   rate: 0.05,
@@ -63,10 +80,8 @@ const DEFAULT_YEARS: YearsSettings = {
 };
 
 interface Settings {
-  /** The header preset's name, so a title can rise afresh when it changes. */
-  headerPreset: string | undefined;
   /** How the titles rise. */
-  tagline: TaglineSettings;
+  title: RiseSettings;
   /** How the videos move and cast their shadows. */
   reveal: RevealSettings;
   /** The springs the details trail the scroll on. */
@@ -78,12 +93,11 @@ interface Settings {
 }
 
 /**
- * What a preset of this panel keeps: the names of the header and reveal
- * presets chosen, so it follows changes to them, and the rest of the
- * panel's settings.
+ * What a preset of this panel keeps: the name of the reveal preset chosen,
+ * so it follows changes to it, and the rest of the panel's settings.
  */
 export interface ProjectsSnapshot {
-  header: string | undefined;
+  title: RiseSettings;
   reveal: string | undefined;
   spring: SpringSettings;
   titleBlend: boolean;
@@ -97,8 +111,9 @@ export interface ProjectsPreset extends ProjectsSnapshot {
 const SettingsContext = React.createContext<Settings | null>(null);
 
 /**
- * The settings every `Project` in `children` moves with: the first header
- * and reveal presets, the default spring and blended titles, until changed
+ * The settings every `Project` in `children` moves with: the default title
+ * rise, the first reveal preset, the default spring and blended titles,
+ * until changed
  * in the settings panel this renders, which also has No JS to show the
  * page as it is without JavaScript. One per page, around its projects.
  * With `years`, the panel also sets how the projects' years look and move.
@@ -114,16 +129,13 @@ export function ProjectSettings({
   presets?: string;
   children: React.ReactNode;
 }) {
-  // The header and reveal presets by name, looked up each render, so
-  // changes to them show here as soon as their JSON reloads. Undefined
-  // while the other prototype has no presets.
-  const [headerName, setHeaderName] = React.useState<string | undefined>(
-    HEADER_PRESETS[0]?.name,
-  );
+  const [title, setTitle] = React.useState(DEFAULT_TITLE);
+  // The reveal preset by name, looked up each render, so changes to it
+  // show here as soon as its JSON reloads. Undefined while the reveal
+  // prototype has no presets.
   const [revealName, setRevealName] = React.useState<string | undefined>(
     REVEAL_PRESETS[0]?.name,
   );
-  const preset = byName(HEADER_PRESETS, headerName);
   const revealPreset = byName(REVEAL_PRESETS, revealName);
   const [spring, setSpring] = React.useState(DEFAULT_SPRING);
   const [titleBlend, setTitleBlend] = React.useState(true);
@@ -135,7 +147,7 @@ export function ProjectSettings({
     setYears({ ...years, ...changes });
 
   const snapshot: ProjectsSnapshot = {
-    header: preset?.name,
+    title,
     reveal: revealPreset?.name,
     spring,
     titleBlend,
@@ -144,7 +156,7 @@ export function ProjectSettings({
   // Presets saved before a setting existed lack it, so fall back to the
   // defaults.
   const loadSnapshot = (saved: ProjectsSnapshot) => {
-    setHeaderName(saved.header);
+    setTitle({ ...DEFAULT_TITLE, ...saved.title });
     setRevealName(saved.reveal);
     setSpring({ ...DEFAULT_SPRING, ...saved.spring });
     setTitleBlend(saved.titleBlend ?? true);
@@ -172,17 +184,18 @@ export function ProjectSettings({
           Title blend
         </label>
         <PresetSelect
-          label="Header preset"
-          presets={HEADER_PRESETS}
-          value={preset?.name}
-          onChange={setHeaderName}
-        />
-        <PresetSelect
           label="Reveal preset"
           presets={REVEAL_PRESETS}
           value={revealPreset?.name}
           onChange={setRevealName}
         />
+        <PanelSection title="Title rise">
+          <TaglineMotionControls
+            settings={title}
+            onChange={setTitle}
+            legend="Title"
+          />
+        </PanelSection>
         <PanelSection title="Detail spring" defaultOpen>
           <Range
             label="Stiffness"
@@ -293,13 +306,11 @@ export function ProjectSettingsProvider({
   snapshot: ProjectsSnapshot;
   children: React.ReactNode;
 }) {
-  const preset = byName(HEADER_PRESETS, snapshot.header);
   const revealPreset = byName(REVEAL_PRESETS, snapshot.reveal);
-  const { spring, titleBlend, years } = snapshot;
+  const { title, spring, titleBlend, years } = snapshot;
   const settings = React.useMemo<Settings>(
     () => ({
-      headerPreset: preset?.name,
-      tagline: { ...DEFAULT_TAGLINE, ...preset?.tagline },
+      title: { ...DEFAULT_TITLE, ...title },
       // As the reveal prototype does when loading one.
       reveal: {
         ...DEFAULT_SETTINGS,
@@ -310,7 +321,7 @@ export function ProjectSettingsProvider({
       titleBlend: titleBlend ?? true,
       years: { ...DEFAULT_YEARS, ...years },
     }),
-    [preset, revealPreset, spring, titleBlend, years],
+    [title, revealPreset, spring, titleBlend, years],
   );
 
   return (

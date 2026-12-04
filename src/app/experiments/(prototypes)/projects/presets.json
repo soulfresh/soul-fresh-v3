@@ -1,6 +1,17 @@
 [
   {
-    "header": "Fast",
+    "title": {
+      "seconds": 0.5,
+      "pointDuration": 0.77,
+      "easing": "easeOutExpo",
+      "progressEasing": "linear",
+      "motion": {
+        "split": "letters",
+        "stagger": 0.25,
+        "staggerEasing": "easeOutSine",
+        "reverse": false
+      }
+    },
     "reveal": "Simpler",
     "spring": {
       "stiffness": 400,
@@ -8,9 +19,11 @@
     },
     "titleBlend": true,
     "years": {
+      "font": "Cal Sans",
       "rate": 0.05,
       "blend": "overlay",
       "opacity": 0.1,
+      "outScale": 1,
       "width": 45,
       "easing": "easeInOutExpo",
       "duration": 0.7
@@ -18,7 +31,18 @@
     "name": "Default"
   },
   {
-    "header": "Fast",
+    "title": {
+      "seconds": 0.5,
+      "pointDuration": 0.77,
+      "easing": "easeOutExpo",
+      "progressEasing": "linear",
+      "motion": {
+        "split": "letters",
+        "stagger": 0.25,
+        "staggerEasing": "easeOutSine",
+        "reverse": false
+      }
+    },
     "reveal": "Simpler",
     "spring": {
       "stiffness": 400,
@@ -38,7 +62,18 @@
     "name": "Blocky"
   },
   {
-    "header": "Fast",
+    "title": {
+      "seconds": 0.5,
+      "pointDuration": 0.77,
+      "easing": "easeOutExpo",
+      "progressEasing": "linear",
+      "motion": {
+        "split": "letters",
+        "stagger": 0.25,
+        "staggerEasing": "easeOutSine",
+        "reverse": false
+      }
+    },
     "reveal": "Simpler",
     "spring": {
       "stiffness": 400,
@@ -58,7 +93,18 @@
     "name": "Bold"
   },
   {
-    "header": "Fast",
+    "title": {
+      "seconds": 0.5,
+      "pointDuration": 0.77,
+      "easing": "easeOutExpo",
+      "progressEasing": "linear",
+      "motion": {
+        "split": "letters",
+        "stagger": 0.25,
+        "staggerEasing": "easeOutSine",
+        "reverse": false
+      }
+    },
     "reveal": "Simpler",
     "spring": {
       "stiffness": 400,
@@ -70,6 +116,7 @@
       "rate": 0.05,
       "blend": "overlay",
       "opacity": 0.1,
+      "outScale": 1,
       "width": 45,
       "easing": "easeInOutExpo",
       "duration": 0.7
@@ -77,7 +124,18 @@
     "name": "Tall"
   },
   {
-    "header": "Fast",
+    "title": {
+      "seconds": 0.5,
+      "pointDuration": 0.77,
+      "easing": "easeOutExpo",
+      "progressEasing": "linear",
+      "motion": {
+        "split": "letters",
+        "stagger": 0.25,
+        "staggerEasing": "easeOutSine",
+        "reverse": false
+      }
+    },
     "reveal": "Simpler",
     "spring": {
       "stiffness": 400,
@@ -97,7 +155,18 @@
     "name": "Bungee"
   },
   {
-    "header": "Fast",
+    "title": {
+      "seconds": 0.5,
+      "pointDuration": 0.77,
+      "easing": "easeOutExpo",
+      "progressEasing": "linear",
+      "motion": {
+        "split": "letters",
+        "stagger": 0.25,
+        "staggerEasing": "easeOutSine",
+        "reverse": false
+      }
+    },
     "reveal": "Simpler",
     "spring": {
       "stiffness": 400,
@@ -117,7 +186,18 @@
     "name": "Graphic"
   },
   {
-    "header": "Fast",
+    "title": {
+      "seconds": 0.5,
+      "pointDuration": 0.77,
+      "easing": "easeOutExpo",
+      "progressEasing": "linear",
+      "motion": {
+        "split": "letters",
+        "stagger": 0.25,
+        "staggerEasing": "easeOutSine",
+        "reverse": false
+      }
+    },
     "reveal": "Simpler",
     "spring": {
       "stiffness": 400,

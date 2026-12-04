@@ -5,6 +5,11 @@ export interface PageBackgroundProps {
   count: number;
   /** Degrees to turn every hue by, as given to `BackgroundGradient`. */
   hueOffset?: number;
+  /**
+   * A selector for an element in the page that picks this background, for
+   * a page that renders one for each of several hue offsets.
+   */
+  when?: string;
 }
 
 /**
@@ -12,19 +17,27 @@ export interface PageBackgroundProps {
  * behind the window, so overscrolling past either end shows the color
  * there rather than white. A scroll-driven animation runs through the
  * gradient's colors as the page scrolls from top to bottom; where the
- * browser can't, it stays the top color.
+ * browser can't, it stays the top color. With `when`, only while an element
+ * in the page matches it.
  */
-export function PageBackground({ count, hueOffset }: PageBackgroundProps) {
+export function PageBackground({
+  count,
+  hueOffset = 0,
+  when,
+}: PageBackgroundProps) {
   const stops = rainbowStops(count, hueOffset);
   const keyframes = stops
     .map(({ color, percent }) => `${percent}% { background-color: ${color}; }`)
     .join(" ");
+  const root = when ? `html:has(${when})` : "html";
+  // Named by the offset, so each of several has its own.
+  const name = `page-background-${hueOffset}`;
   const css = `
-html { background-color: ${stops[0].color}; }
-@keyframes page-background { ${keyframes} }
+${root} { background-color: ${stops[0].color}; }
+@keyframes ${name} { ${keyframes} }
 @supports (animation-timeline: scroll()) {
-  html {
-    animation: page-background linear both;
+  ${root} {
+    animation: ${name} linear both;
     animation-duration: auto;
     animation-timeline: scroll(root);
   }

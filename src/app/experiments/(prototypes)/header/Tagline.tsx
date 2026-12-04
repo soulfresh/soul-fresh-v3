@@ -13,6 +13,7 @@ import {
   RISES,
   useRisingLine,
   WORDS,
+  type RiseSettings,
   type TaglineSettings,
 } from "./taglineMotion";
 import { WordMotionControls } from "./WordMotion";
@@ -117,18 +118,21 @@ function TaglineLine({
   );
 }
 
-/** The rising lines' timing and stagger, for the settings panel. */
-export function TaglineMotionControls({
+/**
+ * The rising lines' timing and stagger, for the settings panel. `legend`
+ * names the text that rises, for the split and stagger controls.
+ */
+export function TaglineMotionControls<T extends RiseSettings>({
   settings,
   onChange,
+  legend = "Creative / Software.",
 }: {
-  settings: TaglineSettings;
-  onChange: (settings: TaglineSettings) => void;
+  settings: T;
+  onChange: (settings: T) => void;
+  legend?: string;
 }) {
-  const set = <K extends keyof TaglineSettings>(
-    key: K,
-    v: TaglineSettings[K],
-  ) => onChange({ ...settings, [key]: v });
+  const set = <K extends keyof RiseSettings>(key: K, v: T[K]) =>
+    onChange({ ...settings, [key]: v });
 
   return (
     <>
@@ -161,7 +165,7 @@ export function TaglineMotionControls({
         onChange={(v) => set("easing", v)}
       />
       <WordMotionControls
-        legend="Creative / Software."
+        legend={legend}
         value={settings.motion}
         onChange={(v) => set("motion", v)}
       />

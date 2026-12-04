@@ -1,6 +1,6 @@
 import type React from "react";
 
-import { layoutProps } from "./headerLayout";
+import { layoutStyle } from "./headerLayout";
 import type { HeaderSettings } from "./settings";
 
 import styles from "./header.module.scss";
@@ -15,6 +15,7 @@ export function CornerHeader({
   settings,
   href,
   enhanced,
+  inlineLayout = true,
   inert,
   logoRef,
   children,
@@ -24,6 +25,8 @@ export function CornerHeader({
   href: string;
   /** The large logo moves into the corner instead of the CSS swapping. */
   enhanced?: boolean;
+  /** See `Header`'s. */
+  inlineLayout?: boolean;
   inert?: boolean;
   /** The logo's box, which the large logo moves to. */
   logoRef?: React.Ref<HTMLSpanElement>;
@@ -33,7 +36,7 @@ export function CornerHeader({
   return (
     <header
       className={styles.header}
-      {...layoutProps(settings).header}
+      style={inlineLayout ? layoutStyle(settings) : undefined}
       data-enhanced={enhanced || undefined}
       inert={inert}
     >
