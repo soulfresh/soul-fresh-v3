@@ -47,7 +47,7 @@ export function ProjectYears({
 }: {
   projects: { id: string; year: string | number }[];
 }) {
-  const { enhanced } = useEnhanced();
+  const { enhanced } = useEnhanced("years");
   const {
     years: { font, rate, blend, opacity, outScale, width, easing, duration },
   } = useProjectSettings();

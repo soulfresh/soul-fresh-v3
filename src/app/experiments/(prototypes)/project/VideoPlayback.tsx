@@ -13,7 +13,7 @@ import { useEnhanced } from "../../NoJsToggle";
  * and shows its poster.
  */
 export function VideoPlayback({ videoId }: { videoId: string }) {
-  const { enhanced } = useEnhanced();
+  const { enhanced } = useEnhanced("playback");
 
   React.useEffect(() => {
     const video = document.getElementById(videoId)?.querySelector("video");

@@ -25,7 +25,7 @@ import styles from "../full-window-drawing.module.scss";
  * turn with the page's chosen hue offset (see `RandomChoiceScript`).
  */
 export function HomepageDrawing() {
-  const { enhanced } = useEnhanced();
+  const { enhanced } = useEnhanced("drawing");
   const hueOffset = Number(
     usePageChoice(HUE_ATTRIBUTE, String(HUE_OFFSETS[0])),
   );

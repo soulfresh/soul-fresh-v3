@@ -37,7 +37,7 @@ export function DetailsFade({
   scopeId: string;
   easing: EasingName;
 }) {
-  const { enhanced } = useEnhanced();
+  const { enhanced } = useEnhanced("details");
   const near = useNearView(scopeId);
 
   React.useEffect(() => {

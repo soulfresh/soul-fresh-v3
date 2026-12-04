@@ -42,7 +42,7 @@ export function ProjectMotion({
   height: number;
 }) {
   const { title: rise, reveal, spring, titleBlend } = useProjectSettings();
-  const { enhanced } = useEnhanced();
+  const { enhanced } = useEnhanced("title");
 
   return (
     <>

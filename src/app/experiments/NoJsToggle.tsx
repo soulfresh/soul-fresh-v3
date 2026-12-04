@@ -7,6 +7,27 @@ import styles from "./panel.module.scss";
 /** The query parameter that, set to "off", shows the page without its JS. */
 const JS_PARAM = "js";
 
+/**
+ * Query parameters for finding which enhancement causes a problem, each a
+ * comma-separated list of `Feature`s: `on` enhances only those, `off`
+ * all but those.
+ */
+const ON_PARAM = "on";
+const OFF_PARAM = "off";
+
+/** The enhancements `?on=` and `?off=` can choose between. */
+export type Feature =
+  | "header"
+  | "drawing"
+  | "colors"
+  | "years"
+  | "about"
+  | "title"
+  | "video"
+  | "playback"
+  | "spring"
+  | "details";
+
 // Neither hydration nor the URL's query changes without a reload, so
 // there's nothing to watch.
 const noSubscribe = () => () => {};
@@ -14,10 +35,11 @@ const noSubscribe = () => () => {};
 /**
  * Whether the prototype's JavaScript should enhance the page: false on the
  * server and while hydrating, and while the panel's No JS is on, so the
- * page shows as it is without JavaScript. Also returns `jsOff`, for the
+ * page shows as it is without JavaScript. With `feature`, also false where
+ * `?on=` leaves it out or `?off=` names it. Also returns `jsOff`, for the
  * toggle.
  */
-export function useEnhanced() {
+export function useEnhanced(feature?: Feature) {
   const hydrated = React.useSyncExternalStore(
     noSubscribe,
     () => true,
@@ -28,7 +50,20 @@ export function useEnhanced() {
     () => new URLSearchParams(window.location.search).get(JS_PARAM) === "off",
     () => false,
   );
-  return { enhanced: hydrated && !jsOff, jsOff };
+  const featureOff = React.useSyncExternalStore(
+    noSubscribe,
+    () => feature !== undefined && isFeatureOff(feature),
+    () => false,
+  );
+  return { enhanced: hydrated && !jsOff && !featureOff, jsOff };
+}
+
+function isFeatureOff(feature: Feature) {
+  const params = new URLSearchParams(window.location.search);
+  const list = (name: string) => params.get(name)?.split(",");
+  const on = list(ON_PARAM);
+  return (on !== undefined && !on.includes(feature)) ||
+    (list(OFF_PARAM)?.includes(feature) ?? false);
 }
 
 /**
