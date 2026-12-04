@@ -4,7 +4,6 @@ import React from "react";
 
 import { useCssFlag } from "../../useCssFlag";
 import { useEnhanced } from "../../NoJsToggle";
-import { useNearView } from "../../useNearView";
 
 export interface SpringSettings {
   /** How hard it pulls back to its place. Lower trails further and slower. */
@@ -57,20 +56,22 @@ const REST_VELOCITY = 1;
  * so a media query in its Sass module can choose the screens they run on;
  * resizing across it takes the copies away or puts them back. Without it,
  * without JavaScript or with reduced motion, the originals sit in place.
- * They do too while the scope is away from the screen (see
- * `useNearView`), so a long list only springs and copies the few near it;
- * the copies come and go out of sight.
+ * They do too while the scope isn't `near` the screen, which the caller
+ * measures (see `useNearView` and `ProjectMotion`), so a long list only
+ * springs and copies the few near it; the copies come and go out of sight.
  */
 export function ScrollSpring({
   scopeId,
   spring: settings,
+  near,
 }: {
   scopeId: string;
   spring: SpringSettings;
+  /** Whether the scope is near the screen. */
+  near: boolean;
 }) {
   const { enhanced } = useEnhanced("spring");
   const springOn = useCssFlag(scopeId, "--scroll-spring");
-  const near = useNearView(scopeId);
   const active = enhanced && springOn && near;
   // Read by the running simulation, so changes apply without restarting it.
   const settingsRef = React.useRef(settings);

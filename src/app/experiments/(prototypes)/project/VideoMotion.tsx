@@ -13,7 +13,6 @@ import {
   type MorphOutlines,
 } from "../../MorphingRect";
 import { useEnhanced } from "../../NoJsToggle";
-import { useNearView } from "../../useNearView";
 import { toClipPolygon } from "../morph/morph";
 import {
   easeProgress,
@@ -50,8 +49,9 @@ import type { RevealSettings } from "../reveal/settings";
  * The server renders the video at rest: full size and unclipped, with its
  * shadow as the light casts it when the video is centred in the window. This only sets the custom properties the video's
  * CSS reads, once enhanced and without reduced motion, so it stays at rest
- * otherwise. It also only runs while the video is near the screen (see
- * `useNearView`), so a long list of videos only moves the few in sight.
+ * otherwise. It also only runs while `near`, which the caller measures
+ * (see `useNearView` and `ProjectMotion`), so a long list of videos only
+ * moves the few in sight.
  */
 export function VideoMotion({
   videoId,
@@ -59,6 +59,7 @@ export function VideoMotion({
   width,
   height,
   settings,
+  near,
 }: {
   videoId: string;
   /** An ancestor of the video to set the properties on, if not the video. */
@@ -66,9 +67,10 @@ export function VideoMotion({
   width: number;
   height: number;
   settings: RevealSettings;
+  /** Whether the video is near the screen. */
+  near: boolean;
 }) {
   const { enhanced } = useEnhanced("video");
-  const near = useNearView(videoId);
 
   React.useEffect(() => {
     const video = document.getElementById(videoId);

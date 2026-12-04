@@ -1,6 +1,7 @@
 "use client";
 
 import { useEnhanced } from "../../NoJsToggle";
+import { useNearView } from "../../useNearView";
 
 import type { TitleLayout } from "../header/pathGlyphs";
 import type { VideoSource } from "../reveal/videoSources";
@@ -22,6 +23,10 @@ import styles from "./project.module.scss";
  * trail the scroll on, where its CSS turns them on, and the details' fade
  * by their own place on screen. The video plays while it's on screen, from
  * `smallSources` on phones.
+ *
+ * The video's motion, the springs and the fade only run while the project
+ * is near the screen, measured once here (see `useNearView`) and shared,
+ * rather than by each of them.
  *
  * `width` and `height` are the video's natural size, for its morph.
  */
@@ -48,6 +53,7 @@ export function ProjectMotion({
 }) {
   const { title: rise, reveal, spring, titleBlend } = useProjectSettings();
   const { enhanced } = useEnhanced("title");
+  const near = useNearView(scopeId);
 
   return (
     <>
@@ -67,10 +73,11 @@ export function ProjectMotion({
         width={width}
         height={height}
         settings={reveal}
+        near={near}
       />
       <VideoPlayback videoId={videoId} smallSources={smallSources} />
-      <ScrollSpring scopeId={scopeId} spring={spring} />
-      <DetailsFade scopeId={scopeId} easing={reveal.scaleEasing} />
+      <ScrollSpring scopeId={scopeId} spring={spring} near={near} />
+      <DetailsFade scopeId={scopeId} easing={reveal.scaleEasing} near={near} />
     </>
   );
 }

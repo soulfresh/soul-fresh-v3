@@ -81,7 +81,7 @@ writes. Two changes fix most of it:
 1. One frame scheduler module: a single passive scroll listener, one resize
 listener, one rAF per frame, with subscribers registering a read callback and a
 write callback. All reads run before any write.
-2. One near-view observer per project. VideoMotion, ScrollSpring and DetailsFade
+2. ✅ One near-view observer per project. VideoMotion, ScrollSpring and DetailsFade
 each observe the same article. Compute it once in ProjectMotion.tsx and pass it
 down, cutting 48 observers to 16.
 

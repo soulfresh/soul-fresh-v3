@@ -5,7 +5,6 @@ import React from "react";
 import { easings, type EasingName } from "../../easings";
 import { useCssFlag } from "../../useCssFlag";
 import { useEnhanced } from "../../NoJsToggle";
-import { useNearView } from "../../useNearView";
 import { easeProgress } from "../reveal/revealMotion";
 
 /**
@@ -31,19 +30,21 @@ import { easeProgress } from "../reveal/revealMotion";
  * Only once enhanced, without reduced motion, where the scope's CSS sets
  * `--details-fade: on` (so a media query can choose the screens, and
  * phones, whose CSS ignores the fade, skip measuring for it), and while
- * the scope is near the screen (see `useNearView`); otherwise the details
- * stay opaque.
+ * the scope is `near` the screen, which the caller measures (see
+ * `useNearView` and `ProjectMotion`); otherwise the details stay opaque.
  */
 export function DetailsFade({
   scopeId,
   easing,
+  near,
 }: {
   scopeId: string;
   easing: EasingName;
+  /** Whether the scope is near the screen. */
+  near: boolean;
 }) {
   const { enhanced } = useEnhanced("details");
   const fadeOn = useCssFlag(scopeId, "--details-fade");
-  const near = useNearView(scopeId);
   const active = enhanced && fadeOn && near;
 
   React.useEffect(() => {
