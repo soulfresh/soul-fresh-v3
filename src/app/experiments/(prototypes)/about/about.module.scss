@@ -1,4 +1,5 @@
 @use 'variables' as *;
+@use '../project/layout';
 
 // Sizes and spacing from the current homepage's about section
 // (`components/experience/experience.scss`, `app/page.scss`).
@@ -37,13 +38,10 @@
     display: block;
     max-width: 100%;
     height: auto;
-    // The letters' edges reach a little past the box at rest.
+    // Unclipped: the letters' edges reach a little past the box at rest,
+    // and while they rise, the intro's white below, which paints over the
+    // title, hides them (see `AboutTitle`).
     overflow: visible;
-
-    // A rising title waits below its box, hidden by the clip.
-    &[data-rises] {
-      overflow: hidden;
-    }
   }
 }
 
@@ -168,7 +166,8 @@
   }
 }
 
-// A small dark label above the address while it's copied, fading in and out.
+// A small dark label above the address while it's copied, fading in and
+// out, with the videos' corners.
 .copied {
   position: absolute;
   bottom: 100%;
@@ -176,6 +175,7 @@
   margin-bottom: 0.5em;
   padding: px($s-s) px($s-m);
   translate: -50% 0;
+  border-radius: layout.$corner-radius;
   background: #111;
   color: #fff;
   font-family: $f-thin;

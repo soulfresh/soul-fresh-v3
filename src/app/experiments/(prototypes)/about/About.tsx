@@ -16,6 +16,10 @@ import styles from "./about.module.scss";
 
 const TITLE = "Hi";
 
+// The intro's white, which the title rises from behind. The section is on
+// a page once, so the id is unique.
+const INTRO_ID = "about-intro";
+
 // The email address's domain; `data.about.contact` is its user.
 const DOMAIN = "soul-fresh.com";
 
@@ -64,12 +68,13 @@ export function About({
       <AboutTitle
         title={TITLE}
         layout={layoutAboutTitle(TITLE)}
+        behindId={INTRO_ID}
         motion={motion}
       />
       <div className={styles.bio}>
         <p className={styles.hello}>Hello,</p>
         <p className={styles.intro}>
-          <span className={styles.highlight}>
+          <span id={INTRO_ID} className={styles.highlight}>
             I&apos;m Marc. I&apos;m a Front-End and Full-Stack developer
             with{" "}
             <YearsSince since={START_YEAR} builtIn={new Date().getFullYear()} />
