@@ -2,7 +2,7 @@ import { visibleProjects } from "@/app/projects";
 
 import { PRESETS } from "@/components/project/presets";
 import { Project } from "@/components/project/Project";
-import { ProjectSettings } from "@/components/project/ProjectSettings";
+import { ProjectSettings } from "../projects/ProjectSettingsPanel";
 
 import styles from "./details.module.scss";
 

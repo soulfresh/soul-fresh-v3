@@ -3,7 +3,7 @@ import { BackgroundGradient } from "@/components/background-gradient";
 
 import { FullWindowDrawing } from "@/components/panel/FullWindowDrawing";
 import { PRESETS } from "@/components/project/presets";
-import { ProjectSettings } from "@/components/project/ProjectSettings";
+import { ProjectSettings } from "./ProjectSettingsPanel";
 
 import { ProjectList } from "@/components/projects/ProjectList";
 
