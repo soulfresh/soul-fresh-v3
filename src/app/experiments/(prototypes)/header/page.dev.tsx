@@ -2,7 +2,7 @@ import { logos } from "@/logos";
 
 import { layoutTagline } from "./calSansLayout";
 import { HeaderPrototype } from "./HeaderPrototype";
-import { LogoChoice, LogoSprite } from "./LogoChoice";
+import { DEFAULT_LOGO, LogoChoice, LogoSprite } from "./LogoChoice";
 import { PRESETS } from "./presets";
 
 import styles from "./header.module.scss";
@@ -43,6 +43,7 @@ export default function HeaderExperiment() {
           id: l.id,
           label: `${l.words.soul.fontKey} + ${l.words.fresh.fontKey}`,
         }))}
+        defaultLogo={DEFAULT_LOGO}
       />
     </>
   );

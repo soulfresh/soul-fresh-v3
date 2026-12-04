@@ -11,6 +11,8 @@ interface Props<T extends object> {
   endpoint: string;
   settings: T;
   onLoad: (settings: T) => void;
+  /** Names the select, for panels with more than one kind of preset. */
+  label?: string;
 }
 
 /**
@@ -22,6 +24,7 @@ export function PresetControls<T extends object>({
   endpoint,
   settings,
   onLoad,
+  label = "Preset",
 }: Props<T>) {
   type Preset = T & { name: string };
   // The preset last loaded or saved, offered as the name for the next save.
@@ -60,7 +63,7 @@ export function PresetControls<T extends object>({
   return (
     <>
       <label className={styles.field}>
-        Preset
+        {label}
         <select
           value={selected}
           disabled={!loaded || presets.length === 0}

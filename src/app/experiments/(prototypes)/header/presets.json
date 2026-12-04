@@ -1,7 +1,6 @@
 [
   {
     "name": "Quickish",
-    "logo": "ffd3a71f-0e32-44bd-b3e0-f445cc33079b",
     "entrance": {
       "seconds": 1.15,
       "pointDuration": 0.55,
@@ -58,12 +57,10 @@
       },
       "difference": false
     },
-    "startHue": 150,
     "difference": true
   },
   {
     "name": "Fast",
-    "logo": "fcd9486a-9fce-4a32-92b1-e31aa2c2ea5b",
     "entrance": {
       "seconds": 1.15,
       "pointDuration": 0.71,
@@ -108,7 +105,8 @@
     "tagline": {
       "fontSize": 12.125,
       "lineHeight": 1.35,
-      "seconds": 0.35,
+      "peek": 0.575,
+      "seconds": 0.6,
       "pointDuration": 0.77,
       "easing": "easeOutExpo",
       "progressEasing": "linear",
@@ -120,12 +118,10 @@
       },
       "difference": false
     },
-    "startHue": 200,
     "difference": true
   },
   {
     "name": "Slinky",
-    "logo": "3058fc8f-916c-46fa-b5bb-421dfe4ed37d",
     "entrance": {
       "seconds": 2.3,
       "pointDuration": 0.19,
@@ -182,7 +178,6 @@
       },
       "difference": false
     },
-    "startHue": 330,
     "difference": true
   }
 ]

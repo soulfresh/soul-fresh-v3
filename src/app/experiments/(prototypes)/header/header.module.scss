@@ -30,6 +30,11 @@ $fade-in: fade-in var(--logo-fade) var(--logo-fade) both;
 //   of its font size.
 // --tagline-peek: how much of its first line shows in the first screen, in
 //   ems of its font size, down from the tops of the letters.
+// And, only when they blend with the page:
+// --logo-fill, --logo-blend: the logos' fill and blend mode.
+// --tagline-fill, --tagline-blend: the tagline's.
+// Unset, the fills inherit, and the blends are normal, or the tagline's
+// overlay. See `layoutVars`.
 .page {
   // The tagline's font size, which is also each of its lines' height.
   --tagline-size: clamp(3rem, 17vw, var(--tagline-max));
@@ -58,14 +63,10 @@ $fade-in: fade-in var(--logo-fade) var(--logo-fade) both;
   z-index: 1;
 
   animation: $fade-in;
-
-  // Exclusion with black changes nothing, so the blended logos are white.
   // Blended here, as the header's stacking context, so the logo blends with
   // the page behind it.
-  &[data-blend] {
-    fill: #fff;
-    mix-blend-mode: exclusion;
-  }
+  fill: var(--logo-fill);
+  mix-blend-mode: var(--logo-blend);
 
   // Hidden until the logo switch, while the hero logo shows. Browsers
   // without scroll-driven animations always show it.
@@ -174,15 +175,12 @@ $fade-in: fade-in var(--logo-fade) var(--logo-fade) both;
 // which scrolls up under it.
 .heroLogo {
   animation: $fade-in;
+  fill: var(--logo-fill);
+  mix-blend-mode: var(--logo-blend);
 
   svg {
     width: 100%;
     height: auto;
-  }
-
-  .page[data-logo-blend] & {
-    fill: #fff;
-    mix-blend-mode: exclusion;
   }
 
   // Hidden at the logo switch, as the header logo shows, so the logo seems
@@ -215,11 +213,8 @@ $fade-in: fade-in var(--logo-fade) var(--logo-fade) both;
   height: 100%;
   // Lets clicks through to the page under the window-sized SVG.
   pointer-events: none;
-
-  .page[data-logo-blend] & {
-    fill: #fff;
-    mix-blend-mode: exclusion;
-  }
+  fill: var(--logo-fill);
+  mix-blend-mode: var(--logo-blend);
 }
 
 .tagline {
@@ -231,16 +226,11 @@ $fade-in: fade-in var(--logo-fade) var(--logo-fade) both;
   // The projects' years fade in as this crosses the window (see
   // `projects.module.scss`).
   view-timeline: --tagline block;
-  // Blends with the gradient behind it, unless the preset's blend below
-  // replaces it.
-  mix-blend-mode: overlay;
-
-  // Text in the font tester, outlines otherwise.
-  .page[data-tagline-blend] & {
-    color: #fff;
-    fill: #fff;
-    mix-blend-mode: exclusion;
-  }
+  // Blends with the gradient behind it, unless the preset's blend replaces
+  // it. Color for text in the font tester, fill for outlines otherwise.
+  color: var(--tagline-fill);
+  fill: var(--tagline-fill);
+  mix-blend-mode: var(--tagline-blend, overlay);
 }
 
 // One line of the text tagline, one line-height tall like the SVG lines.
@@ -333,10 +323,9 @@ $fade-in: fade-in var(--logo-fade) var(--logo-fade) both;
 // and blends above.
 @media (forced-colors: active) {
   .page,
-  .header[data-blend],
-  .page[data-logo-blend] .heroLogo,
-  .tagline,
-  .page[data-tagline-blend] .tagline {
+  .header,
+  .heroLogo,
+  .tagline {
     fill: CanvasText;
     mix-blend-mode: normal;
   }

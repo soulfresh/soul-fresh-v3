@@ -5,7 +5,7 @@ import React from "react";
 import { useEnhanced } from "../../NoJsToggle";
 
 import { CornerHeader } from "./CornerHeader";
-import { layoutProps } from "./headerLayout";
+import { layoutStyle } from "./headerLayout";
 import { HeroLogo } from "./HeroLogo";
 import type { TaglineLayout } from "./pathGlyphs";
 import { phaseSeconds } from "./PhaseControls";
@@ -41,6 +41,8 @@ export function useHeaderTimelines(settings: HeaderSettings): HeaderTimelines {
  * `children` follow the hero in the <main>. With `timelines`, the large
  * logo's moves run on those, so a settings panel can scrub them. Change
  * `entranceKey` to play the entrance afresh, reading the logo again.
+ * Without `inlineLayout`, the page's own stylesheet sets the settings'
+ * custom properties (`layoutRules`), on an element around the header.
  */
 export function Header({
   settings,
@@ -52,6 +54,7 @@ export function Header({
   tagline,
   timelines,
   entranceKey,
+  inlineLayout = true,
   className,
   children,
 }: {
@@ -70,6 +73,8 @@ export function Header({
   tagline?: React.ReactNode;
   timelines?: HeaderTimelines;
   entranceKey?: React.Key;
+  /** Set the settings' layout as custom properties on the header and page. */
+  inlineLayout?: boolean;
   /** For the <main>. */
   className?: string;
   children?: React.ReactNode;
@@ -93,6 +98,7 @@ export function Header({
         settings={settings}
         href={href}
         enhanced={enhanced}
+        inlineLayout={inlineLayout}
         inert={enhanced && !inCorner}
         logoRef={cornerRef}
       >
@@ -100,7 +106,7 @@ export function Header({
       </CornerHeader>
       <main
         className={className ? `${styles.page} ${className}` : styles.page}
-        {...layoutProps(settings).page}
+        style={inlineLayout ? layoutStyle(settings) : undefined}
       >
         <div ref={switchRef} className={styles.logoSwitch} aria-hidden />
         {background}

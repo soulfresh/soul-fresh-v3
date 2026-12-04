@@ -1,0 +1,18 @@
+[
+  {
+    "name": "Blue/Yellow",
+    "startHue": 200
+  },
+  {
+    "name": "Pink/Blue",
+    "startHue": 330
+  },
+  {
+    "startHue": 150,
+    "name": "Blue/Red"
+  },
+  {
+    "startHue": 115,
+    "name": "Green/Pink"
+  }
+]

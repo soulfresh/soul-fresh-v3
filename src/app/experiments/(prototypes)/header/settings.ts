@@ -2,12 +2,12 @@ import type { PhaseSettings } from "./PhaseControls";
 import type { TaglineSettings } from "./taglineMotion";
 
 /**
- * Everything the header prototype's presets keep, except the background
+ * Everything the header prototype's presets keep: the logos' and tagline's
+ * motion and layout. Not the logo or the starting hue, which the homepage
+ * picks at random on each load (see `hues.ts`), nor the background
  * drawing, whose order is shuffled on every load.
  */
 export interface HeaderSettings {
-  /** The saved logo's id. */
-  logo: string;
   entrance: PhaseSettings;
   corner: PhaseSettings;
   /** How far down the page the corner move starts, in rem. */
@@ -17,12 +17,17 @@ export interface HeaderSettings {
   /** The logo's distance from the corner, in rem. */
   cornerMargin: number;
   tagline: TaglineSettings;
-  /** The background gradient's first hue, in degrees. */
-  startHue: number;
   /** Draw the logo white with a difference blend. */
   difference: boolean;
 }
 
 export interface HeaderPreset extends HeaderSettings {
   name: string;
+}
+
+/** A starting hue saved from the header prototype's panel. */
+export interface HuePreset {
+  name: string;
+  /** The background gradient's first hue, in degrees. */
+  startHue: number;
 }
