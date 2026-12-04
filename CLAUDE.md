@@ -33,12 +33,14 @@ the commands in `scripts/commands/`.
   Experiments live under `src/app/experiments/`.
 - Purely decorative, random output (the background drawings) renders `null`
   until mounted, to avoid hydration mismatches. Page content must not; see
-  "Experiments and the new homepage".
+  "Experiments and the homepage".
 - **After editing `src/style/_variables.scss`, stop the dev server and delete
   `dist/dev`.** Sass modules reach it through a load path (`sassOptions` in
   `next.config.ts`), which Turbopack's persistent dev cache doesn't track, so
   a module compiled earlier keeps using the old variables, even across
   restarts: a new variable fails as "Undefined variable".
+- `src/app/globals.scss` removes the body margin for every page; prototypes
+  rely on it too.
 
 ## Fonts and glyphs
 
@@ -54,13 +56,16 @@ every font used by the logo experiment's `saved.json` (these need no export in
 `src/fonts/index.ts`), then always rebuilds `src/logos/generated/logos.json`
 (glyph shapes and positions for each saved logo).
 
-## Experiments and the new homepage
+## Experiments and the homepage
 
-The header and projects prototypes under `src/app/experiments/(prototypes)/`
-will become the homepage, replacing the jQuery code in `src/app/init.ts` and
-`src/components/*-interactivity.js`. Every experiment, and the homepage,
-must follow these rules. The reveal prototype is still being brought into
-line (see `docs/superpowers/specs/`):
+The homepage is `src/app/page.tsx`, composed from `src/components`: feature
+folders (`header`, `projects`, `project`, `about`, `reveal`, `homepage`),
+the shared motion maths (`motion`), the background drawing and gradient,
+and the dev-only settings panel pieces (`panel`). Production code never
+imports from `src/app/experiments`, which holds the prototype pages
+(`*Prototype.tsx`, `page.dev.tsx`), their settings panels and preset
+editors, and the dev-only route handlers. Every experiment, and the
+homepage, must follow these rules:
 
 - **The server renders the resting state.** Content (logo, tagline,
   projects) is complete and laid out with JavaScript disabled. JS animates
@@ -76,13 +81,16 @@ line (see `docs/superpowers/specs/`):
 - **Motion is an enhancement** and respects `prefers-reduced-motion` by
   jumping to the resting state.
 - **The settings panel is dev-only.** Tunables render into the shared
-  `Panel` (`src/app/experiments/Panel.tsx`, with `PanelSection` for groups
+  `Panel` (`src/components/panel/Panel.tsx`, with `PanelSection` for groups
   and `panel.module.scss`'s `field`/`checkbox` classes for controls). It is
-  hidden below `$panel-breakpoint`.
+  hidden below `$panel-breakpoint`. The homepage renders `HomepageSettings`
+  behind a `NODE_ENV` check (a dynamic import), so the production build
+  drops it.
 - **Presets are for settings chosen at runtime.** The header and reveal
   prototypes have them (`usePresets`/`PresetControls` in
   `src/app/experiments/`, stored through a dev-only route into the
-  prototype's `presets.json`); the server page reads that JSON directly,
+  `presets.json` beside the components that read it, e.g.
+  `src/components/header/presets.json`); the server page reads that JSON directly,
   and the reveal's responsive counterpart, the projects prototype, reads
   the reveal's. The header's presets (entrance, corner and tagline)
   store lengths as rem numbers, which the page outputs as custom
