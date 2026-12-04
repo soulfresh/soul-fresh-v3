@@ -1,0 +1,13 @@
+{
+  "mcpServers": {
+    "chrome-devtools": {
+      "type": "stdio",
+      "command": "npx",
+      "args": [
+        "chrome-devtools-mcp@latest",
+        "--userDataDir=${PWD}/.chrome-devtools-mcp/profile"
+      ],
+      "env": {}
+    }
+  }
+}
