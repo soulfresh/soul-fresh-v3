@@ -17,7 +17,10 @@ import type { Timeline } from "./useTimeline";
 
 /** Where the logo rests in the window, and where it moves, once mounted. */
 interface Stage {
-  /** The top-left of the heading's box at the top of the page, in CSS px. */
+  /**
+   * The top-left of the heading's box at the top of the page, in the fixed
+   * SVG's CSS px.
+   */
   left: number;
   top: number;
   /** CSS px per logo unit. */
@@ -103,8 +106,11 @@ export function HeroLogo({
     const { x1, y1, x2 } = placed.bounds;
     const update = () => {
       const box = heading.getBoundingClientRect();
-      // The fixed SVG is the window.
+      // The fixed SVG is the window, less a gap at the top and bottom (see
+      // `.heroMotion`), so the letters are placed from its own corner.
       const view = svg.getBoundingClientRect();
+      const { bottom: gap } = getComputedStyle(svg);
+      const windowBottom = view.bottom + parseFloat(gap);
       const target = header.getBoundingClientRect();
       const left = box.left + window.scrollX;
       const top = box.top + window.scrollY;
@@ -113,12 +119,12 @@ export function HeroLogo({
       const x = (px: number) => (px - left) / scale + x1;
       const y = (px: number) => (px - top) / scale + y1;
       setStage({
-        left,
-        top,
+        left: left - view.left,
+        top: top - view.top,
         scale,
         placed,
         geometry: {
-          ...entranceDistances(placed, x(view.left), y(view.bottom)),
+          ...entranceDistances(placed, x(view.left), y(windowBottom)),
           corner: cornerTransform(placed.bounds, {
             x: x(target.left),
             y: y(target.top),

@@ -102,22 +102,24 @@ export function About({
         ))}
       </div>
       <p className={styles.social}>
-        {github && (
-          <a href={github} target="_blank" rel="noopener noreferrer">
-            <GitHubIcon />
-            <span className={styles.visuallyHidden}>
-              GitHub (opens in a new tab)
-            </span>
-          </a>
-        )}
-        {linkedin && (
-          <a href={linkedin} target="_blank" rel="noopener noreferrer">
-            <LinkedInIcon />
-            <span className={styles.visuallyHidden}>
-              LinkedIn (opens in a new tab)
-            </span>
-          </a>
-        )}
+        <span className={styles.icons}>
+          {github && (
+            <a href={github} target="_blank" rel="noopener noreferrer">
+              <GitHubIcon />
+              <span className={styles.visuallyHidden}>
+                GitHub (opens in a new tab)
+              </span>
+            </a>
+          )}
+          {linkedin && (
+            <a href={linkedin} target="_blank" rel="noopener noreferrer">
+              <LinkedInIcon />
+              <span className={styles.visuallyHidden}>
+                LinkedIn (opens in a new tab)
+              </span>
+            </a>
+          )}
+        </span>
         <EmailCopy
           user={contact}
           domain={DOMAIN}

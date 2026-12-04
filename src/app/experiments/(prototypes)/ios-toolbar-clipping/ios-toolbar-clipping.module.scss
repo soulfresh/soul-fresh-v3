@@ -1,0 +1,19 @@
+@use 'variables' as *;
+
+// Positioned, so the rows paint over the fixed drawing, as the homepage's
+// content does. Every other row striped, so where they're cut off shows.
+.rows {
+  position: relative;
+  padding-top: 5rem;
+  font-family: $f-body;
+  font-size: $f-l;
+
+  p {
+    margin: 0;
+    padding: 1rem 2rem;
+  }
+
+  p:nth-child(odd) {
+    background: rgb(0 0 0 / 8%);
+  }
+}

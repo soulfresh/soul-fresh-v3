@@ -50,7 +50,7 @@ export function AboutTitle({
   // higher, to the descender.
   const { width, top, bottom } = layout;
   const height = top + bottom;
-  const { enhanced } = useEnhanced();
+  const { enhanced } = useEnhanced("about");
   // Only read once enhanced, which is never on the server.
   const rises = enhanced && !reducedMotion();
   const ref = React.useRef<SVGSVGElement>(null);

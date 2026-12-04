@@ -30,7 +30,7 @@ const SHADE = 0.8;
  * their default color. Renders a hidden element to find the page by.
  */
 export function ProjectColors({ count }: { count: number }) {
-  const { enhanced } = useEnhanced();
+  const { enhanced } = useEnhanced("colors");
   const ref = React.useRef<HTMLSpanElement>(null);
 
   React.useEffect(() => {

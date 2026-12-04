@@ -90,7 +90,7 @@ export function ScrollSpring({
   scopeId: string;
   spring: SpringSettings;
 }) {
-  const { enhanced } = useEnhanced();
+  const { enhanced } = useEnhanced("spring");
   const springOn = useSpringOn(scopeId);
   const near = useNearView(scopeId);
   const active = enhanced && springOn && near;

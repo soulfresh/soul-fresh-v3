@@ -2,12 +2,14 @@ import React from "react";
 
 /**
  * How far the page is scrolled, from 0 (top) to 1 (bottom). Updates at
- * most once per animation frame. Returns 0 until mounted.
+ * most once per animation frame. Returns 0 until mounted, and while
+ * `active` is false, when it doesn't watch the scroll.
  */
-export function useScrollPercent(): number {
+export function useScrollPercent(active = true): number {
   const [percent, setPercent] = React.useState(0);
 
   React.useEffect(() => {
+    if (!active) return;
     let frame = 0;
 
     const update = () => {
@@ -31,7 +33,7 @@ export function useScrollPercent(): number {
       window.removeEventListener("scroll", update);
       window.removeEventListener("resize", update);
     };
-  }, []);
+  }, [active]);
 
-  return percent;
+  return active ? percent : 0;
 }

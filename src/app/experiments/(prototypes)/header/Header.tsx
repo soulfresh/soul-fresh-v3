@@ -83,7 +83,7 @@ export function Header({
   const { entrance, corner } = timelines ?? own;
   // JavaScript animates the logo and tagline instead of the CSS swapping
   // the logos.
-  const { enhanced } = useEnhanced();
+  const { enhanced } = useEnhanced("header");
   const cornerRef = React.useRef<HTMLSpanElement>(null);
   const switchRef = React.useRef<HTMLDivElement>(null);
   // Whether the large logo has finished moving into the header logo's

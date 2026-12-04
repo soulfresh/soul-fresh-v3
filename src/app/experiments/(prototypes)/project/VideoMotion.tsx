@@ -67,7 +67,7 @@ export function VideoMotion({
   height: number;
   settings: RevealSettings;
 }) {
-  const { enhanced } = useEnhanced();
+  const { enhanced } = useEnhanced("video");
   const near = useNearView(videoId);
 
   React.useEffect(() => {

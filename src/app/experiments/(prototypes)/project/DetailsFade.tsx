@@ -16,7 +16,9 @@ import { easeProgress } from "../reveal/revealMotion";
  * sets, so its media queries can choose them for each layout. The fade is
  * eased by `easing`, and eases after the scroll as the video's motion
  * does. Sets `--details-lift`, 0 to 1, on the scope, so `ScrollSpring`'s
- * copy of the details fades with them. Renders nothing.
+ * copy of the details fades with them, and `data-details-faded` while it's
+ * under a half, so clicks go through them to what's behind, such as the
+ * logo. Renders nothing.
  *
  * Their own place rather than the video's, as where the details sit under
  * the video, a long description can be only just on screen when the video
@@ -35,7 +37,7 @@ export function DetailsFade({
   scopeId: string;
   easing: EasingName;
 }) {
-  const { enhanced } = useEnhanced();
+  const { enhanced } = useEnhanced("details");
   const near = useNearView(scopeId);
 
   React.useEffect(() => {
@@ -68,7 +70,9 @@ export function DetailsFade({
       const dt = time && lastTime ? (time - lastTime) / 1000 : 0;
       lastTime = time ?? 0;
       progress = easeProgress(progress, goal, dt);
-      scope.style.setProperty("--details-lift", `${easings[easing](progress)}`);
+      const lift = easings[easing](progress);
+      scope.style.setProperty("--details-lift", `${lift}`);
+      scope.toggleAttribute("data-details-faded", lift < 0.5);
 
       // Keep easing until caught up; the next scroll starts it again.
       if (progress !== goal) {
@@ -94,6 +98,7 @@ export function DetailsFade({
       window.removeEventListener("scroll", schedule);
       window.removeEventListener("resize", resize);
       scope.style.removeProperty("--details-lift");
+      scope.removeAttribute("data-details-faded");
     };
   }, [scopeId, easing, enhanced, near]);
 

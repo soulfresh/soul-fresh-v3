@@ -3,13 +3,23 @@
 // The about section, centred below the projects. Positioned, so it paints
 // over the background gradient, as the hero does; without a z-index, so
 // its title still blends with the gradient. Clipped sideways, as its
-// "Hello," is wider than a phone.
+// "Hello," is wider than a phone. Its top padding, with the projects'
+// `25vh` below them, puts it twice the projects' gap (`16vh`, from the
+// reveal preset) below the last one.
 .about {
   @include layout.side-padding;
 
   position: relative;
   display: flex;
   justify-content: center;
-  padding-block: 10rem 25vh;
+  padding-block: 7vh 25vh;
   overflow-x: clip;
+}
+
+// The background drawing follows the scroll only from $inset-breakpoint up
+// (see `HomepageDrawing`); on phones it stays on its first frame.
+.drawing {
+  @media (min-width: layout.$inset-breakpoint) {
+    --drawing-scroll: on;
+  }
 }
