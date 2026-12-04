@@ -15,8 +15,8 @@ import styles from "./project.module.scss";
 
 /**
  * A project's motion, with the settings of the `ProjectSettings` around
- * it: its title, rising with the header preset's tagline motion (the server
- * renders the first preset's), blended or plain white, the video's motion
+ * it: its title, rising as the settings' title rise says (as the header's
+ * tagline rises), blended or plain white, the video's motion
  * and shadow from the reveal preset, the springs the details in `scopeId`
  * trail the scroll on, where its CSS turns them on, and the details' fade
  * by their own place on screen. The video plays while it's on screen.
@@ -41,19 +41,18 @@ export function ProjectMotion({
   width: number;
   height: number;
 }) {
-  const { headerPreset, tagline, reveal, spring, titleBlend } =
-    useProjectSettings();
+  const { title: rise, reveal, spring, titleBlend } = useProjectSettings();
   const { enhanced } = useEnhanced();
 
   return (
     <>
-      {/* Keyed by preset, so choosing one rises afresh. */}
+      {/* Keyed by its rise, so changing it rises afresh. */}
       <ProjectTitle
-        key={headerPreset}
+        key={JSON.stringify(rise)}
         name={name}
         layout={title}
         videoId={videoId}
-        motion={tagline}
+        motion={rise}
         enhanced={enhanced}
         className={titleBlend ? undefined : styles.unblended}
       />

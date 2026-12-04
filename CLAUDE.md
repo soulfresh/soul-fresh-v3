@@ -79,12 +79,14 @@ line (see `docs/superpowers/specs/`):
   `src/app/experiments/`, stored through a dev-only route into the
   prototype's `presets.json`); the server page reads that JSON directly,
   and the reveal's responsive counterpart, the projects prototype, reads
-  the reveal's. The header's presets (logo, entrance, corner and tagline)
+  the reveal's. The header's presets (entrance, corner and tagline)
   store lengths as rem numbers, which the page outputs as custom
-  properties. The projects prototype has presets too, through the
-  `presets` prop of `ProjectSettings`; they refer to header and reveal
-  presets by name, so they follow changes to them. Other experiments keep
-  settled values as an exported constant.
+  properties; its starting hues are presets of their own (`hues.json`).
+  The homepage picks a logo, a header preset and a hue at random on each
+  load, before paint. The projects prototype has presets too, through the
+  `presets` prop of `ProjectSettings`; they keep their titles' own rise,
+  and refer to reveal presets by name, so they follow changes to them.
+  Other experiments keep settled values as an exported constant.
 
 ## Working here
 

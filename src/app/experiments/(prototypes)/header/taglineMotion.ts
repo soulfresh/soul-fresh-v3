@@ -43,6 +43,15 @@ export interface TaglineSettings {
   difference: boolean;
 }
 
+/**
+ * How a line rises and stretches into place, without its size or blend:
+ * what the project titles keep, as they rise like the tagline.
+ */
+export type RiseSettings = Pick<
+  TaglineSettings,
+  "seconds" | "pointDuration" | "easing" | "progressEasing" | "motion"
+>;
+
 export const DEFAULT_TAGLINE: TaglineSettings = {
   fontSize: 7.5,
   lineHeight: 1,
@@ -84,7 +93,7 @@ export function useRisingLine(
   glyphs: Glyph[],
   slot: number,
   rises: boolean,
-  settings: TaglineSettings,
+  settings: RiseSettings,
   threshold = 0.99,
   angle = 270,
   waitScale = 1,
