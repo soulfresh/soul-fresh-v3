@@ -175,11 +175,13 @@ $hello-ems: 2.94;
   }
 }
 
-// The links and the email address in a row, which wraps on phones.
+// The icon links and the email address in a row, which wraps on phones,
+// putting the address on a line of its own, against the left edge. Further
+// from the icons across than they are from each other.
 .social {
   display: flex;
   flex-wrap: wrap;
-  gap: px($s-m);
+  gap: px($s-l) px($s-m + $s-l);
   align-items: center;
 
   a,
@@ -208,10 +210,16 @@ $hello-ems: 2.94;
   }
 }
 
+// The icon links, kept together when the row wraps.
+.icons {
+  display: flex;
+  gap: px($s-m);
+  align-items: center;
+}
+
 // Holds "Copied" above the address.
 .email {
   position: relative;
-  margin-left: px($s-l);
 }
 
 // A plain button: just the address's outline, at the bio's size.
