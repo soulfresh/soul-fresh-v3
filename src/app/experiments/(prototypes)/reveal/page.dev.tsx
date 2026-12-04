@@ -1,12 +1,12 @@
 import { visibleProjects } from "@/app/projects";
 import { BackgroundGradient } from "@/components/background-gradient";
 
-import { FullWindowDrawing } from "../../FullWindowDrawing";
+import { FullWindowDrawing } from "@/components/panel/FullWindowDrawing";
 
 import { RevealPrototype, type RevealItem } from "./RevealPrototype";
-import { posterFrame, videoSources } from "./videoSources";
-import { videoSize } from "./videoSize";
-import styles from "./reveal.module.scss";
+import { posterFrame, videoSources } from "@/components/reveal/videoSources";
+import { videoSize } from "@/components/reveal/videoSize";
+import styles from "@/components/reveal/reveal.module.scss";
 
 // Only projects with a video preview get a placeholder; the experience and
 // contact entries aren't videos and will need their own treatment later.

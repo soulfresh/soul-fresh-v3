@@ -1,4 +1,4 @@
-import { About } from "./About";
+import { About } from "@/components/about/About";
 
 import styles from "./about-page.module.scss";
 

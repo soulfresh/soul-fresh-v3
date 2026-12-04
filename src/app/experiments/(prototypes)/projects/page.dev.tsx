@@ -1,13 +1,13 @@
 import { visibleProjects } from "@/app/projects";
 import { BackgroundGradient } from "@/components/background-gradient";
 
-import { FullWindowDrawing } from "../../FullWindowDrawing";
-import { PRESETS } from "../project/presets";
-import { ProjectSettings } from "../project/ProjectSettings";
+import { FullWindowDrawing } from "@/components/panel/FullWindowDrawing";
+import { PRESETS } from "@/components/project/presets";
+import { ProjectSettings } from "@/components/project/ProjectSettings";
 
-import { ProjectList } from "./ProjectList";
+import { ProjectList } from "@/components/projects/ProjectList";
 
-import styles from "./projects.module.scss";
+import styles from "@/components/projects/projects.module.scss";
 
 /**
  * The homepage's projects on their own (see `ProjectList`), with the

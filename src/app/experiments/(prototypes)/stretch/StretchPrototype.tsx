@@ -17,13 +17,13 @@ import {
   translate,
   type EasingName,
   type Shape,
-} from "./stretch";
-import { EasingSelect } from "../../EasingSelect";
-import { FullWindowDrawing } from "../../FullWindowDrawing";
-import { Panel } from "../../Panel";
-import panelStyles from "../../panel.module.scss";
-import { PointsOverlay } from "../../PointsOverlay";
-import { Range } from "../../Range";
+} from "@/components/motion/stretch";
+import { EasingSelect } from "@/components/panel/EasingSelect";
+import { FullWindowDrawing } from "@/components/panel/FullWindowDrawing";
+import { Panel } from "@/components/panel/Panel";
+import panelStyles from "@/components/panel/panel.module.scss";
+import { PointsOverlay } from "@/components/panel/PointsOverlay";
+import { Range } from "@/components/panel/Range";
 
 import styles from "./stretch.module.scss";
 

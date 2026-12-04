@@ -4,7 +4,7 @@ import React from "react";
 
 import { usePresets } from "./usePresets";
 
-import styles from "./panel.module.scss";
+import styles from "@/components/panel/panel.module.scss";
 
 interface Props<T extends object> {
   /** The dev-only route that stores the presets, e.g. "/experiments/header/presets". */

@@ -8,24 +8,24 @@ import {
   randomPointLayout,
   type MorphSettings,
   type PointLayout,
-} from "../../MorphControls";
-import { EasingSelect } from "../../EasingSelect";
-import { Panel } from "../../Panel";
+} from "@/components/panel/MorphControls";
+import { EasingSelect } from "@/components/panel/EasingSelect";
+import { Panel } from "@/components/panel/Panel";
 import { PresetControls } from "../../PresetControls";
-import { Range } from "../../Range";
-import type { Point } from "../morph/morph";
+import { Range } from "@/components/panel/Range";
+import type { Point } from "@/components/motion/morph";
 import {
   easeProgress,
   fromLight,
   morphProgress,
   UNMEASURED,
   visibleFraction,
-} from "./revealMotion";
-import { RevealVideo } from "./RevealVideo";
-import type { VideoSource } from "./videoSources";
-import type { Size } from "./videoSize";
-import { DEFAULT_SETTINGS, type RevealSettings } from "./settings";
-import styles from "./reveal.module.scss";
+} from "@/components/reveal/revealMotion";
+import { RevealVideo } from "@/components/reveal/RevealVideo";
+import type { VideoSource } from "@/components/reveal/videoSources";
+import type { Size } from "@/components/reveal/videoSize";
+import { DEFAULT_SETTINGS, type RevealSettings } from "@/components/reveal/settings";
+import styles from "@/components/reveal/reveal.module.scss";
 
 /** What a placeholder picks for itself each time it is fully visible. */
 type Variant = PointLayout & Pick<MorphSettings, "angle">;

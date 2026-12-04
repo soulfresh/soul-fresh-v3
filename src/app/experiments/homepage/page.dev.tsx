@@ -1,29 +1,29 @@
 import { BackgroundGradient } from "@/components/background-gradient";
 import { visibleProjects } from "@/app/projects";
 
-import { About } from "../(prototypes)/about/About";
-import { layoutTagline } from "../(prototypes)/header/calSansLayout";
-import { layoutRules, presetSettings } from "../(prototypes)/header/headerLayout";
+import { About } from "@/components/about/About";
+import { layoutTagline } from "@/components/header/calSansLayout";
+import { layoutRules, presetSettings } from "@/components/header/headerLayout";
 import {
   DEFAULT_LOGO,
   LOGO_IDS,
   LogoChoice,
   LogoSprite,
-} from "../(prototypes)/header/LogoChoice";
-import { PRESETS } from "../(prototypes)/header/presets";
-import { ProjectList } from "../(prototypes)/projects/ProjectList";
-import headerStyles from "../(prototypes)/header/header.module.scss";
+} from "@/components/header/LogoChoice";
+import { PRESETS } from "@/components/header/presets";
+import { ProjectList } from "@/components/projects/ProjectList";
+import headerStyles from "@/components/header/header.module.scss";
 
-import { HUE_ATTRIBUTE, HUE_OFFSETS, PRESET_ATTRIBUTE } from "./choices";
-import { HomepageDrawing } from "./HomepageDrawing";
-import { HomepageHeader } from "./HomepageHeader";
-import { HomepageProjects } from "./HomepageProjects";
-import { HomepageSettings } from "./HomepageSettings";
-import { HueStyles } from "./HueStyles";
-import { ProjectColors } from "./ProjectColors";
-import { RandomChoiceScript } from "./RandomChoices";
+import { HUE_ATTRIBUTE, HUE_OFFSETS, PRESET_ATTRIBUTE } from "@/components/homepage/choices";
+import { HomepageDrawing } from "@/components/homepage/HomepageDrawing";
+import { HomepageHeader } from "@/components/homepage/HomepageHeader";
+import { HomepageProjects } from "@/components/homepage/HomepageProjects";
+import { HomepageSettings } from "@/components/homepage/HomepageSettings";
+import { HueStyles } from "@/components/homepage/HueStyles";
+import { ProjectColors } from "@/components/homepage/ProjectColors";
+import { RandomChoiceScript } from "@/components/homepage/RandomChoices";
 import "./homepage.scss";
-import styles from "./homepage.module.scss";
+import styles from "@/components/homepage/homepage.module.scss";
 
 // Next replaces NODE_ENV with a literal at build time, so the production
 // build drops the settings panel and its code.

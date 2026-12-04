@@ -6,9 +6,9 @@ import {
   defaultMorphSettings,
   MorphControls,
   randomizeSettings,
-} from "../../MorphControls";
-import { MorphingRect } from "../../MorphingRect";
-import { Panel } from "../../Panel";
+} from "@/components/panel/MorphControls";
+import { MorphingRect } from "@/components/motion/MorphingRect";
+import { Panel } from "@/components/panel/Panel";
 
 import styles from "./morph.module.scss";
 
