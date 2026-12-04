@@ -1,6 +1,9 @@
+@use 'variables' as *;
+
+// Over the window, but `$window-layer-gap` short of its top and bottom.
 .background {
   position: fixed;
-  inset: 0;
+  inset: $window-layer-gap 0;
 
   &[data-clickable] {
     cursor: pointer;

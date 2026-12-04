@@ -202,15 +202,18 @@ $fade-in: fade-in var(--logo-fade) var(--logo-fade) both;
 
 // Once mounted, the logo is drawn over the whole window, so the letters can
 // stretch anywhere in it. It enters and moves into the header logo's place,
-// so the CSS doesn't fade or hide it.
+// so the CSS doesn't fade or hide it. The SVG stops `$window-layer-gap`
+// short of the window's top and bottom, and the letters draw past it into
+// the gaps (see `HeroLogo`).
 .heroMotion {
   display: block;
   position: fixed;
-  inset: 0;
+  inset: $window-layer-gap 0;
   // An SVG keeps its own size rather than stretching to the insets, and
   // without one it's 300 by 150.
   width: 100%;
-  height: 100%;
+  height: calc(100% - #{2 * $window-layer-gap});
+  overflow: visible;
   // Lets clicks through to the page under the window-sized SVG.
   pointer-events: none;
   fill: var(--logo-fill);
