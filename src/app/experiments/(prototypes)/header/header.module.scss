@@ -328,12 +328,14 @@ $fade-in: fade-in var(--logo-fade) var(--logo-fade) both;
 // Forced colours (Windows high contrast) recolour text and backgrounds but
 // not SVG fills, and leave blends on, so the white, blended logos and
 // tagline, or the near-black ones, could vanish against the forced
-// background. Draw them in the system text colour instead. Last, so it
-// overrides the fills above.
+// background. Draw them in the system text colour instead, and unblended,
+// including the tagline's default overlay. Last, so it overrides the fills
+// and blends above.
 @media (forced-colors: active) {
   .page,
   .header[data-blend],
   .page[data-logo-blend] .heroLogo,
+  .tagline,
   .page[data-tagline-blend] .tagline {
     fill: CanvasText;
     mix-blend-mode: normal;
