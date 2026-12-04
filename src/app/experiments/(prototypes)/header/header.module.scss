@@ -225,6 +225,17 @@ $fade-in: fade-in var(--logo-fade) var(--logo-fade) both;
   // without one it's 300 by 150.
   width: 100%;
   height: calc(100% - #{2 * $window-layer-gap});
+  // As tall as the smallest viewport, so it keeps its size, and the logo
+  // isn't measured and drawn again, as a phone's toolbar collapses and
+  // expands. The smallest, so its box never reaches the window's bottom
+  // edge, which would make Safari stop drawing the page behind its toolbar
+  // (see the ios-toolbar-clipping experiment); the letters draw past the
+  // box anyway. `HeroLogo` still finds the window's bottom from the box's
+  // resolved `bottom`.
+  @supports (height: 1svh) {
+    bottom: auto;
+    height: calc(100svh - #{2 * $window-layer-gap});
+  }
   overflow: visible;
   // Lets clicks through to the page under the window-sized SVG.
   pointer-events: none;

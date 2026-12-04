@@ -3,10 +3,17 @@
 import React from "react";
 
 // Every flag shares one resize listener, added with the first subscriber
-// and removed with the last, rather than one per project.
+// and removed with the last, rather than one per project. Only a change of
+// width reaches the flags: their media queries are all on width, and a
+// phone's toolbar collapsing and expanding resizes the window's height on
+// nearly every scroll.
 const subscribers = new Set<() => void>();
+let width = 0;
 function subscribe(check: () => void) {
-  if (subscribers.size === 0) window.addEventListener("resize", notify);
+  if (subscribers.size === 0) {
+    width = window.innerWidth;
+    window.addEventListener("resize", notify);
+  }
   subscribers.add(check);
   return () => {
     subscribers.delete(check);
@@ -14,6 +21,8 @@ function subscribe(check: () => void) {
   };
 }
 function notify() {
+  if (window.innerWidth === width) return;
+  width = window.innerWidth;
   for (const check of subscribers) check();
 }
 

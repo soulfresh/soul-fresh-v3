@@ -110,7 +110,10 @@ export function HeroLogo({
     const update = () => {
       const box = heading.getBoundingClientRect();
       // The fixed SVG is the window, less a gap at the top and bottom (see
-      // `.heroMotion`), so the letters are placed from its own corner.
+      // `.heroMotion`), so the letters are placed from its own corner. Its
+      // resolved `bottom` is its distance from the window's bottom, whether
+      // the CSS sets it or its height (as a phone's toolbar collapses, the
+      // SVG keeps its height and that distance grows).
       const view = svg.getBoundingClientRect();
       const { bottom: gap } = getComputedStyle(svg);
       const windowBottom = view.bottom + parseFloat(gap);
