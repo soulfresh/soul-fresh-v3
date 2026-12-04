@@ -46,9 +46,12 @@ export interface AboutProps {
  * The about section's description and links, as the current homepage shows
  * them (`components/experience/Experience.jsx`), without its "Me" title,
  * under a "Hi" title that rises like the tagline (see `AboutTitle`):
- * a big, faint, tilted "Hello," in the links' color, the introduction, the
+ * the introduction, the
  * bio, the skill lists, links to GitHub and LinkedIn and the email
- * address, drawn so scrapers can't read it, which copies when clicked. The icons are
+ * address, drawn so scrapers can't read it, which copies when clicked.
+ * Behind it all, fixed to the window, a big, faint, tilted "Hello," in the
+ * links' color, which zooms up and fades in as the section scrolls into
+ * view. The icons are
  * inline SVG, so it needs no icon font. Server rendered, apart from the
  * title's rise and the years of experience, which count to the year the
  * page was built and, once hydrated, to the current year (`YearsSince`).
@@ -65,6 +68,10 @@ export function About({
       className={className ? `${styles.about} ${className}` : styles.about}
       style={color ? ({ "--about-color": color } as CSSProperties) : undefined}
     >
+      {/* Decoration in the background, so hidden from assistive tech. */}
+      <p className={styles.hello} aria-hidden="true">
+        Hello,
+      </p>
       <AboutTitle
         title={TITLE}
         layout={layoutAboutTitle(TITLE)}
@@ -72,7 +79,6 @@ export function About({
         motion={motion}
       />
       <div className={styles.bio}>
-        <p className={styles.hello}>Hello,</p>
         <p className={styles.intro}>
           <span id={INTRO_ID} className={styles.highlight}>
             I&apos;m Marc. I&apos;m a Front-End and Full-Stack developer

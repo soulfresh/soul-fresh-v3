@@ -21,6 +21,9 @@
     position: relative;
     z-index: 1;
   }
+
+  // The "Hello," zooms in by how far this has scrolled into the window.
+  view-timeline: --about block;
 }
 
 // Sets the size the title's SVG is drawn at, in ems, as the project titles
@@ -75,23 +78,82 @@
   box-decoration-break: clone;
 }
 
-// Big, faint and tilted, in the links' color, out of the flow so it hangs
-// up and left of the introduction it starts. Real text, so it reads
-// "Hello, I'm Marc." Behind the bio's white, in the bio's own stacking
-// context (it's lifted over the header), and lets clicks through. Sized in
-// rem, so it follows the reader's font size, and offset in ems of its own
-// size, so it stays in place if that changes.
-.bio .hello {
-  position: absolute;
-  z-index: -1;
-  margin: -0.99em 0 0 -0.32em;
+// How much smaller the "Hello," starts, and how much of it shows then,
+// above the bottom of the window.
+$hello-start-scale: 0.6;
+$hello-start-shown: 0.75;
+
+// Where its middle ends up, down the window, and its tilt there. It
+// starts tilted the other way.
+$hello-rest: 75svh;
+$hello-tilt: -3deg;
+
+// How wide the "Hello," is, and how many ems wide it is in its font
+// (Raleway, black), measured, to size it by.
+$hello-width: 70vw;
+$hello-ems: 2.94;
+
+// Big, faint and tilted, in the links' color, fixed in the middle of the
+// window across, and a quarter of the way up it (`$hello-rest`), like the projects' years behind them. Not lifted like the rest
+// of the section, so it paints behind it, over the gradient, and lets
+// clicks through. Sized to be `$hello-width` wide.
+.about > .hello {
+  position: fixed;
+  top: $hello-rest;
+  left: 50%;
+  z-index: auto;
+  margin: 0;
   color: var(--about-color, currentColor);
   font-family: $f-fat;
-  font-size: 11.25rem;
+  font-size: calc($hello-width / $hello-ems);
   font-weight: $f-bold;
-  opacity: 0.3;
-  transform: rotate(-3deg);
+  line-height: 1;
+  white-space: nowrap;
+  opacity: 0.2;
+  transform: translate(-50%, -50%) rotate($hello-tilt);
   pointer-events: none;
+
+  // Zoomed up from the bottom of the window, smaller and tilted the other
+  // way, turning as it rises, easing out, and faded in, by the scroll,
+  // while the section's top crosses the bottom 80% of the window. With
+  // reduced motion it only fades, where it rests. Where the browser can't drive it by the
+  // scroll, it's left out, as it would show over the whole page.
+  display: none;
+
+  @supports (animation-timeline: view()) {
+    display: block;
+    // Cubic out, for the move; the fade is linear.
+    animation-name: hello-move, hello-fade;
+    animation-duration: auto;
+    animation-timing-function: cubic-bezier(0.33, 1, 0.68, 1), linear;
+    animation-fill-mode: both;
+    animation-timeline: --about;
+    animation-range: cover 0% cover calc(0% + 80svh);
+
+    @media (prefers-reduced-motion: reduce) {
+      animation-name: none, hello-fade;
+    }
+  }
+}
+
+// Starts with `$hello-start-shown` of its scaled height above the bottom
+// of the window: its middle at the bottom of the window, less the part of
+// its scaled height that shows below its middle. Percentages in
+// translate are of its own size.
+@keyframes hello-move {
+  from {
+    transform: translate(
+        -50%,
+        calc(-50% + #{100svh - $hello-rest} - #{($hello-start-shown - 0.5) * $hello-start-scale * 100%})
+      )
+      rotate(-$hello-tilt) scale($hello-start-scale);
+  }
+}
+
+@keyframes hello-fade {
+  from {
+    opacity: 0;
+  }
 }
 
 .intro {
