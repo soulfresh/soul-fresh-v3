@@ -8,8 +8,6 @@
 // The most of the window's height a video may take, so the whole of it can
 // be on screen at once, which is when it's fully revealed.
 $max-video-height: 80svh;
-// Corner radius of the videos and their shadows.
-$corner-radius: 5px;
 
 // The title over the video and the details under it, as wide as the video
 // so they line up with its left edge. A container, so the title can find

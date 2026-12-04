@@ -1,5 +1,9 @@
-// The project's breakpoints, and the side padding a page of projects needs
-// around them, for the pages that show projects to share.
+// The project's breakpoints, its videos' corner radius, and the side
+// padding a page of projects needs around them, for the pages that show
+// projects, and anything that should look like them, to share.
+
+// Corner radius of the videos and their shadows, at rest.
+$corner-radius: 5px;
 
 // From this width the details sit to the right of the video, as on the
 // homepage, rather than under it.

@@ -231,6 +231,9 @@ $fade-in: fade-in var(--logo-fade) var(--logo-fade) both;
   // The projects' years fade in as this crosses the window (see
   // `projects.module.scss`).
   view-timeline: --tagline block;
+  // Blends with the gradient behind it, unless the preset's blend below
+  // replaces it.
+  mix-blend-mode: overlay;
 
   // Text in the font tester, outlines otherwise.
   .page[data-tagline-blend] & {

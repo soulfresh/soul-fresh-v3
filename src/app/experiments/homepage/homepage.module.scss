@@ -1,0 +1,15 @@
+@use '../(prototypes)/project/layout';
+
+// The about section, centred below the projects. Positioned, so it paints
+// over the background gradient, as the hero does; without a z-index, so
+// its title still blends with the gradient. Clipped sideways, as its
+// "Hello," is wider than a phone.
+.about {
+  @include layout.side-padding;
+
+  position: relative;
+  display: flex;
+  justify-content: center;
+  padding-block: 10rem 25vh;
+  overflow-x: clip;
+}

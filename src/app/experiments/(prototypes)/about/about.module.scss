@@ -1,0 +1,213 @@
+@use 'variables' as *;
+@use '../project/layout';
+
+// Sizes and spacing from the current homepage's about section
+// (`components/experience/experience.scss`, `app/page.scss`).
+.about {
+  max-width: 500px;
+  font-family: $f-body;
+  font-size: $f-m;
+  letter-spacing: 0.03em;
+
+  p {
+    margin: 0 0 1em;
+  }
+
+  // Lifted over the homepage's fixed header, as the project titles and
+  // details are (see `project.module.scss`). On these pieces, not the
+  // section, so nothing around the title makes a stacking context that
+  // would stop it blending with the background.
+  > * {
+    position: relative;
+    z-index: 1;
+  }
+}
+
+// Sets the size the title's SVG is drawn at, in ems, as the project titles
+// do. White with an exclusion blend, like the logo, so it shows over any part
+// of the gradient. Nothing between it and the page makes a stacking context,
+// so it blends with the background behind it.
+.title {
+  margin: 0 0 px($s-l);
+  font-size: clamp(2.5rem, 8vw, 5rem);
+  line-height: 1;
+  fill: #fff;
+  mix-blend-mode: exclusion;
+
+  svg {
+    display: block;
+    max-width: 100%;
+    height: auto;
+    // Unclipped: the letters' edges reach a little past the box at rest,
+    // and while they rise, the intro's white below, which paints over the
+    // title, hides them (see `AboutTitle`).
+    overflow: visible;
+  }
+}
+
+// Forced colours leave SVG fills and blends alone, so the white, blended
+// title could vanish against the forced background.
+@media (forced-colors: active) {
+  .title {
+    fill: CanvasText;
+    mix-blend-mode: normal;
+  }
+}
+
+.bio {
+  margin-bottom: px($s-l);
+  padding-bottom: px($s-m);
+  font-size: $f-l;
+  font-weight: $f-light;
+  line-height: 1.5;
+}
+
+// White behind the intro's, bio's and lists' letters only, like the project
+// details' labels, so each line's background ends with it and the right
+// edge is ragged. Inline, so it wraps with the text; cloned, so every line
+// gets the padding at both ends. Its padding reaches a little past the line
+// height, so the lines' backgrounds overlap rather than leave stripes.
+.highlight {
+  padding: 0.2em 0.6em;
+  background: #fff;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+
+// Big, faint and tilted, in the links' color, out of the flow so it hangs
+// up and left of the introduction it starts. Real text, so it reads
+// "Hello, I'm Marc." Behind the bio's white, in the bio's own stacking
+// context (it's lifted over the header), and lets clicks through. Sized in
+// rem, so it follows the reader's font size, and offset in ems of its own
+// size, so it stays in place if that changes.
+.bio .hello {
+  position: absolute;
+  z-index: -1;
+  margin: -0.99em 0 0 -0.32em;
+  color: var(--about-color, currentColor);
+  font-family: $f-fat;
+  font-size: 11.25rem;
+  font-weight: $f-bold;
+  opacity: 0.3;
+  transform: rotate(-3deg);
+  pointer-events: none;
+}
+
+.intro {
+  font-size: $f-ll;
+}
+
+// Each list a paragraph of its own: the label bold, then the items. Grey
+// rather than faded, so their white background stays solid.
+.lists {
+  // More room above the links than between the lists.
+  margin-bottom: px($s-xl);
+  font-size: 0.9em;
+  font-style: italic;
+  line-height: 1.5;
+  color: #4d4d4d;
+
+  p {
+    margin-bottom: px($s-l);
+  }
+}
+
+// The links and the email address in a row, which wraps on phones.
+.social {
+  display: flex;
+  flex-wrap: wrap;
+  gap: px($s-m);
+  align-items: center;
+
+  a,
+  .copy {
+    --link-color: var(--about-color, currentColor);
+
+    display: block;
+    color: var(--link-color);
+
+    // A little darker on hover and keyboard focus, whatever the color.
+    &:hover,
+    &:focus-visible {
+      color: color-mix(in oklab, var(--link-color) 75%, #000);
+    }
+
+    // Darkens quickly and lightens back at a quarter of the speed. The state
+    // being entered sets the duration.
+    @media (prefers-reduced-motion: no-preference) {
+      transition: color $t-s * 4;
+
+      &:hover,
+      &:focus-visible {
+        transition-duration: $t-s;
+      }
+    }
+  }
+}
+
+// Holds "Copied" above the address.
+.email {
+  position: relative;
+  margin-left: px($s-l);
+}
+
+// A plain button: just the address's outline, at the bio's size.
+.copy {
+  padding: 0;
+  border: 0;
+  background: none;
+  font-size: $f-l;
+  cursor: pointer;
+
+  svg {
+    display: block;
+    height: auto;
+    fill: currentColor;
+  }
+}
+
+// A small dark label above the address while it's copied, fading in and
+// out, with the videos' corners.
+.copied {
+  position: absolute;
+  bottom: 100%;
+  left: 50%;
+  margin-bottom: 0.5em;
+  padding: px($s-s) px($s-m);
+  translate: -50% 0;
+  border-radius: layout.$corner-radius;
+  background: #111;
+  color: #fff;
+  font-family: $f-thin;
+  font-size: $f-s;
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+
+  &[data-shown] {
+    opacity: 1;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    transition: opacity $t-s * 2;
+  }
+}
+
+// The size of the old Font Awesome icons.
+.icon {
+  display: block;
+  width: $f-xxxl;
+  height: $f-xxxl;
+  fill: currentColor;
+}
+
+.visuallyHidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
