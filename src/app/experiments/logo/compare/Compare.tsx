@@ -2,10 +2,10 @@
 
 import React from "react";
 
-import { toPathData } from "@/app/experiments/(prototypes)/stretch/stretch";
+import { toPathData } from "@/components/motion/stretch";
 import { type Logo, logos, placeLogo } from "@/logos";
 
-import { type FontVariant, googleFontsUrl } from "../catalog";
+import { type FontVariant, googleFontsUrl } from "@/fonts/googleFonts";
 import saved from "../saved.json";
 import { type SavedCombo, withDefaults } from "../savedCombo";
 import styles from "./compare.module.scss";

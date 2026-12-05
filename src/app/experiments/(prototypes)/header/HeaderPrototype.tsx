@@ -5,21 +5,21 @@ import React from "react";
 import { visibleProjects } from "@/app/projects";
 import { BackgroundGradient } from "@/components/background-gradient";
 
-import { FullWindowDrawing } from "../../FullWindowDrawing";
-import { NoJsToggle, useEnhanced } from "../../NoJsToggle";
-import { Panel } from "../../Panel";
-import panelStyles from "../../panel.module.scss";
+import { FullWindowDrawing } from "@/components/panel/FullWindowDrawing";
+import { NoJsToggle, useEnhanced } from "@/components/panel/NoJsToggle";
+import { Panel } from "@/components/panel/Panel";
+import panelStyles from "@/components/panel/panel.module.scss";
 import { PresetControls } from "../../PresetControls";
-import { Range } from "../../Range";
+import { Range } from "@/components/panel/Range";
 
-import { Header, useHeaderTimelines } from "./Header";
-import { hueOffset, presetSettings } from "./headerLayout";
-import type { TaglineLayout } from "./pathGlyphs";
-import { PhaseControls } from "./PhaseControls";
-import { HUES } from "./hues";
-import { PRESETS } from "./presets";
-import type { HeaderSettings } from "./settings";
-import { TaglineMotionControls } from "./Tagline";
+import { Header, useHeaderTimelines } from "@/components/header/Header";
+import { hueOffset, presetSettings } from "@/components/header/headerLayout";
+import type { TaglineLayout } from "@/components/header/pathGlyphs";
+import { PhaseControls } from "@/components/header/PhaseControls";
+import { HUES } from "@/components/header/hues";
+import { PRESETS } from "@/components/header/presets";
+import type { HeaderSettings } from "@/components/header/settings";
+import { TaglineMotionControls } from "@/components/header/Tagline";
 import {
   DEFAULT_TAGLINE_FILTER,
   DEFAULT_TAGLINE_FONT,
@@ -27,7 +27,7 @@ import {
   TextTagline,
 } from "./TextTagline";
 
-import styles from "./header.module.scss";
+import styles from "@/components/header/header.module.scss";
 
 /** A saved logo, as the panel offers it. */
 export interface LogoOption {

@@ -1,6 +1,0 @@
-// Global, so it reaches the body: without its default margin the gradient
-// runs to the window's edges. Loaded only on this page, which the
-// experiments index opens with a full page load.
-body {
-  margin: 0;
-}

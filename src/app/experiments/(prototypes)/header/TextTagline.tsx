@@ -6,14 +6,14 @@ import {
   catalog,
   FAVORITES,
   filterFonts,
-  googleFontsUrl,
   type FontFilter,
 } from "../../logo/catalog";
+import { googleFontsUrl } from "@/fonts/googleFonts";
 import { useFavorites } from "../../logo/useFavorites";
-import panelStyles from "../../panel.module.scss";
-import { PanelSection } from "../../PanelSection";
+import panelStyles from "@/components/panel/panel.module.scss";
+import { PanelSection } from "@/components/panel/PanelSection";
 
-import styles from "./header.module.scss";
+import styles from "@/components/header/header.module.scss";
 
 const WORDS = ["Quality,", "Creative", "Software."];
 

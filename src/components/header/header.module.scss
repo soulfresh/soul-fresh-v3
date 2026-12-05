@@ -1,0 +1,364 @@
+@use 'variables' as *;
+
+// The logos wait this long after the page loads, then fade in over it, so
+// the large logo doesn't flash at rest before the JavaScript takes it
+// offscreen to enter. Once the JavaScript runs, the fade stops and the
+// entrance shows the logo instead.
+$logo-fade: 0.5s;
+$fade-in: fade-in var(--logo-fade) var(--logo-fade) both;
+
+// Set on each logo rather than the page, as the header is outside it.
+.header,
+.heroLogo {
+  --logo-fade: #{$logo-fade};
+
+  // Nothing animates in, so there's nothing to hide.
+  @media (prefers-reduced-motion: reduce) {
+    --logo-fade: 0s;
+  }
+}
+
+// The preset's corner settings are set inline on the header and the page,
+// as rem:
+// --logo-switch: how far the page scrolls before the logo switches from the
+//   large one in the hero to the small one in the header.
+// --corner-height: the header logo's height.
+// --corner-margin: the header logo's distance from the window's top left.
+// And the tagline's, on the page:
+// --tagline-max: its largest font size, as rem.
+// --tagline-line-height: the distance between its baselines, as a multiple
+//   of its font size.
+// --tagline-peek: how much of its first line shows in the first screen, in
+//   ems of its font size, down from the tops of the letters.
+// And, only when they blend with the page:
+// --logo-fill, --logo-blend: the logos' fill and blend mode.
+// --tagline-fill, --tagline-blend: the tagline's.
+// Unset, the fills inherit, and the blends are normal, or the tagline's
+// overlay. See `layoutVars`.
+.page {
+  // The tagline's font size, which is also each of its lines' height.
+  --tagline-size: clamp(3rem, 17vw, var(--tagline-max));
+
+  // The background gradient fills this.
+  position: relative;
+  font-family: $f-body;
+  fill: #111;
+  // Lets the projects' years, in the children, fade in by the tagline's
+  // place on the window (see `.tagline`).
+  timeline-scope: --tagline;
+}
+
+// The header prototype's page: tall enough to scroll through the background
+// gradient gradually, as the homepage does with its projects below the hero.
+.tall {
+  min-height: 800vh;
+}
+
+// The small logo, fixed in the top-left corner. Above the hero, which is
+// positioned so it paints over the gradient.
+.header {
+  position: fixed;
+  top: var(--corner-margin);
+  left: var(--corner-margin);
+  z-index: 1;
+
+  animation: $fade-in;
+  // Blended here, as the header's stacking context, so the logo blends with
+  // the page behind it.
+  fill: var(--logo-fill);
+  mix-blend-mode: var(--logo-blend);
+
+  // Hidden until the logo switch, while the hero logo shows. Browsers
+  // without scroll-driven animations always show it.
+  @supports (animation-timeline: scroll()) {
+    animation: $fade-in, show steps(1, end) both;
+    animation-timeline: auto, scroll(root);
+    animation-range: normal, 0 var(--logo-switch);
+  }
+
+  // Once mounted the large logo moves into its place instead, so the CSS
+  // no longer swaps it in, and only its own logo is hidden while the large
+  // one moves. The link stays drawn, so its focus ring shows around the
+  // logo in the corner; the JavaScript makes it inert until then.
+  // Unblended, so the ring keeps its colours, until the large logo arrives
+  // (`data-in-corner`): then this logo shows in its place, blended as the
+  // large one was, and the large one's window-sized layer stops drawing
+  // (see `.heroMotion`), which spares the compositor blending the whole
+  // window every frame for a logo in one corner.
+  &[data-enhanced] {
+    animation: none;
+    mix-blend-mode: normal;
+
+    .headerLogo {
+      opacity: 0;
+    }
+  }
+
+  &[data-in-corner] {
+    mix-blend-mode: var(--logo-blend);
+
+    .headerLogo {
+      opacity: 1;
+    }
+  }
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+// Switches visibility at the end of the animation's range.
+@keyframes show {
+  from {
+    visibility: hidden;
+  }
+
+  to {
+    visibility: visible;
+  }
+}
+
+@keyframes hide {
+  from {
+    visibility: visible;
+  }
+
+  to {
+    visibility: hidden;
+  }
+}
+
+.headerLink {
+  display: block;
+  line-height: 0;
+}
+
+// Around the corner logo, for the JavaScript to measure. As wide as its
+// height makes it.
+.headerLogo {
+  display: block;
+
+  svg {
+    height: var(--corner-height);
+    width: auto;
+  }
+}
+
+// As tall as the scroll distance to the logo switch, for the JavaScript to
+// read as CSS resolves it. From the top of the page, which is where
+// scrolling starts.
+.logoSwitch {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 0;
+  height: var(--logo-switch);
+  visibility: hidden;
+}
+
+// The large logo centred in the first screen, with the tagline under it, in
+// the flow, so it scrolls away. The first row is the small viewport height,
+// so the logo doesn't move as a phone's toolbars show and hide, less enough
+// to show the top of the tagline under it. That puts the logo slightly above
+// centre.
+.hero {
+  position: relative;
+  display: grid;
+  grid-template-rows: calc(
+      100svh - var(--tagline-peek) * var(--tagline-size)
+    )
+    auto;
+  justify-items: center;
+  padding: 0 1.5rem 6rem;
+}
+
+// The logo's box in the flow, as tall as the resting logo makes it, which
+// stays in the flow, hidden, once the logo is fixed.
+.heroTitle {
+  align-self: center;
+  margin: 0;
+  width: min(80vw, 50rem);
+  line-height: 0;
+}
+
+// The logo at rest, filling the heading's box. Painted above the tagline,
+// which scrolls up under it.
+.heroLogo {
+  animation: $fade-in;
+  fill: var(--logo-fill);
+  mix-blend-mode: var(--logo-blend);
+
+  svg {
+    width: 100%;
+    height: auto;
+  }
+
+  // Hidden at the logo switch, as the header logo shows, so the logo seems
+  // to move to the corner. Browsers without scroll-driven animations always
+  // show it.
+  @supports (animation-timeline: scroll()) {
+    animation: $fade-in, hide steps(1, end) both;
+    animation-timeline: auto, scroll(root);
+    animation-range: normal, 0 var(--logo-switch);
+  }
+
+  // Once mounted the fixed SVG below draws the logo instead, so this one
+  // only keeps its space. No animation, as it would set the visibility.
+  .heroTitle[data-enhanced] & {
+    animation: none;
+    visibility: hidden;
+  }
+}
+
+// Once mounted, the logo is drawn over the whole window, so the letters can
+// stretch anywhere in it. It enters and moves into the header logo's place,
+// so the CSS doesn't fade or hide it. The SVG stops `$window-layer-gap`
+// short of the window's top and bottom, and the letters draw past it into
+// the gaps (see `HeroLogo`).
+.heroMotion {
+  display: block;
+  position: fixed;
+  inset: $window-layer-gap 0;
+  // An SVG keeps its own size rather than stretching to the insets, and
+  // without one it's 300 by 150.
+  width: 100%;
+  height: calc(100% - #{2 * $window-layer-gap});
+  // As tall as the smallest viewport, so it keeps its size, and the logo
+  // isn't measured and drawn again, as a phone's toolbar collapses and
+  // expands. The smallest, so its box never reaches the window's bottom
+  // edge, which would make Safari stop drawing the page behind its toolbar
+  // (see the ios-toolbar-clipping experiment); the letters draw past the
+  // box anyway. `HeroLogo` still finds the window's bottom from the box's
+  // resolved `bottom`.
+  @supports (height: 1svh) {
+    bottom: auto;
+    height: calc(100svh - #{2 * $window-layer-gap});
+  }
+  overflow: visible;
+  // Lets clicks through to the page under the window-sized SVG.
+  pointer-events: none;
+  fill: var(--logo-fill);
+  mix-blend-mode: var(--logo-blend);
+
+  // Once the logo is in the corner the header's own logo shows there
+  // instead (see `.header`), so this layer needn't be drawn or blended.
+  &[data-in-corner] {
+    visibility: hidden;
+  }
+}
+
+.tagline {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin: 0;
+  font-size: var(--tagline-size);
+  // The projects' years fade in as this crosses the window (see
+  // `projects.module.scss`).
+  view-timeline: --tagline block;
+  // Blends with the gradient behind it, unless the preset's blend replaces
+  // it. Color for text in the font tester, fill for outlines otherwise.
+  color: var(--tagline-fill);
+  fill: var(--tagline-fill);
+  mix-blend-mode: var(--tagline-blend, overlay);
+}
+
+// One line of the text tagline, one line-height tall like the SVG lines.
+.taglineText {
+  display: block;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+// Each line is 1em tall, so the space between them makes up the rest of the
+// line height. A margin rather than a gap, as it's negative for lines
+// closer than 1em.
+.taglineText + .taglineText,
+.taglineLine + .taglineLine {
+  margin-top: calc((var(--tagline-line-height) - 1) * 1em);
+}
+
+.taglineLine {
+  display: block;
+  // The first line's tail and comma reach past its slot.
+  overflow: visible;
+
+  // A rising line waits below its slot, hidden by the clip.
+  &[data-rises] {
+    overflow: hidden;
+  }
+}
+
+// One word's settings in the panel.
+.word {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  margin: 0;
+  padding: 0.75rem 0 0;
+  border: 0;
+  border-top: 1px solid rgba(0, 0, 0, 0.15);
+
+  legend {
+    padding: 0 0.5rem 0 0;
+    font-weight: bold;
+  }
+}
+
+// The tagline's font select with its favorite star beside it.
+.fontRow {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+
+  select {
+    flex: 1;
+    min-width: 0;
+  }
+}
+
+// Filled and coloured when the selected font is a favorite.
+.star {
+  padding: 0 0.25rem;
+  border: 0;
+  background: none;
+  font-size: 1.25rem;
+  line-height: 1.4;
+  color: #888;
+  cursor: pointer;
+
+  &[aria-pressed='true'] {
+    color: #d9a400;
+  }
+}
+
+// Read by assistive tech but not shown, without taking up space.
+.visuallyHidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+// Forced colours (Windows high contrast) recolour text and backgrounds but
+// not SVG fills, and leave blends on, so the white, blended logos and
+// tagline, or the near-black ones, could vanish against the forced
+// background. Draw them in the system text colour instead, and unblended,
+// including the tagline's default overlay. Last, so it overrides the fills
+// and blends above.
+@media (forced-colors: active) {
+  .page,
+  .header,
+  .heroLogo,
+  .tagline {
+    fill: CanvasText;
+    mix-blend-mode: normal;
+  }
+}

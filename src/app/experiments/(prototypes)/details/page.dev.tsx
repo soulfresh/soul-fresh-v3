@@ -1,8 +1,8 @@
 import { visibleProjects } from "@/app/projects";
 
-import { PRESETS } from "../project/presets";
-import { Project } from "../project/Project";
-import { ProjectSettings } from "../project/ProjectSettings";
+import { PRESETS } from "@/components/project/presets";
+import { Project } from "@/components/project/Project";
+import { ProjectSettings } from "../projects/ProjectSettingsPanel";
 
 import styles from "./details.module.scss";
 

@@ -1,11 +1,7 @@
-// Global, so it reaches the body. Loaded only on these pages, which the
-// experiments index opens with full page loads, so it never reaches the
-// homepage.
-import "./prototypes.scss";
 import styles from "./prototypes.module.scss";
 
-/** Shared page setup for the prototypes: no body margin, so they run to the
- * window's edges, and the back link in the same corner on every one. */
+/** Shared page setup for the prototypes: the back link in the same corner on
+ * every one. The body margin is removed globally in `src/app/globals.scss`. */
 export default function PrototypesLayout({
   children,
 }: {

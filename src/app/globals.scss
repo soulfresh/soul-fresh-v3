@@ -1,0 +1,5 @@
+// The browser's default body margin would leave a gap around the page, so
+// the background gradient couldn't run to the window's edges.
+body {
+  margin: 0;
+}

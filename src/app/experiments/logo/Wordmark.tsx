@@ -2,13 +2,12 @@
 
 import React from "react";
 
-import { Panel } from "../Panel";
+import { Panel } from "@/components/panel/Panel";
+import { type FontVariant, googleFontsUrl } from "@/fonts/googleFonts";
 
 import {
   filterFonts,
   type FontFilter,
-  type FontVariant,
-  googleFontsUrl,
   NO_FILTER,
 } from "./catalog";
 import { ErrorToast } from "./ErrorToast";

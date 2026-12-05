@@ -1,11 +1,11 @@
 import { logos } from "@/logos";
 
-import { layoutTagline } from "./calSansLayout";
+import { layoutTagline } from "@/components/header/calSansLayout";
 import { HeaderPrototype } from "./HeaderPrototype";
-import { DEFAULT_LOGO, LogoChoice, LogoSprite } from "./LogoChoice";
-import { PRESETS } from "./presets";
+import { DEFAULT_LOGO, LogoChoice, LogoSprite } from "@/components/header/LogoChoice";
+import { PRESETS } from "@/components/header/presets";
 
-import styles from "./header.module.scss";
+import styles from "@/components/header/header.module.scss";
 
 /**
  * The homepage header's resting state, rendered on the server with no

@@ -1,14 +1,5 @@
 [
   {
-    "id": "35a38952-d6e7-407e-8c65-9c489a5b1ba7",
-    "soul": "Bevan",
-    "fresh": "Alumni Sans Pinstripe",
-    "soulSize": 128,
-    "freshSize": 164,
-    "gap": 0,
-    "offset": 0
-  },
-  {
     "id": "ffd3a71f-0e32-44bd-b3e0-f445cc33079b",
     "soul": "Bungee Shade",
     "fresh": "Bebas Neue",
@@ -94,19 +85,6 @@
     "freshItalic": false
   },
   {
-    "id": "fb428d2c-745b-4581-8c93-21b95a8d9908",
-    "soul": "Cal Sans",
-    "fresh": "Kumar One Outline",
-    "soulSize": 128,
-    "freshSize": 128,
-    "gap": -20,
-    "offset": 5,
-    "soulWeight": 400,
-    "freshWeight": 400,
-    "soulItalic": false,
-    "freshItalic": false
-  },
-  {
     "id": "2110515c-8678-49db-a85c-40d940e8b8e9",
     "soul": "Alfa Slab One",
     "fresh": "Bebas Neue",
@@ -114,19 +92,6 @@
     "freshSize": 142,
     "gap": -14,
     "offset": 0,
-    "soulWeight": 400,
-    "freshWeight": 400,
-    "soulItalic": false,
-    "freshItalic": false
-  },
-  {
-    "id": "e7a9718c-4aac-42ec-a227-4c7500c64796",
-    "soul": "ADLaM Display",
-    "fresh": "Meow Script",
-    "soulSize": 128,
-    "freshSize": 171,
-    "gap": -54,
-    "offset": 41,
     "soulWeight": 400,
     "freshWeight": 400,
     "soulItalic": false,

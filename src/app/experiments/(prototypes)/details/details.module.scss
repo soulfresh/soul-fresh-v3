@@ -1,5 +1,5 @@
 @use 'variables' as *;
-@use '../project/layout';
+@use '../../../../components/project/layout';
 
 // The gradient's first hue (see `components/background-gradient`).
 $background: hsl(90deg 50% 50%);
