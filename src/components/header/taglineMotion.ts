@@ -6,7 +6,7 @@ import { scale, type Point } from "@/components/motion/morph";
 import { toPathData, translate } from "@/components/motion/stretch";
 
 import { offset, stretchWord, type Glyph } from "./stretchWord";
-import { useTimeline } from "./useTimeline";
+import { useTimeline, type Timeline } from "./useTimeline";
 import { staggerSpan, type WordMotion } from "./WordMotion";
 
 /**
@@ -119,8 +119,8 @@ export function useRisingLine({
   waitScale?: number;
   waitAt?: Point;
 }): void {
-  const length = staggerSpan(settings.motion) + settings.seconds;
-  const { play, current, subscribe } = useTimeline(length);
+  const timeline = useTimeline(riseSeconds(settings));
+  const { play } = timeline;
 
   React.useEffect(() => {
     const element = watch.current;
@@ -142,6 +142,61 @@ export function useRisingLine({
     return () => observer.disconnect();
   }, [watch, rises, play, threshold]);
 
+  useStretchedLine({
+    svg,
+    glyphs,
+    distance: slot,
+    active: rises,
+    settings,
+    timeline,
+    angle,
+    waitScale,
+    waitAt,
+  });
+}
+
+/** How long a line's rise takes: until its last piece arrives. */
+export function riseSeconds(settings: RiseSettings): number {
+  return staggerSpan(settings.motion) + settings.seconds;
+}
+
+/**
+ * Draws one line's letters as `timeline` stretches them into place, from
+ * `distance` back along `angle` (the direction they travel, in degrees, y
+ * down) at progress 0 to home, as laid out, at 1. The caller renders the
+ * line's paths at rest, from `glyphs`, in `svg`; this writes each frame's
+ * path data straight into them, outside React, so a move doesn't render
+ * through React on every frame. The timeline should last `riseSeconds`.
+ * While not `active` the letters are drawn at rest.
+ *
+ * `waitScale` shrinks the waiting letters about where they wait,
+ * `waitAt`, in the glyphs' units; they grow back to full size as they
+ * stretch into place.
+ */
+export function useStretchedLine({
+  svg,
+  glyphs,
+  distance,
+  active,
+  settings,
+  timeline,
+  angle = 270,
+  waitScale = 1,
+  waitAt = [0, 0],
+}: {
+  svg: React.RefObject<SVGSVGElement | null>;
+  glyphs: Glyph[];
+  distance: number;
+  active: boolean;
+  settings: RiseSettings;
+  timeline: Pick<Timeline, "current" | "subscribe">;
+  angle?: number;
+  waitScale?: number;
+  waitAt?: Point;
+}): void {
+  const length = riseSeconds(settings);
+  const { current, subscribe } = timeline;
+
   // Where the letters rest and wait, as path data, and where they wait,
   // from where they wait, for the stretch, kept while the layout stays the
   // same. Measured from where the letters wait, the stretch's `scale`,
@@ -150,7 +205,7 @@ export function useRisingLine({
   const [x, y] = waitAt;
   const places = React.useMemo(() => {
     const home = move(glyphs, -x, -y);
-    const waiting = offset(home, angle, slot).map((glyph) => ({
+    const waiting = offset(home, angle, distance).map((glyph) => ({
       ...glyph,
       shape: scale(glyph.shape, waitScale, [0, 0]),
     }));
@@ -160,7 +215,7 @@ export function useRisingLine({
       restData: glyphs.map((glyph) => toPathData(glyph.shape)),
       waitingData: move(waiting, x, y).map((glyph) => toPathData(glyph.shape)),
     };
-  }, [glyphs, slot, angle, waitScale, x, y]);
+  }, [glyphs, distance, angle, waitScale, x, y]);
 
   // Draw each frame straight into the paths, outside React, which keeps
   // rendering the letters at rest and never touches them again. Before
@@ -172,7 +227,7 @@ export function useRisingLine({
     const write = (data: string[]) => {
       paths.forEach((path, i) => path.setAttribute("d", data[i]));
     };
-    if (!rises) {
+    if (!active) {
       write(places.restData);
       return;
     }
@@ -188,7 +243,7 @@ export function useRisingLine({
         settings.seconds,
         {
           angle,
-          distance: slot,
+          distance,
           scale: 1 / waitScale,
           pointDuration: settings.pointDuration,
           easing: easings[settings.easing],
@@ -201,12 +256,12 @@ export function useRisingLine({
     return subscribe(draw);
   }, [
     svg,
-    rises,
+    active,
     places,
     settings,
     length,
     angle,
-    slot,
+    distance,
     waitScale,
     x,
     y,

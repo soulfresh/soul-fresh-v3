@@ -3,3 +3,11 @@
 body {
   margin: 0;
 }
+
+// Anchor links, such as the homepage's about link, scroll to their target
+// rather than jumping, unless the visitor prefers less motion.
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+}
