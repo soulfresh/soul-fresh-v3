@@ -3,11 +3,18 @@
 import React from "react";
 
 import { visibleProjects } from "@/app/projects";
-import { BackgroundGradient } from "@/components/background-gradient";
+import {
+  BRIGHTNESS_PROPERTY,
+  BackgroundGradient,
+  GRADIENT_BRIGHTNESS,
+  GRADIENT_SATURATION,
+  SATURATION_PROPERTY,
+} from "@/components/background-gradient";
 
 import { FullWindowDrawing } from "@/components/panel/FullWindowDrawing";
 import { NoJsToggle, useEnhanced } from "@/components/panel/NoJsToggle";
 import { Panel } from "@/components/panel/Panel";
+import { PanelSection } from "@/components/panel/PanelSection";
 import panelStyles from "@/components/panel/panel.module.scss";
 import { PresetControls } from "../../PresetControls";
 import { Range } from "@/components/panel/Range";
@@ -16,9 +23,13 @@ import { Header, useHeaderTimelines } from "@/components/header/Header";
 import { hueOffset, presetSettings } from "@/components/header/headerLayout";
 import type { TaglineLayout } from "@/components/header/pathGlyphs";
 import { PhaseControls } from "@/components/header/PhaseControls";
+import { BRIGHTNESS_PRESETS } from "@/components/header/brightness";
 import { HUES } from "@/components/header/hues";
 import { PRESETS } from "@/components/header/presets";
-import type { HeaderSettings } from "@/components/header/settings";
+import type {
+  BrightnessPreset,
+  HeaderSettings,
+} from "@/components/header/settings";
 import { TaglineMotionControls } from "@/components/header/Tagline";
 import {
   DEFAULT_TAGLINE_FILTER,
@@ -41,8 +52,9 @@ export interface LogoOption {
  * chooses. The settings panel loads and saves presets of the motion and
  * layout, and of starting hues, picks the logo, places the corner logo and
  * sets when it moves there, turns the background's hues, switches its
- * drawing, blends the logos and tagline with it or not, and swaps the
- * tagline for a text one to try other fonts.
+ * drawing, blends the logos and tagline with it or not, sets the
+ * background's saturation and brightness, with presets of their own, and
+ * swaps the tagline for a text one to try other fonts.
  */
 export function HeaderPrototype({
   restingLogo,
@@ -93,6 +105,21 @@ export function HeaderPrototype({
   const [startHue, setStartHue] = React.useState(HUES[0]?.startHue ?? 90);
   // The drawings turn with the background gradient's first hue.
   const hues = hueOffset(startHue);
+  // Presets of their own too, for the homepage's dark mode. Applied as
+  // the gradient's custom properties on the element around it.
+  const [colouring, setColouring] = React.useState<
+    Omit<BrightnessPreset, "name">
+  >(() => {
+    const [first] = BRIGHTNESS_PRESETS;
+    return {
+      saturation: first?.saturation ?? GRADIENT_SATURATION,
+      brightness: first?.brightness ?? GRADIENT_BRIGHTNESS,
+    };
+  });
+  const colouringStyle = {
+    [SATURATION_PROPERTY]: `${colouring.saturation}%`,
+    [BRIGHTNESS_PROPERTY]: `${colouring.brightness}%`,
+  } as React.CSSProperties;
   // How many times the background has been switched. The drawing shuffles
   // its own order, so this counts through that.
   const [drawing, setDrawing] = React.useState(0);
@@ -101,7 +128,7 @@ export function HeaderPrototype({
 
   return (
     // Shows the chosen logo in both places (see LogoChoice).
-    <div data-logo={logo}>
+    <div data-logo={logo} style={colouringStyle}>
       <Header
         settings={settings}
         href="/experiments/header"
@@ -263,21 +290,55 @@ export function HeaderPrototype({
           />
           Tagline difference blend
         </label>
-        <PresetControls
-          endpoint="/experiments/header/hues"
-          label="Hue preset"
-          settings={{ startHue }}
-          onLoad={(preset) => setStartHue(preset.startHue)}
-        />
-        <Range
-          label="Starting hue"
-          unit="degrees"
-          value={startHue}
-          min={0}
-          max={359}
-          step={1}
-          onChange={setStartHue}
-        />
+        <PanelSection title="Starting hue">
+          <PresetControls
+            endpoint="/experiments/header/hues"
+            label="Hue preset"
+            settings={{ startHue }}
+            onLoad={(preset) => setStartHue(preset.startHue)}
+          />
+          <Range
+            label="Starting hue"
+            unit="degrees"
+            value={startHue}
+            min={0}
+            max={359}
+            step={1}
+            onChange={setStartHue}
+          />
+        </PanelSection>
+        <PanelSection title="Brightness" defaultOpen>
+          <PresetControls
+            endpoint="/experiments/header/brightness"
+            label="Brightness preset"
+            settings={colouring}
+            onLoad={({ saturation, brightness }) =>
+              setColouring({ saturation, brightness })
+            }
+          />
+          <Range
+            label="Saturation"
+            unit="percent"
+            value={colouring.saturation}
+            min={0}
+            max={100}
+            step={1}
+            onChange={(saturation) =>
+              setColouring((c) => ({ ...c, saturation }))
+            }
+          />
+          <Range
+            label="Brightness"
+            unit="percent"
+            value={colouring.brightness}
+            min={0}
+            max={100}
+            step={1}
+            onChange={(brightness) =>
+              setColouring((c) => ({ ...c, brightness }))
+            }
+          />
+        </PanelSection>
         <button type="button" onClick={() => setDrawing((d) => d + 1)}>
           Switch background
         </button>

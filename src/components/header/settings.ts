@@ -31,3 +31,13 @@ export interface HuePreset {
   /** The background gradient's first hue, in degrees. */
   startHue: number;
 }
+
+/**
+ * The background gradient's colouring saved from the header prototype's
+ * panel: its saturation and brightness (HSL lightness), as percentages.
+ */
+export interface BrightnessPreset {
+  name: string;
+  saturation: number;
+  brightness: number;
+}

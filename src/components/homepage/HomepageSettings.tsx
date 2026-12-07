@@ -1,5 +1,13 @@
 "use client";
 
+import React from "react";
+
+import {
+  BRIGHTNESS_PROPERTY,
+  GRADIENT_BRIGHTNESS,
+  GRADIENT_SATURATION,
+  SATURATION_PROPERTY,
+} from "@/components/background-gradient";
 import { PRESETS as PROJECTS_PRESETS } from "@/components/projects/presets";
 import { EasingSelect } from "@/components/panel/EasingSelect";
 import { NoJsToggle, useEnhanced } from "@/components/panel/NoJsToggle";
@@ -19,12 +27,17 @@ import {
 
 /**
  * The homepage's settings panel, rendered only in development: No JS, the
- * projects preset, which reloads the page to show it, and how the corner
- * navigation's words move, starting from `NAV_MOTION`.
+ * projects preset, which reloads the page to show it, the background
+ * gradient's saturation and brightness, and how the corner navigation's
+ * words move, starting from `NAV_MOTION`.
  */
 export function HomepageSettings() {
   const { jsOff } = useEnhanced();
   const projects = useProjectsPreset();
+  const [saturation, setSaturation] = React.useState(GRADIENT_SATURATION);
+  const [brightness, setBrightness] = React.useState(GRADIENT_BRIGHTNESS);
+  useGradientProperty(SATURATION_PROPERTY, saturation);
+  useGradientProperty(BRIGHTNESS_PROPERTY, brightness);
   const nav = useNavStore().settings ?? NAV_MOTION;
   const setNav = <K extends keyof NavSettings>(key: K, v: NavSettings[K]) =>
     setNavSettings({ ...nav, [key]: v });
@@ -49,6 +62,26 @@ export function HomepageSettings() {
           ))}
         </select>
       </label>
+      <PanelSection title="Gradient" defaultOpen>
+        <Range
+          label="Saturation"
+          unit="percent"
+          value={saturation}
+          min={0}
+          max={100}
+          step={1}
+          onChange={setSaturation}
+        />
+        <Range
+          label="Brightness"
+          unit="percent"
+          value={brightness}
+          min={0}
+          max={100}
+          step={1}
+          onChange={setBrightness}
+        />
+      </PanelSection>
       <PanelSection title="Nav motion">
         <button type="button" onClick={replayNav}>
           Replay
@@ -111,4 +144,19 @@ export function HomepageSettings() {
       </PanelSection>
     </Panel>
   );
+}
+
+/**
+ * Sets one of the gradient's custom properties on the document's root,
+ * where the window's background reads it too, and clears it when the panel
+ * leaves, back to the gradient's default.
+ */
+function useGradientProperty(property: string, percent: number) {
+  React.useEffect(() => {
+    const root = document.documentElement;
+    root.style.setProperty(property, `${percent}%`);
+    return () => {
+      root.style.removeProperty(property);
+    };
+  }, [property, percent]);
 }

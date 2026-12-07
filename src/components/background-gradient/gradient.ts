@@ -1,7 +1,17 @@
 const startDegrees = 90;
-const saturation = 50;
-const brightness = 50;
-const alpha = 1;
+
+/**
+ * The gradient's saturation and brightness (HSL lightness), as percentages,
+ * and the custom properties that override them. Every color the gradient
+ * emits reads the properties with these defaults, so setting them on the
+ * page (the homepage's panel does, in development) recolors the gradient,
+ * the window's background behind it and its scroll keyframes without
+ * regenerating any CSS. `rainbowColorAt` uses the defaults only.
+ */
+export const GRADIENT_SATURATION = 50;
+export const GRADIENT_BRIGHTNESS = 50;
+export const SATURATION_PROPERTY = "--gradient-saturation";
+export const BRIGHTNESS_PROPERTY = "--gradient-brightness";
 
 /**
  * A top-to-bottom gradient with `count` hues spread evenly around the color
@@ -40,8 +50,8 @@ export function rainbowStops(count: number, hueOffset = 0): Stop[] {
 
 /**
  * The color of `rainbowGradient` at `fraction` of the way down it, 0 to 1,
- * as sRGB channels, 0 to 255. Mixed in sRGB between the stops either side,
- * as the browser draws it.
+ * as sRGB channels, 0 to 255, at the default saturation and brightness.
+ * Mixed in sRGB between the stops either side, as the browser draws it.
  */
 export function rainbowColorAt(
   count: number,
@@ -55,8 +65,12 @@ export function rainbowColorAt(
   const from = stops[Math.max(after - 1, 0)];
   const span = to.percent - from.percent;
   const t = span > 0 ? (percent - from.percent) / span : 0;
-  const a = hslToRgb(from.hue, saturation / 100, brightness / 100);
-  const b = hslToRgb(to.hue, saturation / 100, brightness / 100);
+  const a = hslToRgb(
+    from.hue,
+    GRADIENT_SATURATION / 100,
+    GRADIENT_BRIGHTNESS / 100,
+  );
+  const b = hslToRgb(to.hue, GRADIENT_SATURATION / 100, GRADIENT_BRIGHTNESS / 100);
   return [0, 1, 2].map((i) => a[i] + (b[i] - a[i]) * t) as [
     number,
     number,
@@ -65,7 +79,9 @@ export function rainbowColorAt(
 }
 
 function color(hue: number) {
-  return `hsla(${hue}, ${saturation}%, ${brightness}%, ${alpha})`;
+  const s = `var(${SATURATION_PROPERTY}, ${GRADIENT_SATURATION}%)`;
+  const l = `var(${BRIGHTNESS_PROPERTY}, ${GRADIENT_BRIGHTNESS}%)`;
+  return `hsl(${hue} ${s} ${l})`;
 }
 
 // CSS's HSL to sRGB, with saturation and lightness 0 to 1.
