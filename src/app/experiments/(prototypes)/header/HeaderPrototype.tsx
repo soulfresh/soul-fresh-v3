@@ -26,9 +26,11 @@ import { PhaseControls } from "@/components/header/PhaseControls";
 import { BRIGHTNESS_PRESETS } from "@/components/header/brightness";
 import { HUES } from "@/components/header/hues";
 import { PRESETS } from "@/components/header/presets";
-import type {
-  BrightnessPreset,
-  HeaderSettings,
+import {
+  TAGLINE_BLENDS,
+  type BrightnessPreset,
+  type HeaderSettings,
+  type TaglineBlend,
 } from "@/components/header/settings";
 import { TaglineMotionControls } from "@/components/header/Tagline";
 import {
@@ -105,20 +107,21 @@ export function HeaderPrototype({
   const [startHue, setStartHue] = React.useState(HUES[0]?.startHue ?? 90);
   // The drawings turn with the background gradient's first hue.
   const hues = hueOffset(startHue);
-  // Presets of their own too, for the homepage's dark mode. Applied as
-  // the gradient's custom properties on the element around it.
-  const [colouring, setColouring] = React.useState<
-    Omit<BrightnessPreset, "name">
-  >(() => {
-    const [first] = BRIGHTNESS_PRESETS;
-    return {
-      saturation: first?.saturation ?? GRADIENT_SATURATION,
-      brightness: first?.brightness ?? GRADIENT_BRIGHTNESS,
-    };
-  });
+  // Presets of their own too, for the homepage's dark mode, with a blend
+  // for the tagline to try against them. Applied as the gradient's custom
+  // properties on the element around it, and the tagline's blend, drawn
+  // white rather than its near-black so the blend shows; the header's
+  // own, inline, win over both while its difference blend is on.
+  const [colouring, setColouring] = React.useState<Colouring>(() =>
+    pickColouring(BRIGHTNESS_PRESETS[0]),
+  );
   const colouringStyle = {
     [SATURATION_PROPERTY]: `${colouring.saturation}%`,
     [BRIGHTNESS_PROPERTY]: `${colouring.brightness}%`,
+    ...(colouring.taglineBlend && {
+      "--tagline-blend": colouring.taglineBlend,
+      "--tagline-fill": "#fff",
+    }),
   } as React.CSSProperties;
   // How many times the background has been switched. The drawing shuffles
   // its own order, so this counts through that.
@@ -312,9 +315,7 @@ export function HeaderPrototype({
             endpoint="/experiments/header/brightness"
             label="Brightness preset"
             settings={colouring}
-            onLoad={({ saturation, brightness }) =>
-              setColouring({ saturation, brightness })
-            }
+            onLoad={(preset) => setColouring(pickColouring(preset))}
           />
           <Range
             label="Saturation"
@@ -338,6 +339,27 @@ export function HeaderPrototype({
               setColouring((c) => ({ ...c, brightness }))
             }
           />
+          <label className={panelStyles.field}>
+            Tagline blend
+            <select
+              value={colouring.taglineBlend ?? ""}
+              onChange={(e) =>
+                setColouring((c) => ({
+                  ...c,
+                  taglineBlend: (e.target.value || undefined) as
+                    | TaglineBlend
+                    | undefined,
+                }))
+              }
+            >
+              <option value="">Header preset&apos;s</option>
+              {TAGLINE_BLENDS.map((blend) => (
+                <option key={blend} value={blend}>
+                  {blend}
+                </option>
+              ))}
+            </select>
+          </label>
         </PanelSection>
         <button type="button" onClick={() => setDrawing((d) => d + 1)}>
           Switch background
@@ -345,4 +367,20 @@ export function HeaderPrototype({
       </Panel>
     </div>
   );
+}
+
+/** A brightness preset's settings, without its name. */
+type Colouring = Omit<BrightnessPreset, "name">;
+
+/**
+ * The colouring a brightness preset keeps, or the gradient's defaults
+ * without one; a preset saved before the tagline's blend was kept leaves
+ * it unset.
+ */
+function pickColouring(preset: Colouring | undefined): Colouring {
+  return {
+    saturation: preset?.saturation ?? GRADIENT_SATURATION,
+    brightness: preset?.brightness ?? GRADIENT_BRIGHTNESS,
+    ...(preset?.taglineBlend && { taglineBlend: preset.taglineBlend }),
+  };
 }

@@ -40,4 +40,33 @@ export interface BrightnessPreset {
   name: string;
   saturation: number;
   brightness: number;
+  /**
+   * The tagline's `mix-blend-mode`, to try against the colouring. Unset,
+   * the header preset's: overlay, or exclusion with its difference blend
+   * on, which also wins over this.
+   */
+  taglineBlend?: TaglineBlend;
 }
+
+/** The blend modes the header prototype offers the tagline. */
+export const TAGLINE_BLENDS = [
+  "normal",
+  "multiply",
+  "screen",
+  "overlay",
+  "darken",
+  "lighten",
+  "color-dodge",
+  "color-burn",
+  "hard-light",
+  "soft-light",
+  "difference",
+  "exclusion",
+  "hue",
+  "saturation",
+  "color",
+  "luminosity",
+  "plus-lighter",
+] as const;
+
+export type TaglineBlend = (typeof TAGLINE_BLENDS)[number];
