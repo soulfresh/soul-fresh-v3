@@ -33,8 +33,6 @@
     "**/*.tsx",
     ".next/types/**/*.ts",
     "next-env.d.ts",
-    "public/init.js",
-    "src/components/contact/contact-interactivity.js",
     "dist/types/**/*.ts",
     "dist/dev/types/**/*.ts",
     ".next/dev/types/**/*.ts"

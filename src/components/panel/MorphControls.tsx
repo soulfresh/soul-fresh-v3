@@ -7,7 +7,7 @@ import styles from "./panel.module.scss";
 
 /** A rectangle's corners; the points slider adds anchors beyond these. */
 export const MIN_POINTS = 4;
-export const MAX_POINTS = 20;
+const MAX_POINTS = 20;
 
 /** Everything the settings panel controls about a morphing rectangle. */
 export interface MorphSettings {

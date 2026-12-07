@@ -8,7 +8,7 @@ import {
 import type { FontConfig } from "./types";
 
 /** Logos saved by the logo experiment's dev-only route handler. */
-export const savedPath = path.resolve(
+const savedPath = path.resolve(
   __dirname,
   "..",
   "..",

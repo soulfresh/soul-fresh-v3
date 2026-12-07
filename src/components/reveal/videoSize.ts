@@ -6,7 +6,7 @@ export interface Size {
 }
 
 /** Fallback when a project has no video or its filename has no dimensions. */
-export const defaultVideoSize: Size = { width: 960, height: 720 };
+const defaultVideoSize: Size = { width: 960, height: 720 };
 
 /**
  * Video dimensions are encoded in the source filenames, e.g.

@@ -50,7 +50,7 @@ function pointAround(position: number, width: number, height: number): Point {
  * When no such position is left, it takes the middle of the largest gap,
  * which is as far from its neighbours as any new point can be.
  */
-export function spacedPosition(
+function spacedPosition(
   taken: number[],
   spacing: number,
   width: number,
