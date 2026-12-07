@@ -47,7 +47,7 @@ export function morphProgress(visible: number): number {
  * constant in seconds: each such interval closes about two thirds of the
  * gap, so it's nearly there after three.
  */
-export const SMOOTHING = 0.1;
+const SMOOTHING = 0.1;
 
 /** Closer than this to the scroll's progress, the shown progress snaps to it. */
 const REST = 0.001;
@@ -81,7 +81,7 @@ export function easeProgress(
 export const OUT_SCALE = 0.5;
 
 /** Corner radius of the video on screen, in px, whatever its scale. */
-export const CORNER_RADIUS = 5;
+const CORNER_RADIUS = 5;
 
 /** How a placeholder moves as it comes into view, besides its morph. */
 export interface LookSettings {

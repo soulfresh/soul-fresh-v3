@@ -33,7 +33,7 @@ export function hueOffset(startHue: number) {
  * and the page, as the header is outside the page, or on an element around
  * both (see `layoutRules`).
  */
-export function layoutVars(settings: HeaderSettings): Record<string, string> {
+function layoutVars(settings: HeaderSettings): Record<string, string> {
   const { tagline } = settings;
   return {
     "--logo-switch": rem(settings.trigger),

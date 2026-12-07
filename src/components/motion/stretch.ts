@@ -31,7 +31,7 @@ export interface StretchOptions extends StaggerOptions {
  * Each point is timed by its own position unless `timing` gives another
  * point (same index) to time it by.
  */
-export function stretchPoints(
+function stretchPoints(
   points: Point[],
   progress: number,
   options: StretchOptions,

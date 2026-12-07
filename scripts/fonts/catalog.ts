@@ -1,5 +1,5 @@
 /** Tag data behind the fonts.google.com filters, maintained by Google. */
-export const FAMILIES_CSV_URL =
+const FAMILIES_CSV_URL =
   "https://raw.githubusercontent.com/google/fonts/main/tags/all/families.csv";
 
 /**
@@ -9,7 +9,7 @@ export const FAMILIES_CSV_URL =
  * and Cute 363; this rule gives 708 and 364. (The common third-party guess
  * of 50 gives 219 and 85.) The same cut is used for the appearance tags.
  */
-export const TAG_THRESHOLD = 5;
+const TAG_THRESHOLD = 5;
 
 const FEELING_GROUP = "Expressive";
 
@@ -64,7 +64,7 @@ export async function fetchFamiliesCsv(): Promise<string> {
  * Parse CSV text into rows of fields. Handles quoted fields containing
  * commas and doubled quotes, and CRLF or LF line endings.
  */
-export function parseCsv(text: string): string[][] {
+function parseCsv(text: string): string[][] {
   const rows: string[][] = [];
   let row: string[] = [];
   let field = "";
