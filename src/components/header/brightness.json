@@ -3,5 +3,15 @@
     "name": "Default",
     "saturation": 50,
     "brightness": 50
+  },
+  {
+    "saturation": 92,
+    "brightness": 8,
+    "name": "Dark"
+  },
+  {
+    "saturation": 92,
+    "brightness": 94,
+    "name": "Light"
   }
 ]
