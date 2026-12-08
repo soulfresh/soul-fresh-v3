@@ -12,7 +12,7 @@ import {
 import { BRIGHTNESS_PRESETS, brightnessVars } from "@/components/header/brightness";
 import { DEFAULT_YEARS_OPACITY } from "@/components/header/settings";
 
-import { BRIGHTNESS_ATTRIBUTE, THEMES } from "./choices";
+import { BRIGHTNESS_ATTRIBUTE, DEFAULT_THEME, SYSTEM_THEME, THEMES } from "./choices";
 
 /** How long a change of theme takes. */
 const TRANSITION = "0.6s";
@@ -41,9 +41,12 @@ const TRANSITIONED = [
  * page's `BRIGHTNESS_ATTRIBUTE` (see `ThemeSwitch`), on the document's root
  * so the window's background follows too, and in the first paint. A theme
  * without a saved preset of its name has no rule, so leaves the gradient's
- * defaults. A change of theme fades: the properties are registered, so
- * the root transitions them, and everything drawn from them follows,
- * unless motion is reduced.
+ * defaults. Without JavaScript the attribute stays `SYSTEM_THEME` (see
+ * `choices.ts`), which gets the default theme's preset, or the Dark one
+ * when the system prefers dark; with JavaScript the switch alone decides.
+ * A change of theme fades: the properties are registered, so the root
+ * transitions them, and everything drawn from them follows, unless motion
+ * is reduced.
  */
 export function BrightnessStyles() {
   const registrations = TRANSITIONED.map(
@@ -56,15 +59,31 @@ export function BrightnessStyles() {
 @media (prefers-reduced-motion: reduce) {
   html { transition: none; }
 }`;
-  const rules = THEMES.flatMap((name) => {
+  const vars = (name: string) => {
     const preset = BRIGHTNESS_PRESETS.find((p) => p.name === name);
-    if (!preset) return [];
-    const vars = Object.entries(brightnessVars(preset))
+    if (!preset) return undefined;
+    return Object.entries(brightnessVars(preset))
       .map(([property, value]) => `  ${property}: ${value};`)
       .join("\n");
-    return [`html:has([${BRIGHTNESS_ATTRIBUTE}="${name}"]) {\n${vars}\n}`];
+  };
+  const page = (name: string) => `html:has([${BRIGHTNESS_ATTRIBUTE}="${name}"])`;
+  const rules = THEMES.flatMap((name) => {
+    const body = vars(name);
+    if (body === undefined) return [];
+    const selectors =
+      name === DEFAULT_THEME ? [page(name), page(SYSTEM_THEME)] : [page(name)];
+    return [`${selectors.join(",\n")} {\n${body}\n}`];
   });
+  const dark = vars("Dark");
+  const system =
+    dark === undefined
+      ? []
+      : [
+          `@media (prefers-color-scheme: dark) {\n${page(SYSTEM_THEME)} {\n${dark}\n}\n}`,
+        ];
   return (
-    <style>{[...registrations, transition, ...rules].join("\n")}</style>
+    <style>
+      {[...registrations, transition, ...rules, ...system].join("\n")}
+    </style>
   );
 }
