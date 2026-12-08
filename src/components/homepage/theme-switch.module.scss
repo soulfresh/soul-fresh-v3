@@ -33,6 +33,17 @@
   padding: 0;
   border: 0;
   color: var(--ui-color, #111);
+
+  // Only once the JavaScript can recolour the page: without it, or with
+  // the panel's No JS on, it would do nothing.
+  &:not([data-enhanced]) {
+    display: none;
+  }
+
+  // Forced colours replace the theme, so there's nothing to switch.
+  @media (forced-colors: active) {
+    display: none;
+  }
 }
 
 .track {

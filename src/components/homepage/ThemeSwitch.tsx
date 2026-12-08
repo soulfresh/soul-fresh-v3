@@ -2,6 +2,8 @@
 
 import React from "react";
 
+import { useEnhanced } from "@/components/panel/NoJsToggle";
+
 import {
   BRIGHTNESS_ATTRIBUTE,
   BRIGHTNESS_STORAGE_KEY,
@@ -75,12 +77,19 @@ const ICONS: Record<Theme, React.ReactNode> = {
  * A three-way switch between the themes, fixed in the window's bottom-left
  * corner: a radio group styled as a track holding the three moons, with a
  * highlight that slides behind the chosen one. Rendered on the server
- * with the default theme; needs JavaScript to recolour the page.
+ * with the default theme, but hidden until enhanced, as it needs
+ * JavaScript to recolour the page, and under forced colours, which
+ * replace the theme (see the stylesheet).
  */
 export function ThemeSwitch() {
   const theme = useTheme();
+  const { enhanced } = useEnhanced();
   return (
-    <fieldset className={styles.switch} aria-label="Theme">
+    <fieldset
+      className={styles.switch}
+      aria-label="Theme"
+      data-enhanced={enhanced || undefined}
+    >
       <div className={styles.track} data-theme={theme}>
         <span className={styles.knob} aria-hidden="true" />
         {THEMES.map((name) => (
