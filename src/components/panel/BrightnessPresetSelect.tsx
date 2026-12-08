@@ -34,8 +34,8 @@ export function pickColouring(preset: Colouring | undefined): Colouring {
  * root, where the window's background reads them too, and clears them
  * when it's unset or the panel leaves: the gradient's saturation and
  * brightness, the tagline's blend, drawn white so the blend shows as the
- * header prototype tries them, and the years' colour and blend (see
- * `ProjectYears`).
+ * header prototype tries them, and the years' colour, blend and opacity
+ * (see `ProjectYears`).
  */
 export function useColouring(colouring: Colouring | undefined) {
   useRootProperty(SATURATION_PROPERTY, percent(colouring?.saturation));
@@ -44,6 +44,7 @@ export function useColouring(colouring: Colouring | undefined) {
   useRootProperty("--tagline-fill", colouring?.taglineBlend && "#fff");
   useRootProperty("--years-color", colouring?.yearsColor);
   useRootProperty("--years-blend", colouring?.yearsBlend);
+  useRootProperty("--years-opacity", colouring?.yearsOpacity?.toString());
 }
 
 /**

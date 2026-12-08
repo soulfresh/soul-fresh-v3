@@ -10,13 +10,15 @@
     "taglineBlend": "difference",
     "name": "Dark",
     "yearsColor": "white",
-    "yearsBlend": "screen"
+    "yearsBlend": "screen",
+    "yearsOpacity": 0.1
   },
   {
     "saturation": 92,
     "brightness": 94,
     "taglineBlend": "difference",
     "name": "Light",
-    "yearsBlend": "normal"
+    "yearsBlend": "overlay",
+    "yearsOpacity": 0.75
   }
 ]

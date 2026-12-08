@@ -33,10 +33,12 @@ export interface YearsSettings {
   font: string;
   /** How far they move for each pixel the page scrolls. */
   rate: number;
-  /** How they blend with what's behind them. */
+  /**
+   * How they blend with what's behind them. Their colour and opacity are
+   * the brightness preset's (see `BrightnessPreset`), which can replace
+   * this too.
+   */
   blend: YearsBlend;
-  /** How opaque they are, 0 to 1. */
-  opacity: number;
   /** Their size while not focused, times the size that fits them all. */
   outScale: number;
   /** How wide the focused year grows, as a percentage of the window's. */
@@ -68,7 +70,6 @@ export const DEFAULT_YEARS: YearsSettings = {
   font: "Cal Sans",
   rate: 0.05,
   blend: YEARS_BLENDS[0],
-  opacity: 0.1,
   outScale: 1,
   width: 45,
   easing: "easeInOutExpo",

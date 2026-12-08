@@ -4,7 +4,10 @@ import React from "react";
 
 import { TaglineMotionControls } from "@/components/header/Tagline";
 import { BRIGHTNESS_PRESETS } from "@/components/header/brightness";
-import type { YearsColor } from "@/components/header/settings";
+import {
+  DEFAULT_YEARS_OPACITY,
+  type YearsColor,
+} from "@/components/header/settings";
 import {
   BRIGHTNESS_PARAM,
   pickColouring,
@@ -42,9 +45,9 @@ import { PresetControls } from "../../PresetControls";
  * With `years`, the panel also sets how the projects' years look and move,
  * and with `brightness` too, for a page with the `BackgroundGradient`,
  * loads and saves the brightness presets (`useColouring`), with the
- * years' colour and blend they keep, keeping the choice in the URL. The
- * years' blend is then the brightness preset's, over the projects
- * preset's, which the panel no longer edits.
+ * years' colour, blend and opacity they keep, keeping the choice in the
+ * URL. The years' blend is then the brightness preset's, over the
+ * projects preset's, which the panel no longer edits.
  * With `presets`, the dev-only route that stores them, the panel saves and
  * loads presets of all its settings, and loads the first on mount.
  */
@@ -200,6 +203,17 @@ export function ProjectSettings({
                     ))}
                   </select>
                 </label>
+                <Range
+                  label="Opacity"
+                  unit="fraction"
+                  value={colouring.yearsOpacity ?? DEFAULT_YEARS_OPACITY}
+                  min={0}
+                  max={1}
+                  step={0.01}
+                  onChange={(yearsOpacity) =>
+                    setColouring((c) => ({ ...c, yearsOpacity }))
+                  }
+                />
               </>
             )}
             <FavoriteFontSelect
@@ -214,15 +228,6 @@ export function ProjectSettings({
               max={0.3}
               step={0.005}
               onChange={(rate) => updateYears({ rate })}
-            />
-            <Range
-              label="Opacity"
-              unit="fraction"
-              value={years.opacity}
-              min={0}
-              max={1}
-              step={0.01}
-              onChange={(opacity) => updateYears({ opacity })}
             />
             <Range
               label="Out scale"

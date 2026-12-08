@@ -55,7 +55,12 @@ export interface BrightnessPreset {
   yearsColor?: YearsColor;
   /** The years' blend, over the projects preset's. */
   yearsBlend?: YearsBlend;
+  /** How opaque the years are, 0 to 1. Unset, `DEFAULT_YEARS_OPACITY`. */
+  yearsOpacity?: number;
 }
+
+/** The years' opacity without a brightness preset's. */
+export const DEFAULT_YEARS_OPACITY = 0.1;
 
 /** The colours the projects' years can be drawn in. */
 export type YearsColor = "black" | "white";

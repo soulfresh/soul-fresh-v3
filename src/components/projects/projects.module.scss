@@ -84,12 +84,13 @@
 // all on the window, scaled by `--years-out-scale`. The list is offset
 // by `--years-offset`, set by the script as the page scrolls. Only on
 // large screens, where the details sit beside the videos. Lets clicks
-// through to the drawings. Its blend mode, and the years' font, opacity,
-// out and focused scale, easing and duration, are set inline: the blend
-// on this layer rather than the list, since being fixed makes it a
-// stacking context the list could only blend within. A brightness
-// preset's `--years-blend` on the root replaces the blend. `--years: on` tells
-// the script the layer shows, so it watches the scroll only then.
+// through to the drawings. Its blend mode, and the years' font, out and
+// focused scale, easing and duration, are set inline: the blend on this
+// layer rather than the list, since being fixed makes it a stacking
+// context the list could only blend within. The brightness preset sets
+// `--years-color`, `--years-opacity` and, replacing the blend,
+// `--years-blend` on the root. `--years: on` tells the script the layer
+// shows, so it watches the scroll only then.
 .years {
   display: none;
   position: fixed;
