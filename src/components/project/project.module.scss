@@ -249,11 +249,6 @@ $max-video-height: 80svh;
   white-space: nowrap;
 }
 
-// The panel's Title blend, off: plain white, unblended.
-.unblended {
-  mix-blend-mode: normal;
-}
-
 // Forced colours replace backgrounds but not SVG fills, and leave blends on,
 // so the white, blended title could vanish against the forced background,
 // and so could a coloured one. Draw it in the system text colour instead.

@@ -38,8 +38,7 @@ import { PresetControls } from "../../PresetControls";
 
 /**
  * The settings every `Project` in `children` moves with: the default title
- * rise, the first reveal preset, the default spring and blended titles,
- * until changed
+ * rise, the first reveal preset and the default spring, until changed
  * in the settings panel this renders, which also has No JS to show the
  * page as it is without JavaScript. One per page, around its projects.
  * With `years`, the panel also sets how the projects' years look and move,
@@ -71,7 +70,6 @@ export function ProjectSettings({
   );
   const revealPreset = byName(REVEAL_PRESETS, revealName);
   const [spring, setSpring] = React.useState(DEFAULT_SPRING);
-  const [titleBlend, setTitleBlend] = React.useState(true);
   const [years, setYears] = React.useState(DEFAULT_YEARS);
   const { jsOff } = useEnhanced();
   // The brightness preset's settings, the first's until one loads.
@@ -88,7 +86,6 @@ export function ProjectSettings({
     title,
     reveal: revealPreset?.name,
     spring,
-    titleBlend,
     years,
   };
   // Presets saved before a setting existed lack it, so fall back to the
@@ -97,7 +94,6 @@ export function ProjectSettings({
     setTitle({ ...DEFAULT_TITLE, ...saved.title });
     setRevealName(saved.reveal);
     setSpring({ ...DEFAULT_SPRING, ...saved.spring });
-    setTitleBlend(saved.titleBlend ?? true);
     setYears({ ...DEFAULT_YEARS, ...saved.years });
   };
 
@@ -113,14 +109,6 @@ export function ProjectSettings({
           />
         )}
         <NoJsToggle checked={jsOff} />
-        <label className={panelStyles.checkbox}>
-          <input
-            type="checkbox"
-            checked={titleBlend}
-            onChange={(e) => setTitleBlend(e.target.checked)}
-          />
-          Title blend
-        </label>
         <PresetSelect
           label="Reveal preset"
           presets={REVEAL_PRESETS}

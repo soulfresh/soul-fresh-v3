@@ -17,7 +17,6 @@
       "stiffness": 400,
       "dampingRatio": 1.5
     },
-    "titleBlend": true,
     "years": {
       "font": "Bungee",
       "rate": 0.05,
@@ -47,7 +46,6 @@
       "stiffness": 400,
       "dampingRatio": 1.5
     },
-    "titleBlend": true,
     "years": {
       "font": "Cal Sans",
       "rate": 0.05,
@@ -77,7 +75,6 @@
       "stiffness": 400,
       "dampingRatio": 1.5
     },
-    "titleBlend": true,
     "years": {
       "font": "Alfa Slab One",
       "rate": 0.05,
@@ -107,7 +104,6 @@
       "stiffness": 400,
       "dampingRatio": 1.5
     },
-    "titleBlend": true,
     "years": {
       "font": "Alien Block",
       "rate": 0.105,
@@ -137,7 +133,6 @@
       "stiffness": 400,
       "dampingRatio": 1.5
     },
-    "titleBlend": true,
     "years": {
       "font": "Bebas Neue",
       "rate": 0.05,
@@ -167,7 +162,6 @@
       "stiffness": 400,
       "dampingRatio": 1.5
     },
-    "titleBlend": true,
     "years": {
       "font": "Kenia",
       "rate": 0.05,
@@ -197,7 +191,6 @@
       "stiffness": 400,
       "dampingRatio": 1.5
     },
-    "titleBlend": true,
     "years": {
       "font": "Silkscreen",
       "rate": 0.05,

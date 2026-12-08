@@ -13,8 +13,6 @@ import { ScrollSpring } from "./ScrollSpring";
 import { VideoMotion } from "./VideoMotion";
 import { VideoPlayback } from "./VideoPlayback";
 
-import styles from "./project.module.scss";
-
 /**
  * A project's motion, with the settings of the `ProjectSettings` around
  * it: its title, rising as the settings' title rise says (as the header's
@@ -51,7 +49,7 @@ export function ProjectMotion({
   /** The video's small encodes, for phones (see `VideoPlayback`). */
   smallSources?: VideoSource[];
 }) {
-  const { title: rise, reveal, spring, titleBlend } = useProjectSettings();
+  const { title: rise, reveal, spring } = useProjectSettings();
   const { enhanced } = useEnhanced("title");
   const near = useNearView(scopeId);
 
@@ -65,7 +63,6 @@ export function ProjectMotion({
         videoId={videoId}
         motion={rise}
         enhanced={enhanced}
-        className={titleBlend ? undefined : styles.unblended}
       />
       <VideoMotion
         videoId={videoId}

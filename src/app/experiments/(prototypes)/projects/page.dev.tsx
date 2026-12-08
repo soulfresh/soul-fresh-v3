@@ -1,6 +1,7 @@
 import { visibleProjects } from "@/app/projects";
 import { BackgroundGradient } from "@/components/background-gradient";
 
+import { ProjectColors } from "@/components/homepage/ProjectColors";
 import { FullWindowDrawing } from "@/components/panel/FullWindowDrawing";
 import { PRESETS } from "@/components/project/presets";
 import { ProjectSettings } from "./ProjectSettingsPanel";
@@ -11,7 +12,9 @@ import styles from "@/components/projects/projects.module.scss";
 
 /**
  * The homepage's projects on their own (see `ProjectList`), with the
- * settings panel to tune them and save presets of their settings.
+ * settings panel to tune them and save presets of their settings. Their
+ * titles take the gradient's inverse behind them, as on the homepage
+ * (`ProjectColors`).
  */
 export default function ProjectsExperiment() {
   if (PRESETS.length === 0) {
@@ -21,6 +24,7 @@ export default function ProjectsExperiment() {
   return (
     <div className={styles.page}>
       <BackgroundGradient count={visibleProjects.length} />
+      <ProjectColors count={visibleProjects.length} />
       <FullWindowDrawing />
       <ProjectSettings
         years

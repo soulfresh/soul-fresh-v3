@@ -83,8 +83,6 @@ interface Settings {
   reveal: RevealSettings;
   /** The springs the details trail the scroll on. */
   spring: SpringSettings;
-  /** Whether the titles blend with what's behind them, or are plain white. */
-  titleBlend: boolean;
   /** How the projects' years look and move. */
   years: YearsSettings;
 }
@@ -98,7 +96,6 @@ export interface ProjectsSnapshot {
   title: RiseSettings;
   reveal: string | undefined;
   spring: SpringSettings;
-  titleBlend: boolean;
   years: YearsSettings;
 }
 
@@ -123,7 +120,7 @@ export function ProjectSettingsProvider({
   children: React.ReactNode;
 }) {
   const revealPreset = byName(REVEAL_PRESETS, snapshot.reveal);
-  const { title, spring, titleBlend, years } = snapshot;
+  const { title, spring, years } = snapshot;
   const settings = React.useMemo<Settings>(
     () => ({
       title: { ...DEFAULT_TITLE, ...title },
@@ -134,10 +131,9 @@ export function ProjectSettingsProvider({
         morph: { ...DEFAULT_SETTINGS.morph, ...revealPreset?.morph },
       },
       spring: { ...DEFAULT_SPRING, ...spring },
-      titleBlend: titleBlend ?? true,
       years: { ...DEFAULT_YEARS, ...years },
     }),
-    [title, revealPreset, spring, titleBlend, years],
+    [title, revealPreset, spring, years],
   );
 
   return (
