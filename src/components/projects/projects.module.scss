@@ -125,8 +125,9 @@
   // Faded by the scroll, where the browser can: in from nothing to their
   // opacity over half a window's scroll from when the tagline is centred
   // on the window (see the header's `.tagline`), and back out over half a
-  // window's scroll from when the last project has left its top. Without
-  // a tagline, as in the projects prototype, they don't fade in.
+  // window's scroll from when half the last project has left its top
+  // (`exit-crossing`, of the project's own height). Without a tagline, as
+  // in the projects prototype, they don't fade in.
   @supports (animation-timeline: view()) {
     ol {
       animation-name: years-in, years-out;
@@ -136,7 +137,7 @@
       animation-timeline: --tagline, --last-project;
       animation-range:
         contain 50% contain calc(50% + 50vh),
-        exit 100% exit calc(100% + 50vh);
+        exit-crossing 50% exit-crossing calc(50% + 50vh);
     }
   }
 
