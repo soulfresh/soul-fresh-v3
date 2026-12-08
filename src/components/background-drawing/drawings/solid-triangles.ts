@@ -2,10 +2,14 @@ import type { DrawingDefinition } from "./types";
 
 export const solidTriangles: DrawingDefinition = {
   name: "solid-triangles",
-  opacity: 0.03,
-  draw(ctx, width, height, percent) {
+  opacity: 0.1,
+  draw(ctx, width, height, percent, hueOffset) {
     ctx.clearRect(0, 0, width, height);
     ctx.save();
+
+    // Turns through the hues as the page scrolls, as the boxes do.
+    const hue = (360 * percent + 90 + hueOffset) % 360;
+    ctx.fillStyle = `hsla(${hue}, 100%, 60%, 1)`;
 
     const w = 150;
     const columns = Math.ceil(width / w);

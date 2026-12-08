@@ -1,4 +1,4 @@
-import { rainbowStops } from "./gradient";
+import { GRADIENT_OFF_ATTRIBUTE, rainbowStops } from "./gradient";
 
 export interface PageBackgroundProps {
   /** Number of hues in the gradient, as given to `BackgroundGradient`. */
@@ -18,7 +18,8 @@ export interface PageBackgroundProps {
  * there rather than white. A scroll-driven animation runs through the
  * gradient's colors as the page scrolls from top to bottom; where the
  * browser can't, it stays the top color. With `when`, only while an element
- * in the page matches it.
+ * in the page matches it. White, unanimated, while the root has
+ * `GRADIENT_OFF_ATTRIBUTE`, as the `BackgroundGradient` is hidden.
  */
 export function PageBackground({
   count,
@@ -41,6 +42,7 @@ ${root} { background-color: ${stops[0].color}; }
     animation-duration: auto;
     animation-timeline: scroll(root);
   }
-}`;
+}
+${root}[${GRADIENT_OFF_ATTRIBUTE}] { background-color: #fff; animation: none; }`;
   return <style>{css}</style>;
 }

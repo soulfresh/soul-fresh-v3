@@ -92,6 +92,10 @@
 $hello-start-scale: 0.6;
 $hello-start-shown: 0.75;
 
+// How much of the section has scrolled into view when it starts to
+// appear.
+$hello-start: 30%;
+
 // Where its middle ends up, down the window, and its tilt there. It
 // starts tilted the other way.
 $hello-rest: 75svh;
@@ -125,9 +129,10 @@ $hello-ems: 2.94;
 
   // Zoomed up from the bottom of the window, smaller and tilted the other
   // way, turning as it rises, easing out, and faded in, by the scroll,
-  // while the section's top crosses the bottom 80% of the window. With
-  // reduced motion it only fades, where it rests. Where the browser can't drive it by the
-  // scroll, it's left out, as it would show over the whole page.
+  // over 80% of the window's height from when `$hello-start` of the
+  // section has scrolled into view. With reduced motion it only fades,
+  // where it rests. Where the browser can't drive it by the scroll, it's
+  // left out, as it would show over the whole page.
   display: none;
 
   @supports (animation-timeline: view()) {
@@ -138,7 +143,10 @@ $hello-ems: 2.94;
     animation-timing-function: cubic-bezier(0.33, 1, 0.68, 1), linear;
     animation-fill-mode: both;
     animation-timeline: --about;
-    animation-range: cover 0% cover calc(0% + 80svh);
+    // `entry-crossing`, as percentages of the section's own height, where
+    // `entry`'s would be of the window's, the section being taller.
+    animation-range: entry-crossing $hello-start
+      entry-crossing calc($hello-start + 80svh);
 
     @media (prefers-reduced-motion: reduce) {
       animation-name: none, hello-fade;

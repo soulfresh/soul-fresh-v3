@@ -33,9 +33,11 @@ const FADE_AHEAD = 3;
  * they don't crowd the corner logo (see `SHOWN_AHEAD`). Below the last
  * project, with none to come, they all show.
  * Their Google font, their blend with the background behind
- * them, their opacity, their size while not focused, how wide the focused
- * year grows, as a percentage of the window's width, and the easing and
- * duration of their growing and parting come from the `ProjectSettings`.
+ * them, their size while not focused, how wide the focused year grows, as
+ * a percentage of the window's width, and the easing and duration of
+ * their growing and parting come from the `ProjectSettings`. Their colour
+ * and opacity, and a blend over the settings', come from the brightness
+ * preset, as custom properties on the root (see `useColouring`).
  *
  * `projects` are the ids of the projects' elements, with their years.
  *
@@ -52,7 +54,7 @@ export function ProjectYears({
 }) {
   const { enhanced } = useEnhanced("years");
   const {
-    years: { font, rate, blend, opacity, outScale, width, easing, duration },
+    years: { font, rate, blend, outScale, width, easing, duration },
   } = useProjectSettings();
   const layerRef = React.useRef<HTMLDivElement>(null);
   const listRef = React.useRef<HTMLOListElement>(null);
@@ -185,8 +187,8 @@ export function ProjectYears({
       className={styles.years}
       style={
         {
-          mixBlendMode: blend,
-          "--years-opacity": opacity,
+          // A brightness preset's blend, set on the root, wins.
+          mixBlendMode: `var(--years-blend, ${blend})` as string,
           "--years-out-scale": outScale,
           "--years-scale": scale,
           "--years-easing": cssEasing(easing),

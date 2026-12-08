@@ -3,11 +3,21 @@
 import React from "react";
 
 import { visibleProjects } from "@/app/projects";
+import {
+  drawingNames,
+  drawings,
+  type DrawingName,
+} from "@/components/background-drawing";
 import { BackgroundGradient } from "@/components/background-gradient";
 
 import { FullWindowDrawing } from "@/components/panel/FullWindowDrawing";
 import { NoJsToggle, useEnhanced } from "@/components/panel/NoJsToggle";
+import {
+  pickColouring,
+  type Colouring,
+} from "@/components/panel/BrightnessPresetSelect";
 import { Panel } from "@/components/panel/Panel";
+import { PanelSection } from "@/components/panel/PanelSection";
 import panelStyles from "@/components/panel/panel.module.scss";
 import { PresetControls } from "../../PresetControls";
 import { Range } from "@/components/panel/Range";
@@ -16,9 +26,17 @@ import { Header, useHeaderTimelines } from "@/components/header/Header";
 import { hueOffset, presetSettings } from "@/components/header/headerLayout";
 import type { TaglineLayout } from "@/components/header/pathGlyphs";
 import { PhaseControls } from "@/components/header/PhaseControls";
+import {
+  BRIGHTNESS_PRESETS,
+  brightnessVars,
+} from "@/components/header/brightness";
 import { HUES } from "@/components/header/hues";
 import { PRESETS } from "@/components/header/presets";
-import type { HeaderSettings } from "@/components/header/settings";
+import {
+  TAGLINE_BLENDS,
+  type HeaderSettings,
+  type TaglineBlend,
+} from "@/components/header/settings";
 import { TaglineMotionControls } from "@/components/header/Tagline";
 import {
   DEFAULT_TAGLINE_FILTER,
@@ -41,8 +59,9 @@ export interface LogoOption {
  * chooses. The settings panel loads and saves presets of the motion and
  * layout, and of starting hues, picks the logo, places the corner logo and
  * sets when it moves there, turns the background's hues, switches its
- * drawing, blends the logos and tagline with it or not, and swaps the
- * tagline for a text one to try other fonts.
+ * drawing, blends the logos and tagline with it or not, sets the
+ * background's saturation and brightness, with presets of their own, and
+ * swaps the tagline for a text one to try other fonts.
  */
 export function HeaderPrototype({
   restingLogo,
@@ -93,6 +112,20 @@ export function HeaderPrototype({
   const [startHue, setStartHue] = React.useState(HUES[0]?.startHue ?? 90);
   // The drawings turn with the background gradient's first hue.
   const hues = hueOffset(startHue);
+  // Presets of their own too, for the homepage's themes, with a blend for
+  // the tagline and opacities for the drawings to try against them.
+  // Applied as the colouring's custom properties on the element around it
+  // (`brightnessVars`); the header's own, inline, win over the tagline's
+  // while its difference blend is on.
+  const [colouring, setColouring] = React.useState<Colouring>(() =>
+    pickColouring(BRIGHTNESS_PRESETS[0]),
+  );
+  const colouringStyle = brightnessVars(colouring) as React.CSSProperties;
+  const setDrawingOpacity = (name: DrawingName, opacity: number) =>
+    setColouring((c) => ({
+      ...c,
+      drawingOpacity: { ...c.drawingOpacity, [name]: opacity },
+    }));
   // How many times the background has been switched. The drawing shuffles
   // its own order, so this counts through that.
   const [drawing, setDrawing] = React.useState(0);
@@ -101,7 +134,7 @@ export function HeaderPrototype({
 
   return (
     // Shows the chosen logo in both places (see LogoChoice).
-    <div data-logo={logo}>
+    <div data-logo={logo} style={colouringStyle}>
       <Header
         settings={settings}
         href="/experiments/header"
@@ -263,21 +296,86 @@ export function HeaderPrototype({
           />
           Tagline difference blend
         </label>
-        <PresetControls
-          endpoint="/experiments/header/hues"
-          label="Hue preset"
-          settings={{ startHue }}
-          onLoad={(preset) => setStartHue(preset.startHue)}
-        />
-        <Range
-          label="Starting hue"
-          unit="degrees"
-          value={startHue}
-          min={0}
-          max={359}
-          step={1}
-          onChange={setStartHue}
-        />
+        <PanelSection title="Starting hue">
+          <PresetControls
+            endpoint="/experiments/header/hues"
+            label="Hue preset"
+            settings={{ startHue }}
+            onLoad={(preset) => setStartHue(preset.startHue)}
+          />
+          <Range
+            label="Starting hue"
+            unit="degrees"
+            value={startHue}
+            min={0}
+            max={359}
+            step={1}
+            onChange={setStartHue}
+          />
+        </PanelSection>
+        <PanelSection title="Brightness" defaultOpen>
+          <PresetControls
+            endpoint="/experiments/header/brightness"
+            label="Brightness preset"
+            settings={colouring}
+            onLoad={(preset) => setColouring(pickColouring(preset))}
+          />
+          <Range
+            label="Saturation"
+            unit="percent"
+            value={colouring.saturation}
+            min={0}
+            max={100}
+            step={1}
+            onChange={(saturation) =>
+              setColouring((c) => ({ ...c, saturation }))
+            }
+          />
+          <Range
+            label="Brightness"
+            unit="percent"
+            value={colouring.brightness}
+            min={0}
+            max={100}
+            step={1}
+            onChange={(brightness) =>
+              setColouring((c) => ({ ...c, brightness }))
+            }
+          />
+          <label className={panelStyles.field}>
+            Tagline blend
+            <select
+              value={colouring.taglineBlend ?? ""}
+              onChange={(e) =>
+                setColouring((c) => ({
+                  ...c,
+                  taglineBlend: (e.target.value || undefined) as
+                    | TaglineBlend
+                    | undefined,
+                }))
+              }
+            >
+              <option value="">Header preset&apos;s</option>
+              {TAGLINE_BLENDS.map((blend) => (
+                <option key={blend} value={blend}>
+                  {blend}
+                </option>
+              ))}
+            </select>
+          </label>
+          {drawingNames.map((name) => (
+            <Range
+              key={name}
+              label={`${name} opacity`}
+              unit="fraction"
+              value={colouring.drawingOpacity?.[name] ?? drawings[name].opacity}
+              min={0}
+              max={1}
+              step={0.01}
+              onChange={(opacity) => setDrawingOpacity(name, opacity)}
+            />
+          ))}
+        </PanelSection>
         <button type="button" onClick={() => setDrawing((d) => d + 1)}>
           Switch background
         </button>

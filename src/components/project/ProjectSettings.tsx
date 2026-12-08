@@ -17,6 +17,11 @@ export const YEARS_BLENDS = [
   "multiply",
   "darken",
   "color-burn",
+  // Lightening twins of the three above, for white years on dark
+  // gradients (see `BrightnessPreset`).
+  "screen",
+  "lighten",
+  "color-dodge",
   "luminosity",
 ] as const;
 
@@ -28,10 +33,12 @@ export interface YearsSettings {
   font: string;
   /** How far they move for each pixel the page scrolls. */
   rate: number;
-  /** How they blend with what's behind them. */
+  /**
+   * How they blend with what's behind them. Their colour and opacity are
+   * the brightness preset's (see `BrightnessPreset`), which can replace
+   * this too.
+   */
   blend: YearsBlend;
-  /** How opaque they are, 0 to 1. */
-  opacity: number;
   /** Their size while not focused, times the size that fits them all. */
   outScale: number;
   /** How wide the focused year grows, as a percentage of the window's. */
@@ -63,7 +70,6 @@ export const DEFAULT_YEARS: YearsSettings = {
   font: "Cal Sans",
   rate: 0.05,
   blend: YEARS_BLENDS[0],
-  opacity: 0.1,
   outScale: 1,
   width: 45,
   easing: "easeInOutExpo",
@@ -77,8 +83,6 @@ interface Settings {
   reveal: RevealSettings;
   /** The springs the details trail the scroll on. */
   spring: SpringSettings;
-  /** Whether the titles blend with what's behind them, or are plain white. */
-  titleBlend: boolean;
   /** How the projects' years look and move. */
   years: YearsSettings;
 }
@@ -92,7 +96,6 @@ export interface ProjectsSnapshot {
   title: RiseSettings;
   reveal: string | undefined;
   spring: SpringSettings;
-  titleBlend: boolean;
   years: YearsSettings;
 }
 
@@ -117,7 +120,7 @@ export function ProjectSettingsProvider({
   children: React.ReactNode;
 }) {
   const revealPreset = byName(REVEAL_PRESETS, snapshot.reveal);
-  const { title, spring, titleBlend, years } = snapshot;
+  const { title, spring, years } = snapshot;
   const settings = React.useMemo<Settings>(
     () => ({
       title: { ...DEFAULT_TITLE, ...title },
@@ -128,10 +131,9 @@ export function ProjectSettingsProvider({
         morph: { ...DEFAULT_SETTINGS.morph, ...revealPreset?.morph },
       },
       spring: { ...DEFAULT_SPRING, ...spring },
-      titleBlend: titleBlend ?? true,
       years: { ...DEFAULT_YEARS, ...years },
     }),
-    [title, revealPreset, spring, titleBlend, years],
+    [title, revealPreset, spring, years],
   );
 
   return (

@@ -14,3 +14,12 @@ export const drawings: Record<DrawingName, DrawingDefinition> = {
 };
 
 export const drawingNames = Object.keys(drawings) as DrawingName[];
+
+/**
+ * The custom property a page sets, on an ancestor of the canvas, to give
+ * the drawing `name` an opacity other than its own (`DrawingDefinition`'s),
+ * as the homepage's themes do (see `BrightnessPreset`).
+ */
+export function drawingOpacityProperty(name: DrawingName) {
+  return `--drawing-opacity-${name}`;
+}

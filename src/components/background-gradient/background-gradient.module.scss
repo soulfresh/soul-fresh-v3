@@ -2,3 +2,8 @@
   position: absolute;
   inset: 0;
 }
+
+// Hidden by the panel's Gradient toggle (see `GRADIENT_OFF_ATTRIBUTE`).
+:root[data-gradient-off] .gradient {
+  visibility: hidden;
+}

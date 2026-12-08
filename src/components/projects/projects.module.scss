@@ -84,11 +84,13 @@
 // all on the window, scaled by `--years-out-scale`. The list is offset
 // by `--years-offset`, set by the script as the page scrolls. Only on
 // large screens, where the details sit beside the videos. Lets clicks
-// through to the drawings. Its blend mode, and the years' font, opacity,
-// out and focused scale, easing and duration, are set inline: the blend
-// on this layer rather than the list, since being fixed makes it a
-// stacking context the list could only blend within. `--years: on` tells
-// the script the layer shows, so it watches the scroll only then.
+// through to the drawings. Its blend mode, and the years' font, out and
+// focused scale, easing and duration, are set inline: the blend on this
+// layer rather than the list, since being fixed makes it a stacking
+// context the list could only blend within. The brightness preset sets
+// `--years-color`, `--years-opacity` and, replacing the blend,
+// `--years-blend` on the root. `--years: on` tells the script the layer
+// shows, so it watches the scroll only then.
 .years {
   display: none;
   position: fixed;
@@ -111,7 +113,9 @@
     // The size that fits them all, scaled by the panel's out scale.
     font-size: calc(5svh * var(--years-out-scale, 1));
     line-height: 1.2;
-    color: black;
+    // White on dark gradients, from the brightness preset (see
+    // `BrightnessPreset`); black otherwise.
+    color: var(--years-color, black);
     opacity: calc(
       var(--years-opacity, 0.1) * var(--years-in) * var(--years-out)
     );
@@ -121,8 +125,9 @@
   // Faded by the scroll, where the browser can: in from nothing to their
   // opacity over half a window's scroll from when the tagline is centred
   // on the window (see the header's `.tagline`), and back out over half a
-  // window's scroll from when the last project has left its top. Without
-  // a tagline, as in the projects prototype, they don't fade in.
+  // window's scroll from when half the last project has left its top
+  // (`exit-crossing`, of the project's own height). Without a tagline, as
+  // in the projects prototype, they don't fade in.
   @supports (animation-timeline: view()) {
     ol {
       animation-name: years-in, years-out;
@@ -132,7 +137,7 @@
       animation-timeline: --tagline, --last-project;
       animation-range:
         contain 50% contain calc(50% + 50vh),
-        exit 100% exit calc(100% + 50vh);
+        exit-crossing 50% exit-crossing calc(50% + 50vh);
     }
   }
 
