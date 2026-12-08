@@ -4,10 +4,9 @@ import React from "react";
 
 import {
   BRIGHTNESS_PROPERTY,
-  GRADIENT_BRIGHTNESS,
-  GRADIENT_SATURATION,
   SATURATION_PROPERTY,
 } from "@/components/background-gradient";
+import { BRIGHTNESS_PRESETS } from "@/components/header/brightness";
 import { PRESETS as PROJECTS_PRESETS } from "@/components/projects/presets";
 import { EasingSelect } from "@/components/panel/EasingSelect";
 import { NoJsToggle, useEnhanced } from "@/components/panel/NoJsToggle";
@@ -27,17 +26,22 @@ import {
 
 /**
  * The homepage's settings panel, rendered only in development: No JS, the
- * projects preset, which reloads the page to show it, the background
- * gradient's saturation and brightness, and how the corner navigation's
- * words move, starting from `NAV_MOTION`.
+ * projects preset, which reloads the page to show it, the brightness
+ * preset, saved from the header prototype, and how the corner
+ * navigation's words move, starting from `NAV_MOTION`.
  */
 export function HomepageSettings() {
   const { jsOff } = useEnhanced();
   const projects = useProjectsPreset();
-  const [saturation, setSaturation] = React.useState(GRADIENT_SATURATION);
-  const [brightness, setBrightness] = React.useState(GRADIENT_BRIGHTNESS);
-  useGradientProperty(SATURATION_PROPERTY, saturation);
-  useGradientProperty(BRIGHTNESS_PROPERTY, brightness);
+  // The brightness preset's name, from the URL so a reload keeps it: the
+  // first to start, or NONE for the gradient's defaults.
+  const brightness = useBrightnessParam() ?? BRIGHTNESS_PRESETS[0]?.name ?? NONE;
+  const colouring = BRIGHTNESS_PRESETS.find((p) => p.name === brightness);
+  useRootProperty(SATURATION_PROPERTY, percent(colouring?.saturation));
+  useRootProperty(BRIGHTNESS_PROPERTY, percent(colouring?.brightness));
+  // As the header prototype tries blends: white, so the blend shows.
+  useRootProperty("--tagline-blend", colouring?.taglineBlend);
+  useRootProperty("--tagline-fill", colouring?.taglineBlend && "#fff");
   const nav = useNavStore().settings ?? NAV_MOTION;
   const setNav = <K extends keyof NavSettings>(key: K, v: NavSettings[K]) =>
     setNavSettings({ ...nav, [key]: v });
@@ -62,26 +66,20 @@ export function HomepageSettings() {
           ))}
         </select>
       </label>
-      <PanelSection title="Gradient" defaultOpen>
-        <Range
-          label="Saturation"
-          unit="percent"
-          value={saturation}
-          min={0}
-          max={100}
-          step={1}
-          onChange={setSaturation}
-        />
-        <Range
-          label="Brightness"
-          unit="percent"
+      <label className={panelStyles.field}>
+        Brightness preset
+        <select
           value={brightness}
-          min={0}
-          max={100}
-          step={1}
-          onChange={setBrightness}
-        />
-      </PanelSection>
+          onChange={(e) => setBrightnessParam(e.target.value)}
+        >
+          <option value={NONE}>None</option>
+          {BRIGHTNESS_PRESETS.map((p) => (
+            <option key={p.name} value={p.name}>
+              {p.name}
+            </option>
+          ))}
+        </select>
+      </label>
       <PanelSection title="Nav motion">
         <button type="button" onClick={replayNav}>
           Replay
@@ -146,17 +144,56 @@ export function HomepageSettings() {
   );
 }
 
+/** The query parameter naming the brightness preset, kept across reloads. */
+const BRIGHTNESS_PARAM = "brightness";
+/** Its value for no preset. */
+const NONE = "none";
+/** Fired on the window after `setBrightnessParam` rewrites the URL. */
+const BRIGHTNESS_EVENT = "brightnesspreset";
+
+const subscribeBrightness = (listener: () => void) => {
+  window.addEventListener("popstate", listener);
+  window.addEventListener(BRIGHTNESS_EVENT, listener);
+  return () => {
+    window.removeEventListener("popstate", listener);
+    window.removeEventListener(BRIGHTNESS_EVENT, listener);
+  };
+};
+
+/** The URL's brightness preset name, or null without one. */
+function useBrightnessParam() {
+  return React.useSyncExternalStore(
+    subscribeBrightness,
+    () => new URLSearchParams(window.location.search).get(BRIGHTNESS_PARAM),
+    () => null,
+  );
+}
+
+/** Put the brightness preset `name` in the URL, without reloading. */
+function setBrightnessParam(name: string) {
+  const url = new URL(window.location.href);
+  url.searchParams.set(BRIGHTNESS_PARAM, name);
+  window.history.replaceState(window.history.state, "", url);
+  window.dispatchEvent(new Event(BRIGHTNESS_EVENT));
+}
+
+/** A percentage for a custom property, or nothing. */
+function percent(value: number | undefined) {
+  return value === undefined ? undefined : `${value}%`;
+}
+
 /**
- * Sets one of the gradient's custom properties on the document's root,
- * where the window's background reads it too, and clears it when the panel
- * leaves, back to the gradient's default.
+ * Sets a custom property on the document's root, where the window's
+ * background reads it too, while `value` is set, and clears it otherwise
+ * and when the panel leaves.
  */
-function useGradientProperty(property: string, percent: number) {
+function useRootProperty(property: string, value: string | undefined) {
   React.useEffect(() => {
+    if (value === undefined) return;
     const root = document.documentElement;
-    root.style.setProperty(property, `${percent}%`);
+    root.style.setProperty(property, value);
     return () => {
       root.style.removeProperty(property);
     };
-  }, [property, percent]);
+  }, [property, value]);
 }
