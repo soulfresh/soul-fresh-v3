@@ -39,6 +39,12 @@ export interface TitleLayout extends TextLayout {
   bottom: number;
 }
 
+/** The homepage's corner navigation: its two words. */
+export interface NavLayout {
+  about: TitleLayout;
+  work: TitleLayout;
+}
+
 /** `glyphs`' outlines, back from their path data. */
 export function parseGlyphs(glyphs: PathGlyph[]): Glyph[] {
   return glyphs.map(({ char, d }) => ({ char, shape: parsePathData(d) }));

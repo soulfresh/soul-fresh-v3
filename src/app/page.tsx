@@ -1,7 +1,7 @@
 import { visibleProjects } from "@/app/projects";
 import { About } from "@/components/about/About";
 import { BackgroundGradient } from "@/components/background-gradient";
-import { layoutTagline } from "@/components/header/calSansLayout";
+import { layoutNav, layoutTagline } from "@/components/header/calSansLayout";
 import { layoutRules, presetSettings } from "@/components/header/headerLayout";
 import {
   DEFAULT_LOGO,
@@ -11,6 +11,7 @@ import {
 } from "@/components/header/LogoChoice";
 import { PRESETS } from "@/components/header/presets";
 import headerStyles from "@/components/header/header.module.scss";
+import { AboutNav } from "@/components/homepage/AboutNav";
 import { HUE_ATTRIBUTE, HUE_OFFSETS, PRESET_ATTRIBUTE } from "@/components/homepage/choices";
 import { HomepageDrawing } from "@/components/homepage/HomepageDrawing";
 import { HomepageHeader } from "@/components/homepage/HomepageHeader";
@@ -18,6 +19,7 @@ import { HomepageProjects } from "@/components/homepage/HomepageProjects";
 import { HueStyles } from "@/components/homepage/HueStyles";
 import { ProjectColors } from "@/components/homepage/ProjectColors";
 import { RandomChoiceScript } from "@/components/homepage/RandomChoices";
+import { ABOUT_ID } from "@/components/homepage/sections";
 import styles from "@/components/homepage/homepage.module.scss";
 import { ProjectList } from "@/components/projects/ProjectList";
 
@@ -44,6 +46,7 @@ export default function Home() {
     // the header's layout and motion, and the hue offset the gradient's
     // colors, the drawings', and `ProjectColors`'.
     <div
+      className={styles.homepage}
       data-logo={DEFAULT_LOGO}
       {...{
         [PRESET_ATTRIBUTE]: "0",
@@ -61,6 +64,7 @@ export default function Home() {
       <style>{layoutRules(presets, PRESET_ATTRIBUTE)}</style>
       <HueStyles count={visibleProjects.length} />
       <LogoSprite />
+      <AboutNav presets={presets} layout={layoutNav()} />
       <HomepageHeader
         presets={presets}
         href="/"
@@ -83,7 +87,7 @@ export default function Home() {
         <HomepageProjects>
           <ProjectList />
         </HomepageProjects>
-        <div className={styles.about}>
+        <div id={ABOUT_ID} className={styles.about}>
           <About color="var(--page-about-color)" />
         </div>
       </HomepageHeader>

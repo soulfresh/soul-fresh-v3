@@ -6,7 +6,12 @@ import { calSans400, layoutText } from "@/fonts";
 
 import { shapePoints, toPathData } from "@/components/motion/stretch";
 
-import type { TaglineLayout, TextLayout, TitleLayout } from "./pathGlyphs";
+import type {
+  NavLayout,
+  TaglineLayout,
+  TextLayout,
+  TitleLayout,
+} from "./pathGlyphs";
 import { EM, WORDS } from "./taglineMotion";
 
 const FONT = calSans400;
@@ -55,4 +60,17 @@ export function layoutTitle(name: string): TitleLayout {
 export function layoutAboutTitle(text: string): TitleLayout {
   const title = layoutTitle(text);
   return { ...title, top: Math.max(title.top, ascent([text])) };
+}
+
+/**
+ * The homepage's corner navigation, for `AboutNav`: "ABOUT" and "WORK" in
+ * capitals, boxed from the cap height to the baseline, as capitals have no
+ * descenders, so the box is just the letters.
+ */
+export function layoutNav(): NavLayout {
+  const caps = (text: string): TitleLayout => ({
+    ...layoutTitle(text),
+    bottom: 0,
+  });
+  return { about: caps("ABOUT"), work: caps("WORK") };
 }

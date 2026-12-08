@@ -1,3 +1,4 @@
+@use 'variables' as *;
 @use '../project/layout';
 
 // The about section, centred below the projects. Positioned, so it paints
@@ -14,6 +15,98 @@
   justify-content: center;
   padding-block: 7vh 25vh;
   overflow-x: clip;
+  // Reached from the about link, it clears the fixed header.
+  scroll-margin-top: calc(var(--corner-margin) + var(--corner-height));
+}
+
+// Around the page. The dev settings panel sits below the about link, in
+// the corner it would otherwise cover.
+.homepage {
+  --panel-top: calc(var(--corner-margin) + var(--corner-height) + 1rem);
+}
+
+// The corner navigation, fixed in the top-right corner, level with the
+// corner logo and as far from its edges, its words, in capitals, a little
+// shorter than the logo and centred on it: `--nav-ratio` of its height,
+// which `AboutNav` sets (`HEIGHT`).
+// Above the hero, as the corner header is, and coloured and blended as the
+// logos are, so it reads the same way over the gradient: white in
+// exclusion on presets that blend them, else the page's ink. Without
+// JavaScript it fades in after a moment, as the logos do, so "About" at
+// rest doesn't flash before the JavaScript takes it above the window to
+// enter; once enhanced the entrance shows it instead.
+.nav {
+  position: fixed;
+  top: var(--corner-margin);
+  right: var(--corner-margin);
+  z-index: 1;
+  --nav-height: calc(var(--corner-height) * var(--nav-ratio));
+  height: var(--corner-height);
+  fill: var(--logo-fill, #111);
+  mix-blend-mode: var(--logo-blend, normal);
+  animation: fade-in 0.5s 1s both;
+
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
+
+  &[data-enhanced] {
+    animation: none;
+  }
+
+  // "Work" is only for the JavaScript to bring in.
+  &:not([data-enhanced]) .navWork {
+    display: none;
+  }
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+// The words sit in the same place, their right edges at the corner. The
+// one that's away waits off screen, drawn there by the JavaScript; with
+// reduced motion nothing stretches, so it's hidden instead.
+.navLink {
+  position: absolute;
+  top: calc((var(--corner-height) - var(--nav-height)) / 2);
+  right: 0;
+  display: block;
+  line-height: 0;
+
+  @media (prefers-reduced-motion: reduce) {
+    &[data-away] {
+      visibility: hidden;
+    }
+  }
+
+  &:focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 0.25rem;
+  }
+}
+
+// Overflow visible, so the letters can reach past the word's box on their
+// way in and out; fixed, the nav adds no scrolling for what's off screen.
+.navWord {
+  display: block;
+  height: var(--nav-height);
+  width: auto;
+  overflow: visible;
+}
+
+.visuallyHidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
 }
 
 // The background drawing follows the scroll only from $inset-breakpoint up

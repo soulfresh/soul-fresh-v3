@@ -1,5 +1,6 @@
 import { visibleProjects } from "@/app/projects";
 
+import { PROJECTS_ID } from "@/components/homepage/sections";
 import { PRESETS } from "@/components/project/presets";
 import { Project } from "@/components/project/Project";
 
@@ -27,7 +28,11 @@ const projectYears = projects.map((p) => ({
  */
 export function ProjectList() {
   return (
-    <section className={styles.projects} aria-labelledby="projects-heading">
+    <section
+      id={PROJECTS_ID}
+      className={styles.projects}
+      aria-labelledby="projects-heading"
+    >
       <ProjectYears projects={projectYears} />
       {/* For screen readers, which otherwise meet the videos with no
           heading. */}
