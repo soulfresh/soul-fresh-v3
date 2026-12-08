@@ -1,3 +1,5 @@
+import type React from "react";
+
 import { visibleProjects } from "@/app/projects";
 import { About } from "@/components/about/About";
 import { BackgroundGradient } from "@/components/background-gradient";
@@ -26,6 +28,7 @@ import { HomepageDrawing } from "@/components/homepage/HomepageDrawing";
 import { HomepageHeader } from "@/components/homepage/HomepageHeader";
 import { HomepageProjects } from "@/components/homepage/HomepageProjects";
 import { HueStyles } from "@/components/homepage/HueStyles";
+import { navWidth } from "@/components/homepage/navLayout";
 import { ProjectColors } from "@/components/homepage/ProjectColors";
 import { RandomChoiceScript } from "@/components/homepage/RandomChoices";
 import { ABOUT_ID } from "@/components/homepage/sections";
@@ -50,6 +53,7 @@ const HomepageSettings = showSettings
 // development, the one the settings panel chooses.
 export default function Home() {
   const presets = PRESETS.map(presetSettings);
+  const nav = layoutNav();
 
   return (
     // The scripts set these attributes before React hydrates this element,
@@ -60,6 +64,8 @@ export default function Home() {
     // attribute the theme (`BrightnessStyles`, `ThemeSwitch`).
     <div
       className={styles.homepage}
+      // How wide the corner nav's words are, for the theme switch beside them.
+      style={{ "--nav-width": navWidth(nav) } as React.CSSProperties}
       data-logo={DEFAULT_LOGO}
       {...{
         [PRESET_ATTRIBUTE]: "0",
@@ -84,7 +90,7 @@ export default function Home() {
       <HueStyles count={visibleProjects.length} />
       <BrightnessStyles />
       <LogoSprite />
-      <AboutNav presets={presets} layout={layoutNav()} />
+      <AboutNav presets={presets} layout={nav} />
       <ThemeSwitch />
       <HomepageHeader
         presets={presets}

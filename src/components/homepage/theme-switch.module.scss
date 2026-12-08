@@ -1,10 +1,13 @@
 @use 'variables' as *;
+@use '../project/layout';
 
-// The theme switch (see `ThemeSwitch`), fixed in the window's bottom-left
-// corner: an iOS-like track holding the three moons, a third each, with a
-// highlight that slides behind the chosen one. Drawn in `--ui-color`,
-// which the theme's rules set (`BrightnessStyles`): white on dark
-// gradients.
+// The theme switch (see `ThemeSwitch`), fixed in the top-right corner
+// beside the corner nav's words, centred on the corner logo's height and
+// clear of the wider word (`--nav-width`, see `navWidth`); on phones,
+// below the words instead. An iOS-like track holding the three moons, a
+// third each, with a highlight that slides behind the chosen one. Drawn
+// in `--ui-color`, which the theme's rules set (`BrightnessStyles`): white
+// on dark gradients.
 .switch {
   --track-width: 5.25rem;
   --track-height: 1.75rem;
@@ -15,9 +18,17 @@
   --step: calc((var(--track-width) - 2 * var(--knob-inset)) / 3);
 
   position: fixed;
-  bottom: 1.25rem;
-  left: 1.25rem;
+  top: calc(var(--corner-margin) + var(--corner-height) + 0.75rem);
+  right: var(--corner-margin);
   z-index: 1;
+
+  @media (min-width: layout.$inset-breakpoint) {
+    top: calc(
+      var(--corner-margin) + (var(--corner-height) - var(--track-height)) / 2
+    );
+    right: calc(var(--corner-margin) + var(--nav-width) + 2rem);
+  }
+
   margin: 0;
   padding: 0;
   border: 0;

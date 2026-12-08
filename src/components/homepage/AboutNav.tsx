@@ -12,6 +12,7 @@ import {
 import { useTimeline } from "@/components/header/useTimeline";
 import { useEnhanced } from "@/components/panel/NoJsToggle";
 import { PRESET_ATTRIBUTE } from "./choices";
+import { NAV_HEIGHT } from "./navLayout";
 import { NAV_MOTION, useNavStore, type NavSettings } from "./navSettings";
 import { ABOUT_ID, PROJECTS_ID } from "./sections";
 import { usePageChoice } from "./usePageChoice";
@@ -20,11 +21,8 @@ import styles from "./homepage.module.scss";
 
 // Layout units per em, as `layoutNav` lays the words out.
 const EM = 100;
-// The words' height as a fraction of the corner logo's. The nav passes it
-// to the stylesheet as `--nav-ratio`, which draws the words at it; here it
-// works out how far they travel. (Turbopack drops a Sass module's
-// `:export` block, so it can't come from the stylesheet.)
-const HEIGHT = 0.5;
+// The words' height as a fraction of the corner logo's (see `navLayout`).
+const HEIGHT = NAV_HEIGHT;
 // Seconds after the page loads before "About" enters, matching the CSS
 // fade's delay (`.nav` in homepage.module.scss).
 const ENTRANCE_DELAY = 1;
