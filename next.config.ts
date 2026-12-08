@@ -11,6 +11,8 @@ const nextConfig: NextConfig = {
   // The dev server only serves its scripts and HMR to localhost, so pages
   // opened from a phone on the local network never hydrate without this.
   allowedDevOrigins: ["192.168.*.*"],
+  // Out of the way of the homepage's theme switch, in the bottom-left.
+  devIndicators: { position: "bottom-right" },
   sassOptions: {
     loadPaths: ["./src/style"],
   },

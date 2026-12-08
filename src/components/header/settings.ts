@@ -62,6 +62,9 @@ export interface BrightnessPreset {
 /** The years' opacity without a brightness preset's. */
 export const DEFAULT_YEARS_OPACITY = 0.1;
 
+/** A brightness preset's settings, without its name. */
+export type Colouring = Omit<BrightnessPreset, "name">;
+
 /** The colours the projects' years can be drawn in. */
 export type YearsColor = "black" | "white";
 

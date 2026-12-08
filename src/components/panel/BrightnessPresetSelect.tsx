@@ -3,19 +3,27 @@
 import React from "react";
 
 import {
-  BRIGHTNESS_PROPERTY,
   GRADIENT_BRIGHTNESS,
   GRADIENT_SATURATION,
-  SATURATION_PROPERTY,
 } from "@/components/background-gradient";
-import { BRIGHTNESS_PRESETS } from "@/components/header/brightness";
-import type { BrightnessPreset } from "@/components/header/settings";
+import {
+  BRIGHTNESS_PRESETS,
+  brightnessVars,
+} from "@/components/header/brightness";
+import type { Colouring } from "@/components/header/settings";
 
 import styles from "./panel.module.scss";
 import { setUrlParam, useUrlParam } from "./urlParam";
 
-/** A brightness preset's settings, without its name. */
-export type Colouring = Omit<BrightnessPreset, "name">;
+export type { Colouring };
+
+/**
+ * The query parameter naming the brightness preset, kept across reloads,
+ * here and by the prototypes' `PresetControls` for the same presets.
+ */
+export const BRIGHTNESS_PARAM = "brightness";
+/** Its value for no preset. */
+const NONE = "none";
 
 /**
  * The colouring a brightness preset keeps, or the gradient's defaults
@@ -31,30 +39,25 @@ export function pickColouring(preset: Colouring | undefined): Colouring {
 }
 
 /**
- * Applies a colouring to the page as custom properties on the document's
- * root, where the window's background reads them too, and clears them
- * when it's unset or the panel leaves: the gradient's saturation and
- * brightness, the tagline's blend, drawn white so the blend shows as the
- * header prototype tries them, and the years' colour, blend and opacity
- * (see `ProjectYears`).
+ * Applies a colouring to the page as `brightnessVars` on the document's
+ * root, inline, so over a page's own rules for them, and clears them when
+ * it's unset or the panel leaves.
  */
 export function useColouring(colouring: Colouring | undefined) {
-  useRootProperty(SATURATION_PROPERTY, percent(colouring?.saturation));
-  useRootProperty(BRIGHTNESS_PROPERTY, percent(colouring?.brightness));
-  useRootProperty("--tagline-blend", colouring?.taglineBlend);
-  useRootProperty("--tagline-fill", colouring?.taglineBlend && "#fff");
-  useRootProperty("--years-color", colouring?.yearsColor);
-  useRootProperty("--years-blend", colouring?.yearsBlend);
-  useRootProperty("--years-opacity", colouring?.yearsOpacity?.toString());
+  // Compared by value, so a colouring built each render doesn't reapply.
+  const vars = colouring && JSON.stringify(brightnessVars(colouring));
+  React.useEffect(() => {
+    if (!vars) return;
+    const root = document.documentElement;
+    const entries = Object.entries(JSON.parse(vars) as Record<string, string>);
+    for (const [property, value] of entries) {
+      root.style.setProperty(property, value);
+    }
+    return () => {
+      for (const [property] of entries) root.style.removeProperty(property);
+    };
+  }, [vars]);
 }
-
-/**
- * The query parameter naming the brightness preset, kept across reloads,
- * here and by the prototypes' `PresetControls` for the same presets.
- */
-export const BRIGHTNESS_PARAM = "brightness";
-/** Its value for no preset. */
-const NONE = "none";
 
 /**
  * A picker for one of the brightness presets saved from the header
@@ -84,24 +87,4 @@ export function BrightnessPresetSelect() {
       </select>
     </label>
   );
-}
-
-/** A percentage for a custom property, or nothing. */
-function percent(value: number | undefined) {
-  return value === undefined ? undefined : `${value}%`;
-}
-
-/**
- * Sets a custom property on the document's root while `value` is set, and
- * clears it otherwise and when the panel leaves.
- */
-function useRootProperty(property: string, value: string | undefined) {
-  React.useEffect(() => {
-    if (value === undefined) return;
-    const root = document.documentElement;
-    root.style.setProperty(property, value);
-    return () => {
-      root.style.removeProperty(property);
-    };
-  }, [property, value]);
 }
