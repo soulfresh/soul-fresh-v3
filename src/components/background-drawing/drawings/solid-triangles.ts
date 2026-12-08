@@ -2,7 +2,7 @@ import type { DrawingDefinition } from "./types";
 
 export const solidTriangles: DrawingDefinition = {
   name: "solid-triangles",
-  opacity: 0.03,
+  opacity: 0.1,
   draw(ctx, width, height, percent) {
     ctx.clearRect(0, 0, width, height);
     ctx.save();

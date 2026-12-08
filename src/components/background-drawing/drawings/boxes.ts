@@ -2,7 +2,7 @@ import type { DrawingDefinition } from "./types";
 
 export const boxes: DrawingDefinition = {
   name: "rotating-boxes",
-  opacity: 0.2,
+  opacity: 0.04,
   draw(ctx, width, height, percent, hueOffset) {
     ctx.clearRect(0, 0, width, height);
     ctx.save();

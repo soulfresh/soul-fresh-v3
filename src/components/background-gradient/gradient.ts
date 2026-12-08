@@ -14,6 +14,13 @@ export const SATURATION_PROPERTY = "--gradient-saturation";
 export const BRIGHTNESS_PROPERTY = "--gradient-brightness";
 
 /**
+ * An attribute on the document's root that hides the `BackgroundGradient`
+ * and the `PageBackground`, leaving white, to see the drawings on their
+ * own. A settings panel's `GradientToggle` sets it, in development.
+ */
+export const GRADIENT_OFF_ATTRIBUTE = "data-gradient-off";
+
+/**
  * A top-to-bottom gradient with `count` hues spread evenly around the color
  * wheel, ending on the first color so it loops back to where it started.
  * `hueOffset` turns every hue that many degrees.

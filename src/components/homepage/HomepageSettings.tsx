@@ -3,6 +3,7 @@
 import { PRESETS as PROJECTS_PRESETS } from "@/components/projects/presets";
 import { BrightnessPresetSelect } from "@/components/panel/BrightnessPresetSelect";
 import { EasingSelect } from "@/components/panel/EasingSelect";
+import { GradientToggle } from "@/components/panel/GradientToggle";
 import { NoJsToggle, useEnhanced } from "@/components/panel/NoJsToggle";
 import { Panel } from "@/components/panel/Panel";
 import { PanelSection } from "@/components/panel/PanelSection";
@@ -21,8 +22,9 @@ import {
 /**
  * The homepage's settings panel, rendered only in development: No JS, the
  * projects preset, which reloads the page to show it, the brightness
- * preset (`BrightnessPresetSelect`), and how the corner navigation's
- * words move, starting from `NAV_MOTION`.
+ * preset (`BrightnessPresetSelect`), whether the gradient shows
+ * (`GradientToggle`), and how the corner navigation's words move, starting
+ * from `NAV_MOTION`.
  */
 export function HomepageSettings() {
   const { jsOff } = useEnhanced();
@@ -52,6 +54,7 @@ export function HomepageSettings() {
         </select>
       </label>
       <BrightnessPresetSelect />
+      <GradientToggle />
       <PanelSection title="Nav motion">
         <button type="button" onClick={replayNav}>
           Replay

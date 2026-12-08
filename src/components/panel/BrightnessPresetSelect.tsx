@@ -12,6 +12,7 @@ import { BRIGHTNESS_PRESETS } from "@/components/header/brightness";
 import type { BrightnessPreset } from "@/components/header/settings";
 
 import styles from "./panel.module.scss";
+import { setUrlParam, useUrlParam } from "./urlParam";
 
 /** A brightness preset's settings, without its name. */
 export type Colouring = Omit<BrightnessPreset, "name">;
@@ -54,8 +55,6 @@ export function useColouring(colouring: Colouring | undefined) {
 export const BRIGHTNESS_PARAM = "brightness";
 /** Its value for no preset. */
 const NONE = "none";
-/** Fired on the window after `setBrightnessParam` rewrites the URL. */
-const BRIGHTNESS_EVENT = "brightnesspreset";
 
 /**
  * A picker for one of the brightness presets saved from the header
@@ -66,7 +65,7 @@ const BRIGHTNESS_EVENT = "brightnesspreset";
  */
 export function BrightnessPresetSelect() {
   const brightness =
-    useBrightnessParam() ?? BRIGHTNESS_PRESETS[0]?.name ?? NONE;
+    useUrlParam(BRIGHTNESS_PARAM) ?? BRIGHTNESS_PRESETS[0]?.name ?? NONE;
   useColouring(BRIGHTNESS_PRESETS.find((p) => p.name === brightness));
 
   return (
@@ -74,7 +73,7 @@ export function BrightnessPresetSelect() {
       Brightness preset
       <select
         value={brightness}
-        onChange={(e) => setBrightnessParam(e.target.value)}
+        onChange={(e) => setUrlParam(BRIGHTNESS_PARAM, e.target.value)}
       >
         <option value={NONE}>None</option>
         {BRIGHTNESS_PRESETS.map((p) => (
@@ -85,32 +84,6 @@ export function BrightnessPresetSelect() {
       </select>
     </label>
   );
-}
-
-const subscribeBrightness = (listener: () => void) => {
-  window.addEventListener("popstate", listener);
-  window.addEventListener(BRIGHTNESS_EVENT, listener);
-  return () => {
-    window.removeEventListener("popstate", listener);
-    window.removeEventListener(BRIGHTNESS_EVENT, listener);
-  };
-};
-
-/** The URL's brightness preset name, or null without one. */
-function useBrightnessParam() {
-  return React.useSyncExternalStore(
-    subscribeBrightness,
-    () => new URLSearchParams(window.location.search).get(BRIGHTNESS_PARAM),
-    () => null,
-  );
-}
-
-/** Put the brightness preset `name` in the URL, without reloading. */
-function setBrightnessParam(name: string) {
-  const url = new URL(window.location.href);
-  url.searchParams.set(BRIGHTNESS_PARAM, name);
-  window.history.replaceState(window.history.state, "", url);
-  window.dispatchEvent(new Event(BRIGHTNESS_EVENT));
 }
 
 /** A percentage for a custom property, or nothing. */
