@@ -8,12 +8,15 @@
     "saturation": 92,
     "brightness": 8,
     "taglineBlend": "difference",
-    "name": "Dark"
+    "name": "Dark",
+    "yearsColor": "white",
+    "yearsBlend": "screen"
   },
   {
     "saturation": 92,
     "brightness": 94,
     "taglineBlend": "difference",
-    "name": "Light"
+    "name": "Light",
+    "yearsBlend": "normal"
   }
 ]

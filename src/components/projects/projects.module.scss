@@ -87,7 +87,8 @@
 // through to the drawings. Its blend mode, and the years' font, opacity,
 // out and focused scale, easing and duration, are set inline: the blend
 // on this layer rather than the list, since being fixed makes it a
-// stacking context the list could only blend within. `--years: on` tells
+// stacking context the list could only blend within. A brightness
+// preset's `--years-blend` on the root replaces the blend. `--years: on` tells
 // the script the layer shows, so it watches the scroll only then.
 .years {
   display: none;
@@ -111,7 +112,9 @@
     // The size that fits them all, scaled by the panel's out scale.
     font-size: calc(5svh * var(--years-out-scale, 1));
     line-height: 1.2;
-    color: black;
+    // White on dark gradients, from the brightness preset (see
+    // `BrightnessPreset`); black otherwise.
+    color: var(--years-color, black);
     opacity: calc(
       var(--years-opacity, 0.1) * var(--years-in) * var(--years-out)
     );

@@ -1,3 +1,5 @@
+import type { YearsBlend } from "@/components/project/ProjectSettings";
+
 import type { PhaseSettings } from "./PhaseControls";
 import type { TaglineSettings } from "./taglineMotion";
 
@@ -46,7 +48,17 @@ export interface BrightnessPreset {
    * on, which also wins over this.
    */
   taglineBlend?: TaglineBlend;
+  /**
+   * The projects' years' colour: white on dark gradients, so their blend
+   * can lighten rather than darken. Unset, black.
+   */
+  yearsColor?: YearsColor;
+  /** The years' blend, over the projects preset's. */
+  yearsBlend?: YearsBlend;
 }
+
+/** The colours the projects' years can be drawn in. */
+export type YearsColor = "black" | "white";
 
 /** The blend modes the header prototype offers the tagline. */
 export const TAGLINE_BLENDS = [

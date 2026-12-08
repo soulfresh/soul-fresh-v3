@@ -3,6 +3,14 @@
 import React from "react";
 
 import { TaglineMotionControls } from "@/components/header/Tagline";
+import { BRIGHTNESS_PRESETS } from "@/components/header/brightness";
+import type { YearsColor } from "@/components/header/settings";
+import {
+  BRIGHTNESS_PARAM,
+  pickColouring,
+  useColouring,
+  type Colouring,
+} from "@/components/panel/BrightnessPresetSelect";
 import { EasingSelect } from "@/components/panel/EasingSelect";
 import { NoJsToggle, useEnhanced } from "@/components/panel/NoJsToggle";
 import { Panel } from "@/components/panel/Panel";
@@ -31,16 +39,23 @@ import { PresetControls } from "../../PresetControls";
  * until changed
  * in the settings panel this renders, which also has No JS to show the
  * page as it is without JavaScript. One per page, around its projects.
- * With `years`, the panel also sets how the projects' years look and move.
+ * With `years`, the panel also sets how the projects' years look and move,
+ * and with `brightness` too, for a page with the `BackgroundGradient`,
+ * loads and saves the brightness presets (`useColouring`), with the
+ * years' colour and blend they keep, keeping the choice in the URL. The
+ * years' blend is then the brightness preset's, over the projects
+ * preset's, which the panel no longer edits.
  * With `presets`, the dev-only route that stores them, the panel saves and
  * loads presets of all its settings, and loads the first on mount.
  */
 export function ProjectSettings({
   years: showYears,
+  brightness,
   presets,
   children,
 }: {
   years?: boolean;
+  brightness?: boolean;
   presets?: string;
   children: React.ReactNode;
 }) {
@@ -56,6 +71,11 @@ export function ProjectSettings({
   const [titleBlend, setTitleBlend] = React.useState(true);
   const [years, setYears] = React.useState(DEFAULT_YEARS);
   const { jsOff } = useEnhanced();
+  // The brightness preset's settings, the first's until one loads.
+  const [colouring, setColouring] = React.useState<Colouring>(() =>
+    pickColouring(BRIGHTNESS_PRESETS[0]),
+  );
+  useColouring(brightness ? colouring : undefined);
   const updateSpring = (changes: Partial<SpringSettings>) =>
     setSpring({ ...spring, ...changes });
   const updateYears = (changes: Partial<YearsSettings>) =>
@@ -133,6 +153,55 @@ export function ProjectSettings({
         </PanelSection>
         {showYears && (
           <PanelSection title="Years" defaultOpen>
+            {brightness && (
+              <>
+                <PresetControls
+                  endpoint="/experiments/header/brightness"
+                  label="Brightness preset"
+                  param={BRIGHTNESS_PARAM}
+                  settings={colouring}
+                  onLoad={(preset) => setColouring(pickColouring(preset))}
+                />
+                <label className={panelStyles.checkbox}>
+                  <input
+                    type="checkbox"
+                    checked={colouring.yearsColor === "white"}
+                    onChange={(e) =>
+                      setColouring((c) => ({
+                        ...c,
+                        yearsColor: (e.target.checked
+                          ? "white"
+                          : "black") satisfies YearsColor,
+                      }))
+                    }
+                  />
+                  White years
+                </label>
+                <label className={panelStyles.field}>
+                  Blend
+                  <select
+                    value={colouring.yearsBlend ?? ""}
+                    onChange={(e) =>
+                      setColouring((c) => ({
+                        ...c,
+                        yearsBlend: (e.target.value || undefined) as
+                          | YearsBlend
+                          | undefined,
+                      }))
+                    }
+                  >
+                    <option value="">
+                      Projects preset&apos;s ({years.blend})
+                    </option>
+                    {YEARS_BLENDS.map((blend) => (
+                      <option key={blend} value={blend}>
+                        {blend}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+              </>
+            )}
             <FavoriteFontSelect
               value={years.font}
               onChange={(font) => updateYears({ font })}
@@ -187,21 +256,23 @@ export function ProjectSettings({
               step={0.05}
               onChange={(duration) => updateYears({ duration })}
             />
-            <label className={panelStyles.field}>
-              Blend
-              <select
-                value={years.blend}
-                onChange={(e) =>
-                  updateYears({ blend: e.target.value as YearsBlend })
-                }
-              >
-                {YEARS_BLENDS.map((blend) => (
-                  <option key={blend} value={blend}>
-                    {blend}
-                  </option>
-                ))}
-              </select>
-            </label>
+            {!brightness && (
+              <label className={panelStyles.field}>
+                Blend
+                <select
+                  value={years.blend}
+                  onChange={(e) =>
+                    updateYears({ blend: e.target.value as YearsBlend })
+                  }
+                >
+                  {YEARS_BLENDS.map((blend) => (
+                    <option key={blend} value={blend}>
+                      {blend}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            )}
           </PanelSection>
         )}
       </Panel>

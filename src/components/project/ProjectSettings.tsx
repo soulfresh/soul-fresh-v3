@@ -17,6 +17,11 @@ export const YEARS_BLENDS = [
   "multiply",
   "darken",
   "color-burn",
+  // Lightening twins of the three above, for white years on dark
+  // gradients (see `BrightnessPreset`).
+  "screen",
+  "lighten",
+  "color-dodge",
   "luminosity",
 ] as const;
 

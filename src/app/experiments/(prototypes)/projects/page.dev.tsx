@@ -22,7 +22,11 @@ export default function ProjectsExperiment() {
     <div className={styles.page}>
       <BackgroundGradient count={visibleProjects.length} />
       <FullWindowDrawing />
-      <ProjectSettings years presets="/experiments/projects/presets">
+      <ProjectSettings
+        years
+        brightness
+        presets="/experiments/projects/presets"
+      >
         <main>
           <ProjectList />
         </main>

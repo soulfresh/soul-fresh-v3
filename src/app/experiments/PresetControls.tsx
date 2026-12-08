@@ -13,28 +13,45 @@ interface Props<T extends object> {
   onLoad: (settings: T) => void;
   /** Names the select, for panels with more than one kind of preset. */
   label?: string;
+  /**
+   * A query parameter to keep the chosen preset's name in, without
+   * reloading, so a reload loads it again rather than the first.
+   */
+  param?: string;
 }
 
 /**
  * Pick a saved preset to load it, or save the current settings under a name
  * you're prompted for. Saving under an existing name replaces that preset.
- * The first preset loads on mount.
+ * The first preset loads on mount, or with `param`, the one the URL names.
  */
 export function PresetControls<T extends object>({
   endpoint,
   settings,
   onLoad,
   label = "Preset",
+  param,
 }: Props<T>) {
   type Preset = T & { name: string };
   // The preset last loaded or saved, offered as the name for the next save.
   const [selected, setSelected] = React.useState("");
-  // Start from the first preset, if there is one.
+  const select = (name: string) => {
+    setSelected(name);
+    if (!param) return;
+    const url = new URL(window.location.href);
+    url.searchParams.set(param, name);
+    window.history.replaceState(window.history.state, "", url);
+  };
+  // Start from the URL's preset, or the first, if there is one.
   const { presets, loaded, error, save, retry } = usePresets<Preset>(
     endpoint,
-    ([first]) => {
+    (stored) => {
+      const named = param
+        ? new URLSearchParams(window.location.search).get(param)
+        : null;
+      const first = stored.find((p) => p.name === named) ?? stored[0];
       if (!first) return;
-      setSelected(first.name);
+      select(first.name);
       onLoad(first);
     },
   );
@@ -42,7 +59,7 @@ export function PresetControls<T extends object>({
   const load = (name: string) => {
     const preset = presets.find((p) => p.name === name);
     if (!preset) return;
-    setSelected(name);
+    select(name);
     onLoad(preset);
   };
 
@@ -57,7 +74,7 @@ export function PresetControls<T extends object>({
       return;
     }
     save({ ...settings, name });
-    setSelected(name);
+    select(name);
   };
 
   return (

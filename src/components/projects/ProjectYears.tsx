@@ -185,7 +185,8 @@ export function ProjectYears({
       className={styles.years}
       style={
         {
-          mixBlendMode: blend,
+          // A brightness preset's blend, set on the root, wins.
+          mixBlendMode: `var(--years-blend, ${blend})` as string,
           "--years-opacity": opacity,
           "--years-out-scale": outScale,
           "--years-scale": scale,

@@ -6,13 +6,15 @@ import { visibleProjects } from "@/app/projects";
 import {
   BRIGHTNESS_PROPERTY,
   BackgroundGradient,
-  GRADIENT_BRIGHTNESS,
-  GRADIENT_SATURATION,
   SATURATION_PROPERTY,
 } from "@/components/background-gradient";
 
 import { FullWindowDrawing } from "@/components/panel/FullWindowDrawing";
 import { NoJsToggle, useEnhanced } from "@/components/panel/NoJsToggle";
+import {
+  pickColouring,
+  type Colouring,
+} from "@/components/panel/BrightnessPresetSelect";
 import { Panel } from "@/components/panel/Panel";
 import { PanelSection } from "@/components/panel/PanelSection";
 import panelStyles from "@/components/panel/panel.module.scss";
@@ -28,7 +30,6 @@ import { HUES } from "@/components/header/hues";
 import { PRESETS } from "@/components/header/presets";
 import {
   TAGLINE_BLENDS,
-  type BrightnessPreset,
   type HeaderSettings,
   type TaglineBlend,
 } from "@/components/header/settings";
@@ -367,20 +368,4 @@ export function HeaderPrototype({
       </Panel>
     </div>
   );
-}
-
-/** A brightness preset's settings, without its name. */
-type Colouring = Omit<BrightnessPreset, "name">;
-
-/**
- * The colouring a brightness preset keeps, or the gradient's defaults
- * without one; a preset saved before the tagline's blend was kept leaves
- * it unset.
- */
-function pickColouring(preset: Colouring | undefined): Colouring {
-  return {
-    saturation: preset?.saturation ?? GRADIENT_SATURATION,
-    brightness: preset?.brightness ?? GRADIENT_BRIGHTNESS,
-    ...(preset?.taglineBlend && { taglineBlend: preset.taglineBlend }),
-  };
 }
