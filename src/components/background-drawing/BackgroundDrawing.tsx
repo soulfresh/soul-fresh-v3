@@ -2,7 +2,11 @@
 
 import React from "react";
 
-import { drawings, type DrawingName } from "./drawings";
+import {
+  drawingOpacityProperty,
+  drawings,
+  type DrawingName,
+} from "./drawings";
 import styles from "./background-drawing.module.scss";
 
 /**
@@ -21,7 +25,8 @@ export interface BackgroundDrawingProps {
   className?: string;
   /**
    * Inline styles for the canvas. Set `opacity` or `--drawing-opacity`
-   * here to override the drawing's default opacity.
+   * here to override the drawing's opacity: its own, unless an ancestor
+   * sets its `drawingOpacityProperty`.
    */
   style?: React.CSSProperties;
   onClick?: React.MouseEventHandler<HTMLCanvasElement>;
@@ -78,7 +83,7 @@ export function BackgroundDrawing({
       className={className ? `${styles.canvas} ${className}` : styles.canvas}
       style={
         {
-          "--drawing-opacity": drawings[drawing].opacity,
+          "--drawing-opacity": `var(${drawingOpacityProperty(drawing)}, ${drawings[drawing].opacity})`,
           ...style,
         } as React.CSSProperties
       }

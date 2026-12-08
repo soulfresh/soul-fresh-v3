@@ -1,4 +1,9 @@
 import {
+  drawingNames,
+  drawingOpacityProperty,
+  drawings,
+} from "@/components/background-drawing/drawings";
+import {
   BRIGHTNESS_PROPERTY,
   GRADIENT_BRIGHTNESS,
   GRADIENT_SATURATION,
@@ -24,6 +29,11 @@ const TRANSITIONED = [
   { property: "--years-color", syntax: "<color>", initial: "black" },
   { property: "--years-opacity", syntax: "<number>", initial: String(DEFAULT_YEARS_OPACITY) },
   { property: "--ui-color", syntax: "<color>", initial: "#111" },
+  ...drawingNames.map((name) => ({
+    property: drawingOpacityProperty(name),
+    syntax: "<number>",
+    initial: String(drawings[name].opacity),
+  })),
 ];
 
 /**

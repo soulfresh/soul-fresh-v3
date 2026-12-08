@@ -1,3 +1,4 @@
+import type { DrawingName } from "@/components/background-drawing/drawings";
 import type { YearsBlend } from "@/components/project/ProjectSettings";
 
 import type { PhaseSettings } from "./PhaseControls";
@@ -57,6 +58,11 @@ export interface BrightnessPreset {
   yearsBlend?: YearsBlend;
   /** How opaque the years are, 0 to 1. Unset, `DEFAULT_YEARS_OPACITY`. */
   yearsOpacity?: number;
+  /**
+   * The background drawings' opacities, 0 to 1, by drawing, for those
+   * that need another than their own on this colouring.
+   */
+  drawingOpacity?: Partial<Record<DrawingName, number>>;
 }
 
 /** The years' opacity without a brightness preset's. */

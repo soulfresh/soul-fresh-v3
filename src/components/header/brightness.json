@@ -11,7 +11,11 @@
     "name": "Dark",
     "yearsColor": "white",
     "yearsBlend": "screen",
-    "yearsOpacity": 0.1
+    "yearsOpacity": 0.1,
+    "drawingOpacity": {
+      "rotating-boxes": 0.07,
+      "solid-triangles": 0.05
+    }
   },
   {
     "saturation": 92,
@@ -19,6 +23,10 @@
     "taglineBlend": "difference",
     "name": "Light",
     "yearsBlend": "overlay",
-    "yearsOpacity": 0.75
+    "yearsOpacity": 0.75,
+    "drawingOpacity": {
+      "solid-triangles": 0.07,
+      "rotating-boxes": 0.07
+    }
   }
 ]

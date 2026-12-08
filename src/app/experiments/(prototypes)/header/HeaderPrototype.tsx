@@ -4,10 +4,11 @@ import React from "react";
 
 import { visibleProjects } from "@/app/projects";
 import {
-  BRIGHTNESS_PROPERTY,
-  BackgroundGradient,
-  SATURATION_PROPERTY,
-} from "@/components/background-gradient";
+  drawingNames,
+  drawings,
+  type DrawingName,
+} from "@/components/background-drawing";
+import { BackgroundGradient } from "@/components/background-gradient";
 
 import { FullWindowDrawing } from "@/components/panel/FullWindowDrawing";
 import { NoJsToggle, useEnhanced } from "@/components/panel/NoJsToggle";
@@ -25,7 +26,10 @@ import { Header, useHeaderTimelines } from "@/components/header/Header";
 import { hueOffset, presetSettings } from "@/components/header/headerLayout";
 import type { TaglineLayout } from "@/components/header/pathGlyphs";
 import { PhaseControls } from "@/components/header/PhaseControls";
-import { BRIGHTNESS_PRESETS } from "@/components/header/brightness";
+import {
+  BRIGHTNESS_PRESETS,
+  brightnessVars,
+} from "@/components/header/brightness";
 import { HUES } from "@/components/header/hues";
 import { PRESETS } from "@/components/header/presets";
 import {
@@ -108,22 +112,20 @@ export function HeaderPrototype({
   const [startHue, setStartHue] = React.useState(HUES[0]?.startHue ?? 90);
   // The drawings turn with the background gradient's first hue.
   const hues = hueOffset(startHue);
-  // Presets of their own too, for the homepage's dark mode, with a blend
-  // for the tagline to try against them. Applied as the gradient's custom
-  // properties on the element around it, and the tagline's blend, drawn
-  // white rather than its near-black so the blend shows; the header's
-  // own, inline, win over both while its difference blend is on.
+  // Presets of their own too, for the homepage's themes, with a blend for
+  // the tagline and opacities for the drawings to try against them.
+  // Applied as the colouring's custom properties on the element around it
+  // (`brightnessVars`); the header's own, inline, win over the tagline's
+  // while its difference blend is on.
   const [colouring, setColouring] = React.useState<Colouring>(() =>
     pickColouring(BRIGHTNESS_PRESETS[0]),
   );
-  const colouringStyle = {
-    [SATURATION_PROPERTY]: `${colouring.saturation}%`,
-    [BRIGHTNESS_PROPERTY]: `${colouring.brightness}%`,
-    ...(colouring.taglineBlend && {
-      "--tagline-blend": colouring.taglineBlend,
-      "--tagline-fill": "#fff",
-    }),
-  } as React.CSSProperties;
+  const colouringStyle = brightnessVars(colouring) as React.CSSProperties;
+  const setDrawingOpacity = (name: DrawingName, opacity: number) =>
+    setColouring((c) => ({
+      ...c,
+      drawingOpacity: { ...c.drawingOpacity, [name]: opacity },
+    }));
   // How many times the background has been switched. The drawing shuffles
   // its own order, so this counts through that.
   const [drawing, setDrawing] = React.useState(0);
@@ -361,6 +363,18 @@ export function HeaderPrototype({
               ))}
             </select>
           </label>
+          {drawingNames.map((name) => (
+            <Range
+              key={name}
+              label={`${name} opacity`}
+              unit="fraction"
+              value={colouring.drawingOpacity?.[name] ?? drawings[name].opacity}
+              min={0}
+              max={1}
+              step={0.01}
+              onChange={(opacity) => setDrawingOpacity(name, opacity)}
+            />
+          ))}
         </PanelSection>
         <button type="button" onClick={() => setDrawing((d) => d + 1)}>
           Switch background
