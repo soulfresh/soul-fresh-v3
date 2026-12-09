@@ -135,8 +135,7 @@ $max-video-height: 80svh;
 }
 
 // The details as the current homepage shows them (see
-// `components/projects/project.scss`). Clickable even where
-// the page lets clicks through to the drawings behind it.
+// `components/projects/project.scss`).
 //
 // Fades in and out as one, by where the details sit in the page, by
 // `--details-lift`, which `DetailsFade` sets on the project (see
@@ -145,7 +144,6 @@ $max-video-height: 80svh;
 // half shown (`data-details-faded`), so it doesn't block the logo behind it.
 .projectDetails {
   max-width: 450px;
-  pointer-events: auto;
   font-family: $f-body;
   font-size: $f-m;
   letter-spacing: 0.03em;
