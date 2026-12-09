@@ -4,9 +4,9 @@ const startDegrees = 90;
  * The gradient's saturation and brightness (HSL lightness), as percentages,
  * and the custom properties that override them. Every color the gradient
  * emits reads the properties with these defaults, so setting them on the
- * page (the homepage's panel does, in development) recolors the gradient,
- * the window's background behind it and its scroll keyframes without
- * regenerating any CSS. `rainbowColorAt` uses the defaults only.
+ * document's root (the homepage's panel does, in development) recolors the
+ * gradient, the window's background behind it and its scroll keyframes
+ * without regenerating any CSS. `rainbowColorAt` uses the defaults only.
  */
 export const GRADIENT_SATURATION = 50;
 export const GRADIENT_BRIGHTNESS = 50;
@@ -14,9 +14,9 @@ export const SATURATION_PROPERTY = "--gradient-saturation";
 export const BRIGHTNESS_PROPERTY = "--gradient-brightness";
 
 /**
- * An attribute on the document's root that hides the `BackgroundGradient`
- * and the `PageBackground`, leaving white, to see the drawings on their
- * own. A settings panel's `GradientToggle` sets it, in development.
+ * An attribute on the document's root that hides the `BackgroundGradient`,
+ * leaving white, to see the drawings on their own. A settings panel's
+ * `GradientToggle` sets it, in development.
  */
 export const GRADIENT_OFF_ATTRIBUTE = "data-gradient-off";
 

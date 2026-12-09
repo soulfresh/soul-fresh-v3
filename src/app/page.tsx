@@ -2,7 +2,6 @@ import type React from "react";
 
 import { visibleProjects } from "@/app/projects";
 import { About } from "@/components/about/About";
-import { BackgroundGradient } from "@/components/background-gradient";
 import { layoutNav, layoutTagline } from "@/components/header/calSansLayout";
 import { layoutRules, presetSettings } from "@/components/header/headerLayout";
 import {
@@ -106,10 +105,6 @@ export default function Home() {
         taglineLayout={layoutTagline()}
         background={
           <>
-            <BackgroundGradient
-              count={visibleProjects.length}
-              style={{ background: "var(--page-gradient)" }}
-            />
             <HomepageDrawing />
             <ProjectColors count={visibleProjects.length} />
           </>
