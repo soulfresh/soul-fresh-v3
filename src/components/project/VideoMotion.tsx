@@ -44,7 +44,8 @@ import type { RevealSettings } from "@/components/reveal/settings";
  * The custom properties go on the element with the id `scopeId`, if
  * given, so others there, such as a title over the video, can follow the
  * video's scale too. `--video-lift` is how far it has grown, eased, 0 to 1,
- * for anything that fades with it.
+ * for anything that fades with it, and `--video-reveal` the same before
+ * the settings' easing, for anything that eases it its own way.
  *
  * The server renders the video at rest: full size and unclipped, with its
  * shadow as the light casts it when the video is centred in the window. This only sets the custom properties the video's
@@ -117,6 +118,7 @@ export function VideoMotion({
       );
       const vars = {
         "--video-lift": `${look.lift}`,
+        "--video-reveal": `${1 - progress}`,
         "--video-scale": `${look.scale}`,
         "--video-clip": toClipPolygon(shape.shape, width, height),
         "--video-cover": `${shape.coverScale}`,
@@ -156,6 +158,7 @@ export function VideoMotion({
 
 const MOTION_VARS = [
   "--video-lift",
+  "--video-reveal",
   "--video-scale",
   "--video-clip",
   "--video-cover",

@@ -88,6 +88,93 @@ $max-video-height: 80svh;
   }
 }
 
+// The row under the video holding the mute button, as wide as the video so
+// the button sits at its right edge. Positioned and lifted like the
+// details, so it paints over the video's shadow and the page's header.
+// Flies out to its place from the video's centre as the video reveals,
+// fading in on the way, so the button doesn't float on its own once the
+// video has shrunk away. Both follow an expo-out easing of
+// `--video-reveal`, which `VideoMotion` sets on the project (0 shrunk
+// away, 1 fully revealed): 1 - 2^(-10t), scaled to end exactly at 1, as
+// `easeOutExpo` is. The same curve for both, rather than the fade on the
+// preset's gentler `--video-lift`, as that would hide most of the flight.
+// It sets out `--audio-travel` of the way from its place to the video's
+// centre, which it finds from the row's width (a container, so `cqw`) and
+// the video's aspect. In place and opaque without the property, so at
+// rest.
+.audio {
+  --audio-travel: 1;
+  --enter: calc(
+    (1 - pow(2, -10 * var(--video-reveal, 1))) / (1 - pow(2, -10))
+  );
+  // From the button's centre to the video's: half the row back, and half
+  // the video's height up, plus the gap between them.
+  --to-centre-x: calc(50% - 50cqw);
+  --to-centre-y: calc(-50cqw / var(--aspect) - 1rem - 50%);
+
+  container-type: inline-size;
+  position: relative;
+  z-index: 1;
+  display: flex;
+  justify-content: flex-end;
+  opacity: var(--enter);
+
+  > * {
+    translate: calc((1 - var(--enter)) * var(--audio-travel) * var(--to-centre-x))
+      calc((1 - var(--enter)) * var(--audio-travel) * var(--to-centre-y));
+  }
+}
+
+// The mute button (see `AudioToggle`): a circle like the theme switch's
+// highlight, holding the speaker, drawn in `--ui-color`, which the theme's
+// rules set (`BrightnessStyles`): white on dark gradients. The speaker is
+// full strength, like the switch's chosen moon, and the circle darkens
+// behind it once sound is on.
+.audioToggle {
+  --size: 1.75rem;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--size);
+  height: var(--size);
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  color: var(--ui-color, #111);
+  background: color-mix(in srgb, currentColor 12%, transparent);
+  cursor: pointer;
+  transition: background $t-s;
+
+  &:hover,
+  &[aria-pressed='true'] {
+    background: color-mix(in srgb, currentColor 22%, transparent);
+  }
+
+  &:focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 2px;
+  }
+
+  svg {
+    display: block;
+    width: 1.25rem;
+    height: 1.25rem;
+    fill: currentColor;
+  }
+
+  // Only once the JavaScript can unmute the video: without it, or with the
+  // panel's No JS on, it would do nothing.
+  &:not([data-enhanced]) {
+    display: none;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+  }
+}
+
 // Sets the size the title's SVG is drawn at, in ems. In the project's
 // colour (`--project-color`, with `data-colored`; see `Project`), which
 // matches the gradient's inverse behind it. Until the project has one, so
