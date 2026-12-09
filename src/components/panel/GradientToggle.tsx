@@ -12,8 +12,8 @@ const GRADIENT_PARAM = "gradient";
 
 /**
  * A checkbox that shows or hides a page's `BackgroundGradient`, and the
- * window's `PageBackground` with it, leaving white behind the drawings,
- * by `GRADIENT_OFF_ATTRIBUTE` on the document's root. Off lives in the
+ * window's background with it, leaving white behind the drawings, by
+ * `GRADIENT_OFF_ATTRIBUTE` on the document's root. Off lives in the
  * URL's `?gradient=off` so a reload keeps it.
  */
 export function GradientToggle() {

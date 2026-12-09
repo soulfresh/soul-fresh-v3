@@ -2,7 +2,6 @@ import type React from "react";
 
 import { visibleProjects } from "@/app/projects";
 import { About } from "@/components/about/About";
-import { BackgroundGradient } from "@/components/background-gradient";
 import { layoutNav, layoutTagline } from "@/components/header/calSansLayout";
 import { layoutRules, presetSettings } from "@/components/header/headerLayout";
 import {
@@ -22,6 +21,7 @@ import {
   HUE_ATTRIBUTE,
   HUE_OFFSETS,
   PRESET_ATTRIBUTE,
+  SYSTEM_THEME,
   THEMES,
 } from "@/components/homepage/choices";
 import { HomepageDrawing } from "@/components/homepage/HomepageDrawing";
@@ -49,6 +49,7 @@ const HomepageSettings = showSettings
 // and tagline's motion, and a starting hue for the background, at random;
 // without JavaScript, the default logo, the first preset and the first hue.
 // The theme is the one the visitor last chose with the switch, or the
+// default; without JavaScript, Dark if the system prefers dark, else the
 // default. The projects move with the first projects preset, or in
 // development, the one the settings panel chooses.
 export default function Home() {
@@ -61,7 +62,8 @@ export default function Home() {
     // the logo every LogoChoice in the page shows, the preset attribute
     // the header's layout and motion, the hue offset the gradient's
     // colors, the drawings', and `ProjectColors`', and the brightness
-    // attribute the theme (`BrightnessStyles`, `ThemeSwitch`).
+    // attribute the theme (`BrightnessStyles`, `ThemeSwitch`), left as
+    // `SYSTEM_THEME` only without JavaScript.
     <div
       className={styles.homepage}
       // How wide the corner nav's words are, for the theme switch beside them.
@@ -70,7 +72,7 @@ export default function Home() {
       {...{
         [PRESET_ATTRIBUTE]: "0",
         [HUE_ATTRIBUTE]: String(HUE_OFFSETS[0]),
-        [BRIGHTNESS_ATTRIBUTE]: DEFAULT_THEME,
+        [BRIGHTNESS_ATTRIBUTE]: SYSTEM_THEME,
       }}
       suppressHydrationWarning
     >
@@ -85,6 +87,7 @@ export default function Home() {
         attribute={BRIGHTNESS_ATTRIBUTE}
         storageKey={BRIGHTNESS_STORAGE_KEY}
         values={THEMES}
+        fallback={DEFAULT_THEME}
       />
       <style>{layoutRules(presets, PRESET_ATTRIBUTE)}</style>
       <HueStyles count={visibleProjects.length} />
@@ -102,10 +105,6 @@ export default function Home() {
         taglineLayout={layoutTagline()}
         background={
           <>
-            <BackgroundGradient
-              count={visibleProjects.length}
-              style={{ background: "var(--page-gradient)" }}
-            />
             <HomepageDrawing />
             <ProjectColors count={visibleProjects.length} />
           </>

@@ -39,7 +39,7 @@ $fade-in: fade-in var(--logo-fade) var(--logo-fade) both;
   // The tagline's font size, which is also each of its lines' height.
   --tagline-size: clamp(3rem, 17vw, var(--tagline-max));
 
-  // The background gradient fills this.
+  // Positions the logo switch below.
   position: relative;
   font-family: $f-body;
   fill: #111;
