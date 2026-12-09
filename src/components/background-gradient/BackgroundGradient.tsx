@@ -10,6 +10,14 @@ export interface BackgroundGradientProps {
    * page that renders one for each of several hue offsets.
    */
   when?: string;
+  /**
+   * A CSS length the body is at least as tall as, for a page that paints
+   * before all its content has arrived: roughly the page's height, and no
+   * more, so the gradient is near its final stretch from the first paint
+   * rather than squeezed into the first content and stretching as the
+   * rest comes.
+   */
+  minHeight?: string;
 }
 
 /**
@@ -25,14 +33,16 @@ export interface BackgroundGradientProps {
  * nav shows a line at the page's edge either way.) A scroll-driven
  * animation runs the root through the gradient's colours as the page
  * scrolls from top to bottom; where the browser can't, it stays the top
- * colour. With `when`, only while an element in the page matches it.
- * White, unanimated, while the root has `GRADIENT_OFF_ATTRIBUTE`, to see
- * the drawings on their own.
+ * colour. With `when`, only while an element in the page matches it, and
+ * with `minHeight`, the body is at least that tall. White, unanimated,
+ * while the root has `GRADIENT_OFF_ATTRIBUTE`, to see the drawings on
+ * their own.
  */
 export function BackgroundGradient({
   count,
   hueOffset = 0,
   when,
+  minHeight,
 }: BackgroundGradientProps) {
   const stops = rainbowStops(count, hueOffset);
   const keyframes = stops
@@ -43,7 +53,7 @@ export function BackgroundGradient({
   const name = `page-background-${hueOffset}`;
   const css = `
 ${root} { background-color: ${stops[0].color}; }
-${root} body { background-image: ${rainbowGradient(count, hueOffset)}; }
+${root} body { background-image: ${rainbowGradient(count, hueOffset)};${minHeight ? ` min-height: ${minHeight};` : ""} }
 @keyframes ${name} { ${keyframes} }
 @supports (animation-timeline: scroll()) {
   ${root} {
