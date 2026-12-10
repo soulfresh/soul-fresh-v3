@@ -23,6 +23,7 @@ export type Feature =
   | "years"
   | "about"
   | "nav"
+  | "cover"
   | "title"
   | "video"
   | "playback"

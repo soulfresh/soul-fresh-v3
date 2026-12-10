@@ -61,6 +61,12 @@ $fade-in: fade-in var(--logo-fade) var(--logo-fade) both;
   top: var(--corner-margin);
   left: var(--corner-margin);
   z-index: 1;
+  // For `[data-covered]`, below.
+  transition: opacity $t-s;
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+  }
 
   animation: $fade-in;
   // Blended here, as the header's stacking context, so the logo blends with
@@ -100,6 +106,12 @@ $fade-in: fade-in var(--logo-fade) var(--logo-fade) both;
     .headerLogo {
       opacity: 1;
     }
+  }
+
+  // Faded while a project title scrolls over it (`NavCover`), to a tenth,
+  // so the title reads; still the home link.
+  &[data-covered] {
+    opacity: 0.1;
   }
 }
 

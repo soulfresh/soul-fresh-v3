@@ -29,6 +29,7 @@ import { HomepageHeader } from "@/components/homepage/HomepageHeader";
 import { HomepageProjects } from "@/components/homepage/HomepageProjects";
 import { HueStyles } from "@/components/homepage/HueStyles";
 import { navWidth } from "@/components/homepage/navLayout";
+import { NavCover } from "@/components/homepage/NavCover";
 import { ProjectColors } from "@/components/homepage/ProjectColors";
 import { RandomChoiceScript } from "@/components/homepage/RandomChoices";
 import { ABOUT_ID } from "@/components/homepage/sections";
@@ -107,6 +108,7 @@ export default function Home() {
           <>
             <HomepageDrawing />
             <ProjectColors count={visibleProjects.length} />
+            <NavCover />
           </>
         }
       >
