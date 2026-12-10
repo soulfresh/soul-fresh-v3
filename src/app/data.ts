@@ -12,17 +12,23 @@ interface Preview {
   };
 }
 
+export interface Description {
+  /** What the product does, for its users. */
+  product: string;
+  /** How it was built and my part in it. */
+  technical: string;
+}
+
 export interface Project {
   id: string;
   name: string;
   tools: string[];
   year: string | number;
-  color: string;
   company: string;
   positions: string[];
   team?: number;
   clients: string[];
-  description: string;
+  description: Description;
   audio?: boolean;
   links: Link[];
   preview: Preview;
@@ -32,11 +38,10 @@ export interface Project {
 interface About {
   contact: string;
   available: boolean;
-  bio: string;
   practices: string[];
   technologies: string[];
   frameworks: string[];
-  software: string[];
+  software?: string[];
   languages: string[];
   linkedin: string;
   github: string;
@@ -51,50 +56,56 @@ export const data: ProjectsData = {
   about: {
     contact: "makecontact",
     available: true,
-    bio: "I enjoy building products that delight users. I am tests first and work well in collaborative and creative environments. I believe customer research is key to understanding what you should build next, prototyping will help you deliver a great product the first time and metrics must be your gauge of success. I provide leadership and believe in empowering others.",
+
     practices: [
-      "Agile",
-      "TDD",
-      "UI/UX Design",
-      "REST",
-      "SOA",
-      "Product Management",
-      "User Testing",
-      "Team Management",
-      "Audio Production",
-      "Video Production",
+      "Cross-Platform UI Engineering",
+      "Technical Leadership",
+      "Product Strategy",
+      "User Research & Prototype Testing",
+      "Accessible Design Systems",
+      "Test-Driven Development",
+      "Real-Time Audio & Graphics",
+      "CI/CD",
     ],
-    technologies: ["ESP32", "OpenGL", "WebRTC", "Bluetooth", "MIDI", "OSC"],
+
+    technologies: [
+      "GraphQL",
+      "SQL",
+      "Docker",
+      "Terraform",
+      "WebRTC",
+      "OpenGL",
+      "ESP32",
+      "MIDI",
+      "OSC",
+      "Bluetooth",
+    ],
+
     frameworks: [
-      "React Native",
       "React",
+      "React Native",
       "Expo",
       "Next.js",
-      "Vue.js",
-      "Angular",
-      "NodeJS",
+      "SwiftUI",
+      "Node.js",
+      "Hasura",
+      "JUCE",
       "D3",
-      "Juce",
-      "Processing",
-      "OpenFrameworks",
-      "Arduino",
       "Jest",
-      "Google Test",
-      "Docker",
-      "Postgres",
-      "MySQL",
     ],
-    software: [
-      "After Effects",
-      "FinalCut Pro",
-      "Illustrator",
-      "Photoshop",
-      "Flash",
-      "Cubase",
-      "ProTools",
-      "Ableton Live",
-    ],
-    languages: ["Typescript", "C++", "GraphQL", "Java", "PHP", "SQL"],
+
+    // software: [
+    //   "After Effects",
+    //   "FinalCut Pro",
+    //   "Illustrator",
+    //   "Photoshop",
+    //   "Flash",
+    //   "Cubase",
+    //   "ProTools",
+    //   "Ableton Live",
+    // ],
+
+    languages: ["TypeScript", "Swift", "C++", "SQL"],
     linkedin: "https://www.linkedin.com/in/marcwren/",
     github: "https://github.com/soulfresh",
   },
@@ -102,22 +113,28 @@ export const data: ProjectsData = {
     {
       id: "aptsnap",
       name: "Apt Snap!",
-      tools: ["React Native", "Typescript", "Expo", "GraphQL", "OAuth"],
+      tools: [
+        "React Native",
+        "Typescript",
+        "Storybook",
+        "Expo",
+        "GraphQL",
+        "OAuth",
+        "PostgreSQL",
+        "Hasura",
+        "Rails",
+      ],
       year: 2025,
-      color: "#76b4dc",
       company: "Apartment Snapshot",
       positions: ["Software Lead"],
       team: 3,
       clients: [],
-      description: `
-An iOS/Android/Web app for metrics reporting in the apartment rental industry.
-The app provides executive level reporting accross multiple properties as well as
-detailed reporting for on-site property personnel. Designed with a
-user-centric approach, the app transforms the typically mundane task of metrics
-tracking into an engaging experience. Key features include
-performance-based bonus tracking, achievement awards, real-time mobile
-notifications, and location-aware reporting capabilities.
-`,
+      description: {
+        product:
+          "Apartment Snapshot gives property teams and executives a shared view of performance across apartment communities. Executives can review trends across properties, while on-site teams can track local metrics, performance bonuses and achievements, with real-time notifications and location-aware reporting.",
+        technical:
+          "I led development of the React Native and Expo app for iOS, Android and web. I built an accessible TypeScript component library shared by the app and a separate admin application, giving both products a common UI foundation. The app uses GraphQL for data and OAuth for authentication.",
+      },
       links: [
         {
           name: "Apartment Snapshot",
@@ -127,15 +144,11 @@ notifications, and location-aware reporting capabilities.
       preview: {
         type: "video",
         meta: {
-          // img: "Zespri.jpg",
           img: "AptSnap.jpg",
         },
         src: {
-          // large: ["Zespri 960 x 720.webm", "Zespri 960 x 720.mp4"],
           large: ["AptSnap 960 x 720.webm", "AptSnap 960 x 720.mp4"],
-          // small: ["Zespri 640 x 480.webm", "Zespri 640 x 480.mp4"],
           small: ["AptSnap 640 x 480.webm", "AptSnap 640 x 480.mp4"],
-          // small: ["AptSnap 720 x 480.webm", "AptSnap 720 x 480.mp4"],
         },
       },
     },
@@ -144,18 +157,16 @@ notifications, and location-aware reporting capabilities.
       name: "PowerPro Self Tours",
       tools: ["Typescript", "Next.js"],
       year: 2024,
-      color: "#76b4dc",
       company: "PowerPro Leasing",
       positions: ["Software Developer"],
       team: 3,
       clients: [],
-      description: `
-PowerPro Self Tours offer apartment seekers a simple, mobile self tour
-experience. Schedule a self tour on any of the industry standard apartment
-rental platforms. Then receive an SMS/email link to a personalized tour
-with interactive property map, remote door access, customized quotes and detailed
-information about the property.
-`,
+      description: {
+        product:
+          "PowerPro Self Tours lets apartment seekers book a visit through a rental platform and explore a property on their own. A link sent by text or email opens their personalized tour, with an interactive map, remote door access, a customized quote and property details.",
+        technical:
+          "I helped build the mobile web experience in React and TypeScript. The personalized tour link brings the map, door controls and quote into one browser-based flow that prospects can open directly from their phone. No install required.",
+      },
       links: [
         {
           name: "PowerPro Self Tours",
@@ -184,19 +195,16 @@ information about the property.
       name: "Spider Points Plugin",
       tools: ["C++", "OpenGL", "FFGL"],
       year: 2023,
-      color: "#76b4dc",
       company: "Now We're In Stereo",
       positions: ["Software Developer"],
       team: 1,
       clients: [],
-      description: `
-    A VJ plugin for Resolume and other FFGL compatible software. The plugin
-    generates a randomized web of points that animate in 3D space with various
-    animations that can be synced to audio/midi.
-
-    "Elevate your live visuals with this dynamic source plugin, where weird and
-    wonderful shapes dance to the beat, creating a visually immersive experience."
-    `,
+      description: {
+        product:
+          "Spider Points is a live visuals plugin for Resolume and other FFGL hosts. It generates webs of points that move through 3D space, with animation controls that visual performers can sync to music or MIDI.",
+        technical:
+          "I wrote the plugin in C++ using OpenGL/GLSL for GPU-accelerated rendering and FFGL for host integration. The plugin generates its geometry procedurally, then animates the points in real time as performers adjust the effect.",
+      },
       audio: true,
       links: [
         {
@@ -226,17 +234,16 @@ information about the property.
       name: "Moongold Music",
       tools: ["React", "NodeJS", "Vite", "Google Sheets API", "Firebase"],
       year: 2022,
-      color: "#76b4dc",
       company: "Moongold",
       positions: ["Software Developer"],
       team: 1,
       clients: [],
-      description: `
-    Band website for Moongold. Dynamically generated based
-    on the artist catalog in Google Sheets. The band can add new releases in the
-    spreadsheet and run a CLI program to generate release
-    assets and deploy the update to Google Firebase.
-    `,
+      description: {
+        product:
+          "Moongold Music gives listeners a place to discover releases/shows and lets the band manage its catalog via Google Sheets.",
+        technical:
+          "I built a Node.js command-line tool that reads release metadata through the Google Sheets API and generates assets for the static React site. Built with NextJS and deployed to Firebase, adding a release starts with a spreadsheet entry and a single command.",
+      },
       audio: true,
       links: [
         {
@@ -258,19 +265,18 @@ information about the property.
     {
       id: "collection-builder",
       name: "Collection Builder",
-      tools: ["React", "Hasura GraphQL", "Docker", "Postgres"],
+      tools: ["React", "Hasura GraphQL", "Docker", "Postgres", "ElasticSearch"],
       year: 2020,
-      color: "#76b4dc",
       company: "Nine Dot Arts",
       positions: ["Software Developer"],
       team: 1,
       clients: [],
-      description: `
-Nine Dot Arts is a leading art consultancy that provides art curation and management services for
-public and private spaces. The Collection Builder app allows curators to manage art installations
-by searching artworks and laying them out in a virtual space. Projects can then be printed or 
-shared with clients for review.
-`,
+      description: {
+        product:
+          "Collection Builder helps curators at Nine Dot Arts plan art installations. Curators can search the artwork catalog, arrange pieces in a virtual space and print or share the proposed collection for client review.",
+        technical:
+          "I built the search and layout interface in React. Hasura GraphQL, PostgreSQL and Elastic Search support access to catalog and project data. The backend services were packaged with Docker.",
+      },
       links: [],
       preview: {
         type: "video",
@@ -294,16 +300,16 @@ shared with clients for review.
       name: "Stagency",
       tools: ["React", "Hasura GraphQL", "Docker", "Postgres"],
       year: 2021,
-      color: "#76b4dc",
       company: "Stagency",
       positions: ["Software Lead"],
       team: 2,
       clients: [],
-      description: `
-Prototype web application for artist tour scheduling and management. The app
-helps tour managers calculate expenses and profit margins as well as manage
-show schedule and logistics.
-`,
+      description: {
+        product:
+          "Stagency is a prototype for artist tour managers to plan show dates, coordinate logistics and estimate expenses and profit margins for a tour.",
+        technical:
+          "I led development of the React prototype with Hasura GraphQL and PostgreSQL. React handles the scheduling and budgeting interface, while Hasura exposes the underlying tour data through a GraphQL API. Docker packages the backend services.",
+      },
       links: [],
       preview: {
         type: "video",
@@ -321,13 +327,15 @@ show schedule and logistics.
       name: "Zespri",
       tools: ["Vue.js", "Javascript", "SCSS"],
       year: 2019,
-      color: "#76b4dc",
       company: "LRXD",
       positions: ["Software Developer"],
       team: 3,
       clients: ["Zespri"],
-      description:
-        "Responsive microsite for Zespri's 2019 Wander & Win campaign.",
+      description: {
+        product:
+          "The campaign microsite for Zespri’s 2019 Wander & Win promotion was created with the team at LRXD, offering an interactive promotional experience for mobile visitors.",
+        technical: "",
+      },
       links: [],
       preview: {
         type: "video",
@@ -345,13 +353,16 @@ show schedule and logistics.
       name: "Flash Development",
       tools: ["Actionscript", "Javascript", "Flash", "After Effects"],
       year: 2003,
-      color: "#76b4dc",
       company: "Xylem Interactive",
       positions: ["Designer", "Web Developer", "Animator"],
       team: 4,
       clients: ["Chipotle", "McDonalds", "Jeppesen", "Red Robin"],
-      description:
-        "Design, animation and web development for Xylem Interactive, a Flash focused digital web adgency.",
+      description: {
+        product:
+          "At Xylem Interactive, I designed, animated and developed interactive web projects for clients including Chipotle, McDonald’s, Jeppesen and Red Robin.",
+        technical:
+          "I designed, animated and developed browser experiences in Flash using ActionScript and JavaScript, combining interactive behavior with motion graphics produced in Flash and After Effects.",
+      },
       audio: true,
       links: [],
       preview: {
@@ -377,12 +388,15 @@ show schedule and logistics.
         "Java",
       ],
       year: 2008,
-      color: "#ec3b02",
       company: "sfFreeFrame",
       positions: [],
       clients: [],
-      description:
-        "3d video plugins for video and VJ software using the FreeFrame plugin architecture.",
+      description: {
+        product:
+          "sfFreeFrame is a collection of open source 3D video effects for VJs and live visual artists. The effects run as plugins in compatible video software.",
+        technical:
+          "I developed the effects with Processing and openFrameworks, using Java and C++ alongside OpenGL for graphics. I used the FreeFrame plugin architecture to bring the effects into compatible hosts.",
+      },
       audio: true,
       links: [],
       preview: {
@@ -399,9 +413,16 @@ show schedule and logistics.
     {
       id: "beatport",
       name: "Beatport",
-      tools: ["Actionscript", "Javascript", "PHP", "MySQL"],
+      tools: [
+        "Actionscript",
+        "Javascript",
+        "PHP",
+        "MySQL",
+        "Zend",
+        "ElasticSearch",
+        "Hadoop",
+      ],
       year: 2007,
-      color: "#99cf00",
       company: "Beatport",
       positions: [
         "Product Manager",
@@ -410,12 +431,12 @@ show schedule and logistics.
       ],
       team: 20,
       clients: [],
-      description: `
-Flash and HTML based eCommerce applications built for DJs. Scalable REST based
-SOA that processed thousands of transactions and tens of thousands of audio
-streams a day. Held positions as Product Manager for Beatport and Beatport Sounds,
-Director of Software Development and Software Team Lead.
-`,
+      description: {
+        product:
+          "Beatport is an online music store for DJs, where customers can discover, preview and buy music and samples geared for live DJ performance and music production. I helped build and lead the platform across software development, engineering leadership and product management for Beatport and Beatport Sounds.",
+        technical:
+          "I helped move the store from a monolith to REST-based services, using multiple layers of caching and Elasticsearch to handle thousands of daily transactions and audio streams. I lead the frontend development team and built a custom frontend framework used across product teams and partner companies. I later managed the engineering team as Director of Engineering and then led the Beatport and Beatport Sounds products as a Product Manager.",
+      },
       audio: true,
       links: [
         {
@@ -436,10 +457,9 @@ Director of Software Development and Software Team Lead.
     },
     {
       id: "powerpro",
-      name: "PowerPro Dashboard",
+      name: "Horizon",
       tools: ["Angular", "D3", "Typescript", "SCSS", "Jasmine"],
       year: 2018,
-      color: "#5fa3ec",
       company: "PowerPro Leasing",
       positions: ["Software Developer"],
       team: 3,
@@ -450,14 +470,12 @@ Director of Software Development and Software Team Lead.
           url: "http://www.powerproleasing.com/",
         },
       ],
-      description: `
-Responsive reporting dashboard for PowerPro Leasing, a unified
-platform for prospect management in the apartment rental industry. The
-dashboard provides property managers with actionable insights by summarizing
-prospect engagement and conversion metrics. Key features include PDF/CSV
-export, automated email reporting, custom responsive 
-charts, and fully customizable dashboards.
-`,
+      description: {
+        product:
+          "PowerPro Horizon helps apartment property managers see how prospects engage and where they convert in the leasing process. Managers can customize their dashboards and share results through PDF and CSV exports or scheduled email reports.",
+        technical:
+          "I helped build the reporting interface in Angular and TypeScript, using D3 for custom charts that adapt to different screen sizes. The frontend uses SCSS along with Jasmine for testing.",
+      },
       preview: {
         type: "video",
         meta: {
@@ -474,22 +492,27 @@ charts, and fully customizable dashboards.
       name: "BitMod",
       tools: [
         "C++",
-        "Arduino",
+        "MIDI",
+        "DMX",
+        "OSC",
+        "BLE",
         "ESP32",
         "NodeJS",
-        "Javascript",
         "Vue.js",
         "Jasmine",
         "Google Test",
       ],
       year: 2019,
-      color: "#d5df7e",
       company: "BitMod",
       positions: [],
       clients: [],
       links: [],
-      description:
-        "Software and hardware for intuitive control of lighting, video and sound. Microcontroller development using ESP32 and Arduino. Product design and fabrication.",
+      description: {
+        product:
+          "BitMod is a hardware and software project designed and fabricated for controlling lighting, video and sound during live performance. It brings devices and applications that speak different protocols into a single control setup.",
+        technical:
+          "I developed ESP32 firmware in C++ and built the software with Node.js and Vue.js. The system works with MIDI, DMX, OSC, Bluetooth and Philips Hue. I also implemented a custom DSP algorithm that tracks beats in real time directly on the ESP32.",
+      },
       audio: true,
       preview: {
         type: "video",
@@ -516,17 +539,17 @@ charts, and fully customizable dashboards.
         "Mocha/Chai",
       ],
       year: 2016,
-      color: "#5695ab",
       company: "ReadyTalk",
       positions: ["Software Developer"],
       team: 10,
       clients: [],
       links: [],
-      description: `
-WebRTC based video conferencing web and mobile application. Custom hardware with
-Bluetooth discovery of nearby meeting rooms. Android and iOS apps for remote
-control of video conferencing hardware and mobile meetings.
-`,
+      description: {
+        product:
+          "FoxDen is a video conferencing product from ReadyTalk that connects web and mobile meetings with dedicated conference-room hardware. The iOS and Android apps let users discover nearby room systems and control them from their phones.",
+        technical:
+          "I helped develop the AngularJS and Ionic applications and built accessible shared UI components at ReadyTalk and later PGi. FoxDen used WebRTC and Jitsi Meet for video conferencing and Bluetooth to discover nearby room hardware.",
+      },
       preview: {
         type: "video",
         meta: {
@@ -543,13 +566,16 @@ control of video conferencing hardware and mobile meetings.
       name: "Ello",
       tools: ["Javascript", "LESS", "Mocha"],
       year: 2015,
-      color: "#000000",
       company: "Ello",
       positions: ["Software Developer"],
       team: 8,
       clients: [],
-      description:
-        "Privacy focused social networking site with a large community of designers, artists and musicians.",
+      description: {
+        product:
+          "Ello was a privacy-focused social network with a large community of designers, artists and musicians, offering a platform tailored for creative expression.",
+        technical:
+          "I worked on the development team behind its web experience using JavaScript for browser interactions, LESS for styles and Mocha for automated testing.",
+      },
       links: [],
       preview: {
         type: "video",
@@ -567,7 +593,6 @@ control of video conferencing hardware and mobile meetings.
       name: "Shutterstock Music",
       tools: [],
       year: 2014,
-      color: "#e84b33",
       company: "Shutterstock",
       positions: ["Product Manager"],
       team: 5,
@@ -578,8 +603,12 @@ control of video conferencing hardware and mobile meetings.
           url: "https://www.shutterstock.com/music/",
         },
       ],
-      description:
-        "Sync music licensing website expands the content licensing offering for Shutterstock.com. Managed development team, business relationships, product vision and user testing.",
+      description: {
+        product:
+          "Shutterstock Music extends Shutterstock’s marketplace to include music for use in video and other productions. It provides creators with streamlined online licensing workflows that fit naturally with Shutterstock’s existing image licensing experience.",
+        technical:
+          "I led the launch as product manager, directing the development team and business relationships. I ran customer research and prototype testing to shape the online licensing workflow and guide implementation decisions.",
+      },
       audio: true,
       preview: {
         type: "video",
@@ -598,7 +627,6 @@ control of video conferencing hardware and mobile meetings.
     //   name: "Echo Machine",
     //   tools: [],
     //   year: 2005,
-    //   color: "#000000",
     //   company: "",
     //   positions: [],
     //   clients: [],
@@ -620,7 +648,6 @@ control of video conferencing hardware and mobile meetings.
     //   name: "Moongold",
     //   tools: [],
     //   year: 2011,
-    //   color: "#4e8bae",
     //   company: "Moongold",
     //   positions: [],
     //   clients: [],
@@ -667,7 +694,6 @@ control of video conferencing hardware and mobile meetings.
     //   name: "Move Shake Pause Repeat",
     //   tools: [],
     //   year: 2018,
-    //   color: "#eca800",
     //   company: "Move Shake Pause Repeat",
     //   positions: [],
     //   clients: [],

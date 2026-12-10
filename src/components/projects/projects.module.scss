@@ -49,6 +49,17 @@
   li:last-child > * {
     view-timeline: --last-project block;
   }
+
+  // Twice the room between the projects on small screens, and at any
+  // size without JavaScript (see `EnhancedList`), where the videos stay
+  // full size rather than shrinking between projects.
+  &:not([data-enhanced]) {
+    gap: calc(var(--gap) * 2);
+  }
+
+  @media (max-width: #{layout.$inset-breakpoint - 1px}) {
+    gap: calc(var(--gap) * 2);
+  }
 }
 
 // How far the years have faded in and out (see `.years ol`), registered

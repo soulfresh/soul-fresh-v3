@@ -3,18 +3,26 @@ import type { Project } from "@/app/data";
 import styles from "./project.module.scss";
 
 /**
- * A project's company, roles, team, tools, clients, description and links,
+ * A project's company, roles, team, tools, clients, descriptions and links,
  * as the current homepage shows them (`components/projects/Project.jsx`):
  * each on its own white label, with the roles, team, clients and
- * description in grey. They come in two groups, who the work was for and
- * with, then what it was, each a stack of touching labels. Any the
+ * descriptions (product, then technical) in grey. They come in two
+ * groups, who the work was for and with, then what it was, each a stack
+ * of touching labels. The descriptions are in a block of their own, so
+ * on medium screens, where the details are under the video, they can sit
+ * side by side (see `project.module.scss`). Any the
  * project lacks are left out. Plain text, so `ScrollSpring` can copy it;
  * they trail the scroll on a spring once it runs. The company and links
  * take the project's colour, darkened (see `Project`).
  */
 export function ProjectDetails({ project }: { project: Project }) {
   const { company, positions, team, tools, clients, links } = project;
-  const description = project.description.trim();
+  const descriptions = [
+    project.description.product,
+    project.description.technical,
+  ]
+    .map((text) => text.trim())
+    .filter(Boolean);
 
   return (
     <div className={styles.projectDetails} data-scroll-spring>
@@ -48,10 +56,14 @@ export function ProjectDetails({ project }: { project: Project }) {
             </span>
           </p>
         )}
-        {description && (
-          <p className={styles.description}>
-            <span className={styles.label}>{description}</span>
-          </p>
+        {descriptions.length > 0 && (
+          <div className={styles.descriptions}>
+            {descriptions.map((description) => (
+              <p key={description} className={styles.description}>
+                <span className={styles.label}>{description}</span>
+              </p>
+            ))}
+          </div>
         )}
         {links.length > 0 && (
           <p className={styles.links}>
