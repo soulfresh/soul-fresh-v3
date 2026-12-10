@@ -21,7 +21,10 @@ jobs:
       - run: corepack enable
       - run: yarn install
       - run: yarn cli build
+      # Dependabot PRs run with Dependabot's secrets, not the repository's, so
+      # the service account is unavailable; the build above is their check.
       - uses: FirebaseExtended/action-hosting-deploy@v0
+        if: ${{ github.actor != 'dependabot[bot]' }}
         with:
           repoToken: ${{ secrets.GITHUB_TOKEN }}
           firebaseServiceAccount: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_SOUL_FRESH_WEBSITE }}
