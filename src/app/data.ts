@@ -23,6 +23,7 @@ export interface Project {
   team?: number;
   clients: string[];
   description: string;
+  audio?: boolean;
   links: Link[];
   preview: Preview;
   enabled?: boolean;
@@ -196,6 +197,7 @@ information about the property.
     "Elevate your live visuals with this dynamic source plugin, where weird and
     wonderful shapes dance to the beat, creating a visually immersive experience."
     `,
+      audio: true,
       links: [
         {
           name: "Juicebar Plugins",
@@ -235,6 +237,7 @@ information about the property.
     spreadsheet and run a CLI program to generate release
     assets and deploy the update to Google Firebase.
     `,
+      audio: true,
       links: [
         {
           name: "Moongold",
@@ -349,6 +352,7 @@ show schedule and logistics.
       clients: ["Chipotle", "McDonalds", "Jeppesen", "Red Robin"],
       description:
         "Design, animation and web development for Xylem Interactive, a Flash focused digital web adgency.",
+      audio: true,
       links: [],
       preview: {
         type: "video",
@@ -379,6 +383,7 @@ show schedule and logistics.
       clients: [],
       description:
         "3d video plugins for video and VJ software using the FreeFrame plugin architecture.",
+      audio: true,
       links: [],
       preview: {
         type: "video",
@@ -411,6 +416,7 @@ SOA that processed thousands of transactions and tens of thousands of audio
 streams a day. Held positions as Product Manager for Beatport and Beatport Sounds,
 Director of Software Development and Software Team Lead.
 `,
+      audio: true,
       links: [
         {
           name: "Beatport",
@@ -484,6 +490,7 @@ charts, and fully customizable dashboards.
       links: [],
       description:
         "Software and hardware for intuitive control of lighting, video and sound. Microcontroller development using ESP32 and Arduino. Product design and fabrication.",
+      audio: true,
       preview: {
         type: "video",
         meta: {
@@ -573,6 +580,7 @@ control of video conferencing hardware and mobile meetings.
       ],
       description:
         "Sync music licensing website expands the content licensing offering for Shutterstock.com. Managed development team, business relationships, product vision and user testing.",
+      audio: true,
       preview: {
         type: "video",
         meta: {

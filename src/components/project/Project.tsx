@@ -5,6 +5,7 @@ import type { RevealItem } from "@/components/reveal/RevealItem";
 import { posterFrame, videoSources } from "@/components/reveal/videoSources";
 import { videoSize } from "@/components/reveal/videoSize";
 
+import { AudioToggle } from "./AudioToggle";
 import { PRESETS } from "./presets";
 import { ProjectDetails } from "./ProjectDetails";
 import { ProjectMotion } from "./ProjectMotion";
@@ -24,6 +25,9 @@ import styles from "./project.module.scss";
  * and grows, and its shadow moves, as the reveal prototype's do, and the
  * details trail the scroll on springs, all with the settings of the
  * `ProjectSettings` it must be inside.
+ *
+ * Projects with sound (`audio`) get an `AudioToggle` under the video, at its
+ * right edge; every video starts muted (see `VideoPlayback`).
  *
  * `color`, if given, colours the title, and, darkened, the company and
  * links in the details (`--project-color` and `data-colored`, which the
@@ -73,6 +77,11 @@ export function Project({
       />
       <div className={styles.media}>
         <ProjectVideo item={item} settings={PRESETS[0]} id={videoId} />
+        {project.audio && (
+          <div className={`${styles.audio} ${styles.sized}`}>
+            <AudioToggle videoId={videoId} />
+          </div>
+        )}
         <ProjectDetails project={project} />
       </div>
     </article>

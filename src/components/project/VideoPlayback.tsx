@@ -17,7 +17,10 @@ const PLAY_THRESHOLD = 0.5;
 /**
  * Plays the video in the `ProjectVideo` with the id `videoId`, muted and
  * looping, only while at least `PLAY_THRESHOLD` of it is on screen, and
- * pauses it when less is. Renders nothing.
+ * pauses it when less is. Pausing also mutes it again, should the visitor
+ * have unmuted it (`AudioToggle`): sound shouldn't come back on its own as
+ * they scroll, and browsers may refuse to resume a video with sound
+ * outside a gesture. Renders nothing.
  *
  * Where the video's CSS sets `--video-small: on`, as it does on phones,
  * the video plays from `smallSources` instead of the sources the server
@@ -68,6 +71,7 @@ export function VideoPlayback({
           video.play().catch(() => {});
         } else {
           video.pause();
+          video.muted = true;
         }
       },
       { threshold: PLAY_THRESHOLD },
@@ -76,6 +80,7 @@ export function VideoPlayback({
     return () => {
       observer.disconnect();
       video.pause();
+      video.muted = true;
     };
   }, [videoId, enhanced]);
 
