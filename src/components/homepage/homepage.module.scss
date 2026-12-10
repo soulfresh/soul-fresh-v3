@@ -69,17 +69,27 @@
 // The words sit in the same place, their right edges at the corner. The
 // one that's away waits off screen, drawn there by the JavaScript; with
 // reduced motion nothing stretches, so it's hidden instead.
+// Faded while a project title scrolls over it (`NavCover`), to a tenth, so
+// the title reads; still a link. On the link, not the nav, so the theme
+// switch beside it keeps out of it.
 .navLink {
   position: absolute;
   top: calc((var(--corner-height) - var(--nav-height)) / 2);
   right: 0;
   display: block;
   line-height: 0;
+  transition: opacity $t-s;
 
   @media (prefers-reduced-motion: reduce) {
+    transition: none;
+
     &[data-away] {
       visibility: hidden;
     }
+  }
+
+  &[data-covered] {
+    opacity: 0.1;
   }
 
   &:focus-visible {
