@@ -8,7 +8,9 @@ import styles from "./project.module.scss";
  * each on its own white label, with the roles, team, clients and
  * descriptions (product, then technical) in grey. They come in two
  * groups, who the work was for and with, then what it was, each a stack
- * of touching labels. Any the
+ * of touching labels. The descriptions are in a block of their own, so
+ * on medium screens, where the details are under the video, they can sit
+ * side by side (see `project.module.scss`). Any the
  * project lacks are left out. Plain text, so `ScrollSpring` can copy it;
  * they trail the scroll on a spring once it runs. The company and links
  * take the project's colour, darkened (see `Project`).
@@ -54,11 +56,15 @@ export function ProjectDetails({ project }: { project: Project }) {
             </span>
           </p>
         )}
-        {descriptions.map((description) => (
-          <p key={description} className={styles.description}>
-            <span className={styles.label}>{description}</span>
-          </p>
-        ))}
+        {descriptions.length > 0 && (
+          <div className={styles.descriptions}>
+            {descriptions.map((description) => (
+              <p key={description} className={styles.description}>
+                <span className={styles.label}>{description}</span>
+              </p>
+            ))}
+          </div>
+        )}
         {links.length > 0 && (
           <p className={styles.links}>
             <span className={styles.label}>

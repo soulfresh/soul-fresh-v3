@@ -258,9 +258,42 @@ $max-video-height: 80svh;
   }
 
   // Touching boxes can show a hairline seam where browsers round their
-  // edges, so each overlaps the one above it by a pixel.
-  p + p {
+  // edges, so each overlaps the one above it by a pixel. The descriptions'
+  // block is a box in the stack like its paragraphs.
+  p + p,
+  p + .descriptions,
+  .descriptions + p {
     margin-top: -1px;
+  }
+
+  // Under the video from $inset-breakpoint up, there's room for the two
+  // descriptions side by side, so both can be read without scrolling. The
+  // details then take the video's width rather than a column's. Beside
+  // the video, and on small screens, they stack as the other details do.
+  @media (min-width: $inset-breakpoint) and (max-width: #{$details-beside - 1px}) {
+    max-width: none;
+
+    .descriptions {
+      display: flex;
+      align-items: stretch;
+      // Two separate blocks, with the background showing between them.
+      gap: px($s-m);
+
+      p {
+        flex: 1 1 0;
+        min-width: 0;
+      }
+
+      // Side by side, they don't touch, so no overlap.
+      p + p {
+        margin-top: 0;
+      }
+
+      .label {
+        width: auto;
+        height: 100%;
+      }
+    }
   }
 }
 
