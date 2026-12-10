@@ -30,8 +30,8 @@ const START_YEAR = 2002;
 const LISTS = [
   { label: "Languages", items: data.about.languages },
   { label: "Frameworks", items: data.about.frameworks },
-  { label: "Practices", items: data.about.practices },
   { label: "Technologies", items: data.about.technologies },
+  { label: "Practices", items: data.about.practices },
 ];
 
 export interface AboutProps {

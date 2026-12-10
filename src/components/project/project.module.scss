@@ -98,8 +98,11 @@ $max-video-height: 60svh;
 }
 
 // The row under the video holding the mute button, as wide as the video so
-// the button sits at its right edge. Positioned and lifted like the
-// details, so it paints over the video's shadow and the page's header.
+// the button sits at its right edge. The row has no height, and gives
+// back the gap after it, so the button hangs down beside the details'
+// first line, the company, which is never full width, rather than
+// pushing the details down. Positioned and lifted like the details, so
+// it paints over the video's shadow and the page's header.
 // Flies out to its place from the video's centre as the video reveals,
 // fading in on the way, so the button doesn't float on its own once the
 // video has shrunk away. Both follow an expo-out easing of
@@ -126,6 +129,8 @@ $max-video-height: 60svh;
   z-index: 1;
   display: flex;
   justify-content: flex-end;
+  height: 0;
+  margin-bottom: -1rem;
   opacity: var(--enter);
 
   > * {
