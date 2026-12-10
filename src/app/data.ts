@@ -64,7 +64,7 @@ export const data: ProjectsData = {
       "User Research & Prototype Testing",
       "Accessible Design Systems",
       "Test-Driven Development",
-      "Real-Time Audio DSP",
+      "Real-Time Audio & Graphics",
       "CI/CD",
     ],
 
