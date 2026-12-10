@@ -5,9 +5,12 @@
 // details under it, or beside it on large screens. Shared by the details
 // and projects prototypes (see `Project`).
 
-// The most of the window's height a video may take, so the whole of it can
-// be on screen at once, which is when it's fully revealed.
-$max-video-height: 80svh;
+// The most of the window's height a video may take on medium screens, so
+// the whole of it, and the details under it, can be on screen at once,
+// which is when it's fully revealed. On small screens the window's width
+// limits the video well before its height would, and on large ones the
+// details sit beside it, so there it's as big as its natural size allows.
+$max-video-height: 60svh;
 
 // The title over the video and the details under it, as wide as the video
 // so they line up with its left edge. A container, so the title can find
@@ -38,6 +41,12 @@ $max-video-height: 80svh;
     --inset-x: #{$details-inset};
     --scroll-spring: on;
     --details-fade: on;
+  }
+
+  // Under the video on a medium screen, the details need room below it,
+  // so the video's height is capped (see `.sized`).
+  @media (min-width: $inset-breakpoint) and (max-width: #{$details-beside - 1px}) {
+    --max-video-width: calc(#{$max-video-height} * var(--aspect));
   }
 
   // The video leaves room for the details beside it, and the margin
@@ -380,14 +389,14 @@ $max-video-height: 80svh;
 }
 
 // As wide as fits: the container's width, or `--available` if set, the
-// video's natural width, or the width at which its height reaches
-// $max-video-height. `--width` and `--aspect` come from the video, inline
-// (see `videoSizeVars`).
+// video's natural width, or `--max-video-width`, the width at which its
+// height reaches $max-video-height, where the project sets it. `--width`
+// and `--aspect` come from the video, inline (see `videoSizeVars`).
 .sized {
   width: min(
     var(--available, 100%),
     var(--width),
-    #{$max-video-height} * var(--aspect)
+    var(--max-video-width, var(--width))
   );
 }
 

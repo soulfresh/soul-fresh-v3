@@ -240,7 +240,7 @@ export const data: ProjectsData = {
       clients: [],
       description: {
         product:
-          "Moongold Music gives listeners a place to discover releases and lets the band manage its catalog in a spreadsheet.",
+          "Moongold Music gives listeners a place to discover releases/shows and lets the band manage its catalog via Google Sheets.",
         technical:
           "I built a Node.js command-line tool that reads release metadata through the Google Sheets API and generates assets for the static React site. Built with NextJS and deployed to Firebase, adding a release starts with a spreadsheet entry and a single command.",
       },
@@ -265,7 +265,7 @@ export const data: ProjectsData = {
     {
       id: "collection-builder",
       name: "Collection Builder",
-      tools: ["React", "Hasura GraphQL", "Docker", "Postgres"],
+      tools: ["React", "Hasura GraphQL", "Docker", "Postgres", "ElasticSearch"],
       year: 2020,
       company: "Nine Dot Arts",
       positions: ["Software Developer"],
@@ -275,7 +275,7 @@ export const data: ProjectsData = {
         product:
           "Collection Builder helps curators at Nine Dot Arts plan art installations. Curators can search the artwork catalog, arrange pieces in a virtual space and print or share the proposed collection for client review.",
         technical:
-          "I built the search and layout interface in React and used Hasura GraphQL and PostgreSQL to support access to catalog and project data. The backend services were packaged with Docker.",
+          "I built the search and layout interface in React. Hasura GraphQL, PostgreSQL and Elastic Search support access to catalog and project data. The backend services were packaged with Docker.",
       },
       links: [],
       preview: {
@@ -420,6 +420,7 @@ export const data: ProjectsData = {
         "MySQL",
         "Zend",
         "ElasticSearch",
+        "Hadoop",
       ],
       year: 2007,
       company: "Beatport",
@@ -432,9 +433,9 @@ export const data: ProjectsData = {
       clients: [],
       description: {
         product:
-          "Beatport is an online music store for DJs, where customers can discover, preview and buy music and samples geared for live DJ performance and music production.",
+          "Beatport is an online music store for DJs, where customers can discover, preview and buy music and samples geared for live DJ performance and music production. I helped build and lead the platform across software development, engineering leadership and product management for Beatport and Beatport Sounds.",
         technical:
-          "I helped build and lead the platform across software development, engineering leadership and product management for Beatport and Beatport Sounds. I helped move the store from a monolith to REST-based services, using multiple layers of caching and Elasticsearch to handle thousands of daily transactions and audio streams. I lead the frontend development team and built a custom frontend framework used across product teams and partner companies. I later managed the engineering team as Director of Engineering and then led the Beatport and Beatport Sounds products as a Product Manager.",
+          "I helped move the store from a monolith to REST-based services, using multiple layers of caching and Elasticsearch to handle thousands of daily transactions and audio streams. I lead the frontend development team and built a custom frontend framework used across product teams and partner companies. I later managed the engineering team as Director of Engineering and then led the Beatport and Beatport Sounds products as a Product Manager.",
       },
       audio: true,
       links: [
@@ -456,7 +457,7 @@ export const data: ProjectsData = {
     },
     {
       id: "powerpro",
-      name: "PowerPro Dashboard",
+      name: "Horizon",
       tools: ["Angular", "D3", "Typescript", "SCSS", "Jasmine"],
       year: 2018,
       company: "PowerPro Leasing",
@@ -471,9 +472,9 @@ export const data: ProjectsData = {
       ],
       description: {
         product:
-          "PowerPro Dashboard helps apartment property managers see how prospects engage and where they convert in the leasing process. Managers can customize their dashboards and share results through PDF and CSV exports or scheduled email reports.",
+          "PowerPro Horizon helps apartment property managers see how prospects engage and where they convert in the leasing process. Managers can customize their dashboards and share results through PDF and CSV exports or scheduled email reports.",
         technical:
-          "I helped build the reporting interface in Angular and TypeScript, using D3 for custom charts that adapt to different screen sizes. The frontend uses SCSS for layout and styling and Jasmine for testing.",
+          "I helped build the reporting interface in Angular and TypeScript, using D3 for custom charts that adapt to different screen sizes. The frontend uses SCSS along with Jasmine for testing.",
       },
       preview: {
         type: "video",
