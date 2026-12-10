@@ -52,7 +52,7 @@ export interface AboutProps {
  * them (`components/experience/Experience.jsx`), without its "Me" title,
  * under a "Hi" title that rises like the tagline (see `AboutTitle`):
  * the introduction, the
- * bio, the skill lists, links to GitHub and LinkedIn and the email
+ * bio (written here, not in `data.ts`), the skill lists, links to GitHub and LinkedIn and the email
  * address, drawn so scrapers can't read it, which copies when clicked.
  * Behind it all, fixed to the window, a big, faint, tilted "Hello," in the
  * links' color, which zooms up and fades in as the section scrolls into
@@ -66,7 +66,7 @@ export function About({
   motion = presetSettings(PRESETS[0]).tagline,
   className,
 }: AboutProps) {
-  const { bio, contact, github, linkedin } = data.about;
+  const { contact, github, linkedin } = data.about;
 
   return (
     <div
@@ -87,16 +87,34 @@ export function About({
       <div className={styles.bio}>
         <p className={styles.intro}>
           <span id={INTRO_ID} className={styles.highlight}>
-            I&apos;m Marc. I&apos;m a Front-End and Full-Stack developer
-            with{" "}
-            <YearsSince since={START_YEAR} builtIn={new Date().getFullYear()} />
-            + years of development, team leadership and product
-            management experience.
+            I&apos;m Marc. I&apos;m a software engineer and creative
+            technologist with over{" "}
+            <YearsSince since={START_YEAR} builtIn={new Date().getFullYear()} />{" "}
+            years of experience working at the intersection of software
+            development, design, and product strategy.
           </span>
         </p>
         <p>
-          <span className={styles.highlight}>{bio}</span>
+          <span className={styles.highlight}>
+            I&apos;ve worked across web, mobile, and desktop applications, from
+            full-stack development to real-time graphics/audio and embedded
+            systems. With my product management and UX design experience, I
+            enjoy being involved in the entire product development process, from
+            figuring out what to build to designing, implementing and releasing
+            it.
+          </span>
         </p>
+        {/*<p>
+          <span className={styles.highlight}>
+            I enjoy building products that delight users. I thrive in
+            collaborative and creative environments. I believe customer research
+            is essential to understanding what to build, prototyping helps turn
+            good ideas into great products, and metrics should guide how we
+            measure success. I enjoy leading projects from concept through
+            launch, bringing together design, engineering, and product thinking
+            to create something that works beautifully.
+          </span>
+        </p>*/}
       </div>
       <div className={styles.lists}>
         {LISTS.map(({ label, items }) => (
