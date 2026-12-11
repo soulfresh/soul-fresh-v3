@@ -26,25 +26,26 @@ const HEIGHT = NAV_HEIGHT;
 // Seconds after the page loads before "About" enters, matching the CSS
 // fade's delay (`.nav` in homepage.module.scss).
 const ENTRANCE_DELAY = 1;
-// Directions of travel, in degrees, y down: "About" comes down from above
-// the top edge, "Work" comes in leftwards from past the right edge.
+// Directions of travel, in degrees, y down: "About" comes in leftwards from
+// past the right edge, "Work" comes down from above the top edge.
 const DOWN = 90;
 const LEFT = 180;
 
 /**
  * The site's navigation, fixed in the top-right corner: a link to the
- * about section at the bottom of the page, drawn as "ABOUT" in Cal Sans
- * letter paths, and one back to the projects, drawn as "WORK". The server
+ * about section, between the hero and the projects, drawn as "ABOUT" in Cal
+ * Sans letter paths, and one to the projects, drawn as "WORK". The server
  * renders "About" at rest, and without JavaScript only that shows, fading
  * in by CSS. The words take the corner logo's fill and blend.
  *
- * Once enhanced, "About" stretches down into place from above the top
- * edge, with `NAV_MOTION`, or in development whatever the settings panel
- * has chosen (`navSettings`), a moment after the page loads. When the about section scrolls into the window it
- * stretches back up and "Work" stretches in from past the right edge, and
- * the two swap back when the section drops below the window. The word
- * that's away is inert. With reduced motion the words don't stretch: the
- * CSS hides whichever is away.
+ * Once enhanced, "About" stretches into place from past the right edge,
+ * with `NAV_MOTION`, or in development whatever the settings panel has
+ * chosen (`navSettings`), a moment after the page loads. When the about
+ * section scrolls into the window it stretches back out to the right and
+ * "Work" stretches down from above the top edge, and the two swap back
+ * when the section leaves the window, above or below. The word that's away
+ * is inert. With reduced motion the words don't stretch: the CSS hides
+ * whichever is away.
  */
 export function AboutNav({
   presets,
@@ -71,20 +72,13 @@ export function AboutNav({
     const section = document.getElementById(ABOUT_ID);
     if (!enhanced || !section) return;
     const observer = new IntersectionObserver(([entry]) => {
-      if (entry.isIntersecting) {
-        setAtAbout(true);
-      } else if (
-        entry.boundingClientRect.top >=
-        (entry.rootBounds?.bottom ?? window.innerHeight)
-      ) {
-        setAtAbout(false);
-      }
+      setAtAbout(entry.isIntersecting);
     });
     observer.observe(section);
     return () => observer.disconnect();
   }, [enhanced]);
 
-  // "About" waits above until the delay has passed, then whichever word
+  // "About" waits off the edge until the delay has passed, then whichever word
   // the page's place calls for plays in, and the other out. The one
   // leaving goes first, and the other starts once it has gone, and the
   // gap has passed, so the two never overlap; unless it's away already,
@@ -147,9 +141,9 @@ export function AboutNav({
         timeline={about}
         active={stretch}
         motion={motion}
-        angle={DOWN}
-        // From above the top edge: the margin and the word's height.
-        distance={margin + layout.about.top + layout.about.bottom}
+        angle={LEFT}
+        // From past the right edge: the margin and the word's width.
+        distance={margin + layout.about.width}
         away={atAbout}
       />
       <NavWord
@@ -159,9 +153,9 @@ export function AboutNav({
         timeline={work}
         active={stretch}
         motion={motion}
-        angle={LEFT}
-        // From past the right edge: the margin and the word's width.
-        distance={margin + layout.work.width}
+        angle={DOWN}
+        // From above the top edge: the margin and the word's height.
+        distance={margin + layout.work.top + layout.work.bottom}
         away={!atAbout}
         className={styles.navWork}
       />

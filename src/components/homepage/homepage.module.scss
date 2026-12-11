@@ -1,19 +1,19 @@
 @use 'variables' as *;
 @use '../project/layout';
 
-// The about section, centred below the projects. Positioned, so it paints
-// over the background gradient, as the hero does; without a z-index, so
-// its title still blends with the gradient. Clipped sideways, as its
-// "Hello," is wider than a phone. Its top padding, with the projects'
-// `25vh` below them, puts it twice the projects' gap (`16vh`, from the
-// reveal preset) below the last one.
+// The about section, centred between the hero and the projects. Positioned,
+// so it paints over the background gradient, as the hero does; without a
+// z-index, so its title still blends with the gradient. Clipped sideways,
+// as its "Hello," is wider than a phone. Its bottom padding, with the
+// projects' `25vh` above them, puts the first project twice the projects'
+// gap (`16vh`, from the reveal preset) below it.
 .about {
   @include layout.side-padding;
 
   position: relative;
   display: flex;
   justify-content: center;
-  padding-block: 7vh 25vh;
+  padding-block: 10vh 7vh;
   overflow-x: clip;
   // Reached from the about link, it clears the fixed header.
   scroll-margin-top: calc(var(--corner-margin) + var(--corner-height));
@@ -33,8 +33,8 @@
 // logos are, so it reads the same way over the gradient: white in
 // exclusion on presets that blend them, else the page's ink. Without
 // JavaScript it fades in after a moment, as the logos do, so "About" at
-// rest doesn't flash before the JavaScript takes it above the window to
-// enter; once enhanced the entrance shows it instead.
+// rest doesn't flash before the JavaScript takes it past the window's right
+// edge to enter; once enhanced the entrance shows it instead.
 .nav {
   position: fixed;
   top: var(--corner-margin);

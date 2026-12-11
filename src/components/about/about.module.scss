@@ -1,8 +1,14 @@
 @use 'variables' as *;
 @use '../project/layout';
 
+// From this width the section is two columns: the title, bio and links on
+// the left, the lists on the right.
+$two-columns: 1000px;
+
 // Sizes and spacing from the current homepage's about section
-// (`components/experience/experience.scss`, `app/page.scss`).
+// (`components/experience/experience.scss`, `app/page.scss`). One column,
+// up to a comfortable measure; from `$two-columns` up, a grid of two, the
+// lists beside the bio and starting level with it, under the title.
 .about {
   max-width: 500px;
   font-family: $f-body;
@@ -11,6 +17,36 @@
 
   p {
     margin: 0 0 1em;
+  }
+
+  @media (min-width: $two-columns) {
+    display: grid;
+    grid-template-areas:
+      'title .'
+      'bio lists'
+      'social lists';
+    grid-template-columns: 1fr 1fr;
+    grid-template-rows: auto auto 1fr;
+    column-gap: 4rem;
+    max-width: 1040px;
+    width: 100%;
+
+    > .title {
+      grid-area: title;
+    }
+
+    > .bio {
+      grid-area: bio;
+    }
+
+    > .lists {
+      grid-area: lists;
+    }
+
+    > .social {
+      grid-area: social;
+      align-self: start;
+    }
   }
 
   // Lifted over the homepage's fixed header, as the project titles and
@@ -130,26 +166,31 @@ $hello-ems: 2.94;
   // Zoomed up from the bottom of the window, smaller and tilted the other
   // way, turning as it rises, easing out, and faded in, by the scroll,
   // over 80% of the window's height from when `$hello-start` of the
-  // section has scrolled into view. With reduced motion it only fades,
-  // where it rests. Where the browser can't drive it by the scroll, it's
-  // left out, as it would show over the whole page.
+  // section has scrolled into view; then faded back out over half the
+  // window's height as the section leaves the top of the window, so it
+  // doesn't hang over the projects below. With reduced motion it only
+  // fades, where it rests. Where the browser can't drive it by the scroll,
+  // it's left out, as it would show over the whole page.
   display: none;
 
   @supports (animation-timeline: view()) {
     display: block;
-    // Cubic out, for the move; the fade is linear.
-    animation-name: hello-move, hello-fade;
+    // Cubic out, for the move; the fades are linear.
+    animation-name: hello-move, hello-fade, hello-out;
     animation-duration: auto;
-    animation-timing-function: cubic-bezier(0.33, 1, 0.68, 1), linear;
+    animation-timing-function: cubic-bezier(0.33, 1, 0.68, 1), linear, linear;
     animation-fill-mode: both;
     animation-timeline: --about;
-    // `entry-crossing`, as percentages of the section's own height, where
-    // `entry`'s would be of the window's, the section being taller.
-    animation-range: entry-crossing $hello-start
-      entry-crossing calc($hello-start + 80svh);
+    // `entry-crossing` and `exit-crossing`, as percentages of the section's
+    // own height, where `entry`'s and `exit`'s would be of the window's,
+    // the section being taller.
+    animation-range:
+      entry-crossing $hello-start entry-crossing calc($hello-start + 80svh),
+      entry-crossing $hello-start entry-crossing calc($hello-start + 80svh),
+      exit-crossing 0% exit-crossing 50svh;
 
     @media (prefers-reduced-motion: reduce) {
-      animation-name: none, hello-fade;
+      animation-name: none, hello-fade, hello-out;
     }
   }
 }
@@ -170,6 +211,12 @@ $hello-ems: 2.94;
 
 @keyframes hello-fade {
   from {
+    opacity: 0;
+  }
+}
+
+@keyframes hello-out {
+  to {
     opacity: 0;
   }
 }

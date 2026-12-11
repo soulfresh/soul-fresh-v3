@@ -52,7 +52,8 @@ export interface AboutProps {
  * them (`components/experience/Experience.jsx`), without its "Me" title,
  * under a "Hi" title that rises like the tagline (see `AboutTitle`):
  * the introduction, the
- * bio (written here, not in `data.ts`), the skill lists, links to GitHub and LinkedIn and the email
+ * bio (written here, not in `data.ts`), the skill lists, beside the bio on
+ * wide screens, links to GitHub and LinkedIn and the email
  * address, drawn so scrapers can't read it, which copies when clicked.
  * Behind it all, fixed to the window, a big, faint, tilted "Hello," in the
  * links' color, which zooms up and fades in as the section scrolls into

@@ -112,12 +112,12 @@ export default function Home() {
           </>
         }
       >
-        <HomepageProjects>
-          <ProjectList />
-        </HomepageProjects>
         <div id={ABOUT_ID} className={styles.about}>
           <About color="var(--page-about-color)" />
         </div>
+        <HomepageProjects>
+          <ProjectList />
+        </HomepageProjects>
       </HomepageHeader>
       {HomepageSettings && <HomepageSettings />}
     </div>

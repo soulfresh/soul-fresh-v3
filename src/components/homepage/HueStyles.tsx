@@ -24,8 +24,8 @@ const MIN_HEIGHT = (count: number) => `calc(${200 + count * 70}svh)`;
 
 export function HueStyles({ count }: { count: number }) {
   const rules = HUE_OFFSETS.map((offset) => {
-    // The gradient ends on its first hue, so the about section, at the
-    // bottom, sits on about that color. Its inverse, 255 minus each
+    // The gradient starts on its first hue, so the about section, just
+    // below the hero, sits on about that color. Its inverse, 255 minus each
     // channel, is the same saturation and lightness turned 180°: what a
     // white exclusion blend would show there, so the title is drawn in
     // it instead of blending, and the links match it (see `About`).
