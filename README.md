@@ -16,7 +16,8 @@ yarn cli start
 
 Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
 
-You can start editing the page by modifying `src/app/page.tsx`. The page auto-updates as you edit the file.
+You can start editing the page by modifying `src/app/page.tsx`. The page
+auto-updates as you edit the file.
 
 ## CLI
 
@@ -107,14 +108,15 @@ committed.
 
 In Final Cut Pro
 
-- Make sure the project is setup to consolidate files into the Library
+- Make sure the project is setup to keep generated files outside the Library
   - Click on the SoulFresh Project library in the file navigator
   - Click the "Modify Settings" in the right hand panel
-  - Make sure everything is set to "Library"
-- Consolidate media by clicking the "Consolidate" buttons on the Library
-inspector
-- File > Delete Generated Library Files
-- Archive the project folder
+  - Make sure generated files are set to something like "~/Movies/fpx-cache"
+- Optional
+    - Consolidate media by clicking the "Consolidate" buttons on the Library inspector
+    - File > Delete Generated Library Files
+- Archive the project folder by copying the full folder containing the library
+  file.
 
 ## Releasing
 
