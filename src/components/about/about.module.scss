@@ -260,8 +260,6 @@ $hello-ems: 2.94;
 // Each list a paragraph of its own: the label bold, then the items. Grey
 // rather than faded, so their white background stays solid.
 .lists {
-  // More room above the links than between the lists.
-  margin-bottom: px($s-xl);
   font-size: 0.9em;
   font-style: italic;
   line-height: 1.5;
@@ -274,12 +272,22 @@ $hello-ems: 2.94;
 
 // The icon links and the email address in a row, which wraps on phones,
 // putting the address on a line of its own, against the left edge. Further
-// from the icons across than they are from each other.
+// from the icons across than they are from each other. In one column,
+// where the lists follow, more room below the row than between the lists.
 .social {
   display: flex;
   flex-wrap: wrap;
   gap: px($s-l) px($s-m + $s-l);
   align-items: center;
+
+  // Over the section's paragraph margin, which is more specific.
+  .about & {
+    margin-bottom: px($s-xl);
+
+    @media (min-width: $two-columns) {
+      margin-bottom: 1em;
+    }
+  }
 
   a,
   .copy {
