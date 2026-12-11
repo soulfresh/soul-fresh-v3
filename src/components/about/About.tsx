@@ -37,6 +37,7 @@ const LISTS = [
   { label: "Languages", items: data.about.languages },
   { label: "Frameworks", items: data.about.frameworks },
   { label: "Technologies", items: data.about.technologies },
+  { label: "AI & LLMs", items: data.about.ai },
   { label: "Practices", items: data.about.practices },
 ];
 

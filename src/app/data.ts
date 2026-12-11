@@ -41,6 +41,7 @@ interface About {
   practices: string[];
   technologies: string[];
   frameworks: string[];
+  ai: string[];
   software?: string[];
   languages: string[];
   linkedin: string;
@@ -106,6 +107,11 @@ export const data: ProjectsData = {
     // ],
 
     languages: ["TypeScript", "Swift", "C++", "SQL"],
+    ai: [
+      "LLM API Integration",
+      "Structured Outputs & Schema Validation",
+      "Agentic Development Workflows",
+    ],
     linkedin: "https://www.linkedin.com/in/marcwren/",
     github: "https://github.com/soulfresh",
   },
