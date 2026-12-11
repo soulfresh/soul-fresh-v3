@@ -155,7 +155,7 @@ export const data: ProjectsData = {
     {
       id: "self-tour",
       name: "PowerPro Self Tours",
-      tools: ["Typescript", "Next.js"],
+      tools: ["Typescript", "React", "Next.js"],
       year: 2024,
       company: "PowerPro Leasing",
       positions: ["Software Developer"],
