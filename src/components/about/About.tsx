@@ -41,20 +41,16 @@ const LISTS = [
 ];
 
 // The blocks of text, each fading on its own (see `AboutMotion`): the
-// intro, which the title also rises by, the rest of the bio, the lists
-// and the links.
+// intro, which the title also rises by, the rest of the bio and the
+// links; and the lists, which wipe open too.
 const BLOCK_IDS = {
   intro: "about-intro-block",
   bio: "about-bio-block",
   list: (label: string) => `about-${label.toLowerCase()}-block`,
   social: "about-social-block",
 };
-const BLOCKS = [
-  BLOCK_IDS.intro,
-  BLOCK_IDS.bio,
-  ...LISTS.map(({ label }) => BLOCK_IDS.list(label)),
-  BLOCK_IDS.social,
-];
+const BLOCKS = [BLOCK_IDS.intro, BLOCK_IDS.bio, BLOCK_IDS.social];
+const LIST_BLOCKS = LISTS.map(({ label }) => BLOCK_IDS.list(label));
 
 export interface AboutProps {
   /**
@@ -112,7 +108,11 @@ export function About({
       }
       data-colored={color ? true : undefined}
     >
-      <AboutMotion scopeId={SECTION_ID} blockIds={BLOCKS} />
+      <AboutMotion
+        scopeId={SECTION_ID}
+        blockIds={BLOCKS}
+        listIds={LIST_BLOCKS}
+      />
       {/* Decoration in the background, so hidden from assistive tech. */}
       <p className={styles.hello} aria-hidden="true">
         Hello,
