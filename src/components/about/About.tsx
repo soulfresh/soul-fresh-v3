@@ -7,6 +7,7 @@ import { presetSettings } from "@/components/header/headerLayout";
 import { PRESETS } from "@/components/header/presets";
 import type { TaglineSettings } from "@/components/header/taglineMotion";
 
+import { AboutMotion } from "./AboutMotion";
 import { AboutTitle } from "./AboutTitle";
 import { EmailCopy } from "./EmailCopy";
 import { layoutEmail } from "./emailLayout";
@@ -17,8 +18,13 @@ import styles from "./about.module.scss";
 const TITLE = "Hi";
 
 // The intro's white, which the title rises from behind. The section is on
-// a page once, so the id is unique.
+// a page once, so the ids are unique.
 const INTRO_ID = "about-intro";
+// The section, for what watches it (`AboutMotion`).
+const SECTION_ID = "about-section";
+
+// Layout units per em, as `layoutAboutTitle` lays the title out.
+const EM = 100;
 
 // The email address's domain; `data.about.contact` is its user.
 const DOMAIN = "soul-fresh.com";
@@ -32,6 +38,22 @@ const LISTS = [
   { label: "Frameworks", items: data.about.frameworks },
   { label: "Technologies", items: data.about.technologies },
   { label: "Practices", items: data.about.practices },
+];
+
+// The blocks of text, each fading on its own (see `AboutMotion`): the
+// intro, which the title also rises by, the rest of the bio, the lists
+// and the links.
+const BLOCK_IDS = {
+  intro: "about-intro-block",
+  bio: "about-bio-block",
+  list: (label: string) => `about-${label.toLowerCase()}-block`,
+  social: "about-social-block",
+};
+const BLOCKS = [
+  BLOCK_IDS.intro,
+  BLOCK_IDS.bio,
+  ...LISTS.map(({ label }) => BLOCK_IDS.list(label)),
+  BLOCK_IDS.social,
 ];
 
 export interface AboutProps {
@@ -61,6 +83,12 @@ export interface AboutProps {
  * inline SVG, so it needs no icon font. Server rendered, apart from the
  * title's rise and the years of experience, which count to the year the
  * page was built and, once hydrated, to the current year (`YearsSince`).
+ *
+ * Each block of text fades in and out on its own by its place on screen,
+ * as the project details do (see `AboutMotion`), so the section must be
+ * inside a `ProjectSettingsProvider`; the title rises once the intro is
+ * fully in view. The lists sit beside the title, bio and links on wide
+ * screens.
  */
 export function About({
   color,
@@ -68,44 +96,60 @@ export function About({
   className,
 }: AboutProps) {
   const { contact, github, linkedin } = data.about;
+  const title = layoutAboutTitle(TITLE);
 
   return (
     <div
+      id={SECTION_ID}
       className={className ? `${styles.about} ${className}` : styles.about}
-      style={color ? ({ "--about-color": color } as CSSProperties) : undefined}
+      style={
+        {
+          // The title's height in its own ems, so the lists beside the
+          // column can start below it, level with the bio.
+          "--title-ems": (title.top + title.bottom) / EM,
+          ...(color && { "--about-color": color }),
+        } as CSSProperties
+      }
       data-colored={color ? true : undefined}
     >
+      <AboutMotion scopeId={SECTION_ID} blockIds={BLOCKS} />
       {/* Decoration in the background, so hidden from assistive tech. */}
       <p className={styles.hello} aria-hidden="true">
         Hello,
       </p>
-      <AboutTitle
-        title={TITLE}
-        layout={layoutAboutTitle(TITLE)}
-        behindId={INTRO_ID}
-        motion={motion}
-      />
-      <div className={styles.bio}>
-        <p className={styles.intro}>
-          <span id={INTRO_ID} className={styles.highlight}>
-            I&apos;m Marc. I&apos;m a software engineer and creative
-            technologist with over{" "}
-            <YearsSince since={START_YEAR} builtIn={new Date().getFullYear()} />{" "}
-            years of experience working at the intersection of software
-            development, design, and product strategy.
-          </span>
-        </p>
-        <p>
-          <span className={styles.highlight}>
-            I&apos;ve worked across web, mobile, and desktop applications, from
-            full-stack development to real-time graphics/audio and embedded
-            systems. With my product management and UX design experience, I
-            enjoy being involved in the entire product development process, from
-            figuring out what to build to designing, implementing and releasing
-            it.
-          </span>
-        </p>
-        {/*<p>
+      {/* On each block, the attribute marks what `DetailsFade` measures. */}
+      <div className={styles.column}>
+        <AboutTitle
+          title={TITLE}
+          layout={title}
+          behindId={INTRO_ID}
+          watchId={BLOCK_IDS.intro}
+          motion={motion}
+        />
+        <div className={styles.bio}>
+          <p id={BLOCK_IDS.intro} className={`${styles.intro} ${styles.fade}`}>
+            <span id={INTRO_ID} className={styles.highlight} data-scroll-spring>
+              I&apos;m Marc. I&apos;m a software engineer and creative
+              technologist with over{" "}
+              <YearsSince
+                since={START_YEAR}
+                builtIn={new Date().getFullYear()}
+              />{" "}
+              years of experience working at the intersection of software
+              development, design, and product strategy.
+            </span>
+          </p>
+          <p id={BLOCK_IDS.bio} className={styles.fade}>
+            <span className={styles.highlight} data-scroll-spring>
+              I&apos;ve worked across web, mobile, and desktop applications,
+              from full-stack development to real-time graphics/audio and
+              embedded systems. With my product management and UX design
+              experience, I enjoy being involved in the entire product
+              development process, from figuring out what to build to designing,
+              implementing and releasing it.
+            </span>
+          </p>
+          {/*<p>
           <span className={styles.highlight}>
             I enjoy building products that delight users. I thrive in
             collaborative and creative environments. I believe customer research
@@ -116,41 +160,42 @@ export function About({
             to create something that works beautifully.
           </span>
         </p>*/}
+        </div>
+        <p id={BLOCK_IDS.social} className={`${styles.social} ${styles.fade}`}>
+          <span className={styles.icons} data-scroll-spring>
+            {github && (
+              <a href={github} target="_blank" rel="noopener noreferrer">
+                <GitHubIcon />
+                <span className={styles.visuallyHidden}>
+                  GitHub (opens in a new tab)
+                </span>
+              </a>
+            )}
+            {linkedin && (
+              <a href={linkedin} target="_blank" rel="noopener noreferrer">
+                <LinkedInIcon />
+                <span className={styles.visuallyHidden}>
+                  LinkedIn (opens in a new tab)
+                </span>
+              </a>
+            )}
+          </span>
+          <EmailCopy
+            user={contact}
+            domain={DOMAIN}
+            outline={layoutEmail(`${contact}@${DOMAIN}`)}
+          />
+        </p>
       </div>
       <div className={styles.lists}>
         {LISTS.map(({ label, items }) => (
-          <p key={label}>
-            <span className={styles.highlight}>
+          <p key={label} id={BLOCK_IDS.list(label)} className={styles.fade}>
+            <span className={styles.highlight} data-scroll-spring>
               <strong>{label}:</strong> {items.join(", ")}
             </span>
           </p>
         ))}
       </div>
-      <p className={styles.social}>
-        <span className={styles.icons}>
-          {github && (
-            <a href={github} target="_blank" rel="noopener noreferrer">
-              <GitHubIcon />
-              <span className={styles.visuallyHidden}>
-                GitHub (opens in a new tab)
-              </span>
-            </a>
-          )}
-          {linkedin && (
-            <a href={linkedin} target="_blank" rel="noopener noreferrer">
-              <LinkedInIcon />
-              <span className={styles.visuallyHidden}>
-                LinkedIn (opens in a new tab)
-              </span>
-            </a>
-          )}
-        </span>
-        <EmailCopy
-          user={contact}
-          domain={DOMAIN}
-          outline={layoutEmail(`${contact}@${DOMAIN}`)}
-        />
-      </p>
     </div>
   );
 }

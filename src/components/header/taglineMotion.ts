@@ -89,7 +89,8 @@ export const DEFAULT_TAGLINE: TaglineSettings = {
  *
  * `waitScale` shrinks the waiting letters about where they wait,
  * `waitAt`, in the glyphs' units; they grow back to full size as they
- * stretch into place.
+ * stretch into place. Returns the rise's timeline, for anything that
+ * moves with it.
  */
 export function useRisingLine({
   watch,
@@ -118,7 +119,7 @@ export function useRisingLine({
   angle?: number;
   waitScale?: number;
   waitAt?: Point;
-}): void {
+}): Timeline {
   const timeline = useTimeline(riseSeconds(settings));
   const { play } = timeline;
 
@@ -153,6 +154,7 @@ export function useRisingLine({
     waitScale,
     waitAt,
   });
+  return timeline;
 }
 
 /** How long a line's rise takes: until its last piece arrives. */
