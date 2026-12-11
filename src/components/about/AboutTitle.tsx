@@ -15,6 +15,10 @@ import styles from "./about.module.scss";
 
 // Layout units per em, as `layoutAboutTitle` lays it out.
 const EM = 100;
+// How far the watched block has faded in before the title rises, and
+// below which it drops back. Short of 1: the fade chases the scroll and
+// only settles at 1 a few tenths of a second after it looks there.
+const FADED_IN = 0.95;
 
 /**
  * The about section's title as a heading, drawn as Cal Sans letter paths,
@@ -26,9 +30,9 @@ const EM = 100;
  * Once enhanced, they wait behind the white of the text below (the element
  * with the id `behindId`, which paints over the title), and rise out from
  * behind it into place with `motion`, as the header's tagline lines do,
- * once the block with the id `watchId` has fully faded in (its
- * `--details-lift`, which `DetailsFade` sets, reaches 1; see
- * `AboutMotion`), and drop back as soon as it starts to fade again. Where
+ * once the block with the id `watchId` has all but faded in (its
+ * `--details-lift`, which `DetailsFade` sets, reaches `FADED_IN`; see
+ * `AboutMotion`), and drop back as soon as it fades below that. Where
  * the block's CSS keeps the fade off (`--details-fade`), on small screens,
  * they rise once the block is fully in view instead, and drop back when
  * it goes below the bottom of the window. The SVG doesn't clip them, so
@@ -112,8 +116,8 @@ export function AboutTitle({
     rises,
     settings: motion,
   });
-  // Played by the block's fade: in once it's fully faded in, and back as
-  // soon as it fades again. `DetailsFade` writes the lift to the block's
+  // Played by the block's fade: in once it's `FADED_IN`, and back as soon
+  // as it's below that. `DetailsFade` writes the lift to the block's
   // style on every frame it changes, so a mutation observer sees each
   // change without polling. The lift is gone while the fade is off, far
   // from the screen, which counts as faded.
@@ -124,7 +128,7 @@ export function AboutTitle({
     let shown = false;
     const check = () => {
       const lift = parseFloat(block.style.getPropertyValue("--details-lift"));
-      const full = lift >= 1;
+      const full = lift >= FADED_IN;
       if (full === shown) return;
       shown = full;
       play(full ? 1 : 0);
