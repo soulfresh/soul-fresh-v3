@@ -257,8 +257,17 @@ $hello-ems: 2.94;
   font-size: $f-ll;
 }
 
+// How far past a list's box its reveal reaches, so the highlight's shadow,
+// which falls outside the box, shows once revealed.
+$wipe-reach: 10px;
+
 // Each list a paragraph of its own: the label bold, then the items. Grey
 // rather than faded, so their white background stays solid.
+//
+// As well as fading, each list wipes open from left to right as it comes
+// into view, by the same `--details-lift` as its fade (see `.fade`), so
+// the two keep pace: clipped on the right by what's left of the lift,
+// from all of it, plus the reach, to nothing. Whole, without the lift.
 .lists {
   font-size: 0.9em;
   font-style: italic;
@@ -267,6 +276,18 @@ $hello-ems: 2.94;
 
   p {
     margin-bottom: px($s-l);
+  }
+
+  @media (min-width: layout.$inset-breakpoint) {
+    p {
+      clip-path: inset(
+        0
+        calc(
+          (1 - var(--details-lift, 1)) * (100% + $wipe-reach) - $wipe-reach
+        )
+        (-$wipe-reach) 0
+      );
+    }
   }
 }
 
