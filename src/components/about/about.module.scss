@@ -1,9 +1,31 @@
 @use 'variables' as *;
 @use '../project/layout';
 
+// From this width the section is two columns: the title, bio and links on
+// the left, the lists on the right.
+$two-columns: 1000px;
+
+// The title's size, which the lists beside the column measure from.
+$title-size: clamp(2.5rem, 8vw, 5rem);
+
 // Sizes and spacing from the current homepage's about section
-// (`components/experience/experience.scss`, `app/page.scss`).
+// (`components/experience/experience.scss`, `app/page.scss`). One column,
+// up to a comfortable measure; from `$two-columns` up, a grid of two, the
+// lists beside the column and starting below the title, level with the
+// bio.
+//
+// `--details-fade: on` lets `DetailsFade` fade each block of text, from
+// $inset-breakpoint up, as the project details; without the flag its
+// script stays off. It fades a block in once its top is
+// `--details-fade-in` above the bottom of the window, and out once it's
+// only `--details-fade-out` below the top, each over
+// `--details-fade-distance` of scroll (see `project.module.scss`). The
+// blocks inherit these.
 .about {
+  --details-fade-in: 150px;
+  --details-fade-out: 100px;
+  --details-fade-distance: 150px;
+
   max-width: 500px;
   font-family: $f-body;
   font-size: $f-m;
@@ -11,6 +33,30 @@
 
   p {
     margin: 0 0 1em;
+  }
+
+  @media (min-width: layout.$inset-breakpoint) {
+    --details-fade: on;
+  }
+
+  @media (min-width: $two-columns) {
+    display: grid;
+    grid-template-areas: 'column lists';
+    grid-template-columns: 1fr 1fr;
+    column-gap: 4rem;
+    max-width: 1040px;
+    width: 100%;
+
+    > .column {
+      grid-area: column;
+    }
+
+    > .lists {
+      grid-area: lists;
+      // Below the title, which the column holds: its height, in its ems
+      // (`--title-ems`, set inline; see `About`), and its margin.
+      margin-top: calc(var(--title-ems, 1) * #{$title-size} + #{px($s-l)});
+    }
   }
 
   // Lifted over the homepage's fixed header, as the project titles and
@@ -35,7 +81,7 @@
 // background behind it.
 .title {
   margin: 0 0 px($s-l);
-  font-size: clamp(2.5rem, 8vw, 5rem);
+  font-size: $title-size;
   line-height: 1;
   fill: #fff;
   mix-blend-mode: exclusion;
@@ -63,6 +109,28 @@
   .about[data-colored] .title {
     fill: CanvasText;
     mix-blend-mode: normal;
+  }
+}
+
+// A block of text, fading in and out on its own by where it sits on
+// screen, by `--details-lift`, which `DetailsFade` sets on it (see
+// `AboutMotion`); fully opaque without it, and below $inset-breakpoint.
+// Lets clicks through while it's less than half shown
+// (`data-details-faded`), so the links don't take taps while faded.
+// Always positioned and lifted, so it paints over the title whether or
+// not either is fading: the title's fade makes it a stacking context,
+// painted after unpositioned blocks, which would put it over the intro's
+// white that its letters are meant to be behind.
+.fade {
+  position: relative;
+  z-index: 1;
+
+  @media (min-width: layout.$inset-breakpoint) {
+    opacity: var(--details-lift, 1);
+
+    &[data-details-faded] {
+      pointer-events: none;
+    }
   }
 }
 
@@ -130,26 +198,31 @@ $hello-ems: 2.94;
   // Zoomed up from the bottom of the window, smaller and tilted the other
   // way, turning as it rises, easing out, and faded in, by the scroll,
   // over 80% of the window's height from when `$hello-start` of the
-  // section has scrolled into view. With reduced motion it only fades,
-  // where it rests. Where the browser can't drive it by the scroll, it's
-  // left out, as it would show over the whole page.
+  // section has scrolled into view; then faded back out over half the
+  // window's height as the section leaves the top of the window, so it
+  // doesn't hang over the projects below. With reduced motion it only
+  // fades, where it rests. Where the browser can't drive it by the scroll,
+  // it's left out, as it would show over the whole page.
   display: none;
 
   @supports (animation-timeline: view()) {
     display: block;
-    // Cubic out, for the move; the fade is linear.
-    animation-name: hello-move, hello-fade;
+    // Cubic out, for the move; the fades are linear.
+    animation-name: hello-move, hello-fade, hello-out;
     animation-duration: auto;
-    animation-timing-function: cubic-bezier(0.33, 1, 0.68, 1), linear;
+    animation-timing-function: cubic-bezier(0.33, 1, 0.68, 1), linear, linear;
     animation-fill-mode: both;
     animation-timeline: --about;
-    // `entry-crossing`, as percentages of the section's own height, where
-    // `entry`'s would be of the window's, the section being taller.
-    animation-range: entry-crossing $hello-start
-      entry-crossing calc($hello-start + 80svh);
+    // `entry-crossing` and `exit-crossing`, as percentages of the section's
+    // own height, where `entry`'s and `exit`'s would be of the window's,
+    // the section being taller.
+    animation-range:
+      entry-crossing $hello-start entry-crossing calc($hello-start + 80svh),
+      entry-crossing $hello-start entry-crossing calc($hello-start + 80svh),
+      exit-crossing 0% exit-crossing 50svh;
 
     @media (prefers-reduced-motion: reduce) {
-      animation-name: none, hello-fade;
+      animation-name: none, hello-fade, hello-out;
     }
   }
 }
@@ -174,15 +247,28 @@ $hello-ems: 2.94;
   }
 }
 
+@keyframes hello-out {
+  to {
+    opacity: 0;
+  }
+}
+
 .intro {
   font-size: $f-ll;
 }
 
+// How far past a list's box its reveal reaches, so the highlight's shadow,
+// which falls outside the box, shows once revealed.
+$wipe-reach: 10px;
+
 // Each list a paragraph of its own: the label bold, then the items. Grey
 // rather than faded, so their white background stays solid.
+//
+// As well as fading, each list wipes open from left to right as it comes
+// into view, by the same `--details-lift` as its fade (see `.fade`), so
+// the two keep pace: clipped on the right by what's left of the lift,
+// from all of it, plus the reach, to nothing. Whole, without the lift.
 .lists {
-  // More room above the links than between the lists.
-  margin-bottom: px($s-xl);
   font-size: 0.9em;
   font-style: italic;
   line-height: 1.5;
@@ -191,16 +277,38 @@ $hello-ems: 2.94;
   p {
     margin-bottom: px($s-l);
   }
+
+  @media (min-width: layout.$inset-breakpoint) {
+    p {
+      clip-path: inset(
+        0
+        calc(
+          (1 - var(--details-lift, 1)) * (100% + $wipe-reach) - $wipe-reach
+        )
+        (-$wipe-reach) 0
+      );
+    }
+  }
 }
 
 // The icon links and the email address in a row, which wraps on phones,
 // putting the address on a line of its own, against the left edge. Further
-// from the icons across than they are from each other.
+// from the icons across than they are from each other. In one column,
+// where the lists follow, more room below the row than between the lists.
 .social {
   display: flex;
   flex-wrap: wrap;
   gap: px($s-l) px($s-m + $s-l);
   align-items: center;
+
+  // Over the section's paragraph margin, which is more specific.
+  .about & {
+    margin-bottom: px($s-xl);
+
+    @media (min-width: $two-columns) {
+      margin-bottom: 1em;
+    }
+  }
 
   a,
   .copy {

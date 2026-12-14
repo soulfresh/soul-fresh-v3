@@ -12,8 +12,9 @@
 // container, so nothing inside stops scrolling with the window.
 .projects {
   position: relative;
-  // Lets the years fade out by the last project's place on the window.
-  timeline-scope: --last-project;
+  // Lets the years fade in by the first project's place on the window,
+  // and out by the last's.
+  timeline-scope: --first-project, --last-project;
   overflow-x: clip;
   font-family: $f-body;
 }
@@ -45,7 +46,12 @@
     display: contents;
   }
 
-  // The project in the last item, which the years fade out by.
+  // The projects in the first and last items, which the years fade in and
+  // out by.
+  li:first-child > * {
+    view-timeline: --first-project block;
+  }
+
   li:last-child > * {
     view-timeline: --last-project block;
   }
@@ -132,20 +138,20 @@
   }
 
   // Faded by the scroll, where the browser can: in from nothing to their
-  // opacity over half a window's scroll from when the tagline is centred
-  // on the window (see the header's `.tagline`), and back out over half a
-  // window's scroll from when half the last project has left its top
-  // (`exit-crossing`, of the project's own height). Without a tagline, as
-  // in the projects prototype, they don't fade in.
+  // opacity over half a window's scroll from when the first project's top
+  // enters the window's bottom, so they don't show behind the about
+  // section above (`entry-crossing`, of the project's own height), and
+  // back out over half a window's scroll from when half the last project
+  // has left its top.
   @supports (animation-timeline: view()) {
     ol {
       animation-name: years-in, years-out;
       animation-duration: auto;
       animation-timing-function: linear;
       animation-fill-mode: both;
-      animation-timeline: --tagline, --last-project;
+      animation-timeline: --first-project, --last-project;
       animation-range:
-        contain 50% contain calc(50% + 50vh),
+        entry-crossing 0% entry-crossing 50vh,
         exit-crossing 50% exit-crossing calc(50% + 50vh);
     }
   }

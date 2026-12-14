@@ -112,12 +112,13 @@ export default function Home() {
           </>
         }
       >
+        {/* The about section moves with the projects' reveal settings. */}
         <HomepageProjects>
+          <div id={ABOUT_ID} className={styles.about}>
+            <About color="var(--page-about-color)" />
+          </div>
           <ProjectList />
         </HomepageProjects>
-        <div id={ABOUT_ID} className={styles.about}>
-          <About color="var(--page-about-color)" />
-        </div>
       </HomepageHeader>
       {HomepageSettings && <HomepageSettings />}
     </div>
