@@ -14,7 +14,7 @@ const projects = visibleProjects.filter((p) => p.preview?.type === "video");
 // The element `Project` renders for each, with its year, for the years
 // behind them.
 const projectYears = projects.map((p) => ({
-  id: `${p.id}-project`,
+  id: p.id,
   year: p.year,
 }));
 
