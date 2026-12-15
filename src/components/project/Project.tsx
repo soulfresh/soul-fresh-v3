@@ -44,7 +44,7 @@ export function Project({
   project: ProjectData;
   color?: string;
 }) {
-  const projectId = `${project.id}-project`;
+  const projectId = project.id;
   const videoId = `${project.id}-video`;
   const item: RevealItem = {
     id: project.id,
