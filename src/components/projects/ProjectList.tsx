@@ -4,7 +4,6 @@ import { PROJECTS_ID } from "@/components/homepage/sections";
 import { PRESETS } from "@/components/project/presets";
 import { Project } from "@/components/project/Project";
 
-import { EnhancedList } from "./EnhancedList";
 import { ProjectYears } from "./ProjectYears";
 
 import styles from "./projects.module.scss";
@@ -23,8 +22,8 @@ const projectYears = projects.map((p) => ({
  * The homepage's projects, each as the details prototype shows it (see
  * `Project`), so tuning a project there tunes them all. The server renders
  * them at rest, with no JavaScript, spaced by the first reveal preset's
- * gap, doubled on small screens and without JavaScript (see
- * `EnhancedList`).
+ * gap, doubled on small screens. The spacing is the same with and without
+ * JavaScript, so hash links to projects line up.
  * Once enhanced, on large screens, their years drift behind them (see
  * `ProjectYears`). Must be inside `ProjectSettings` or
  * `ProjectSettingsProvider`, and there must be a reveal preset.
@@ -42,7 +41,7 @@ export function ProjectList() {
       <h2 id="projects-heading" className={styles.heading}>
         Projects
       </h2>
-      <EnhancedList
+      <ul
         className={styles.list}
         style={{ "--gap": `${PRESETS[0].gap}vh` } as React.CSSProperties}
       >
@@ -51,7 +50,7 @@ export function ProjectList() {
             <Project project={project} />
           </li>
         ))}
-      </EnhancedList>
+      </ul>
     </section>
   );
 }
