@@ -36,6 +36,8 @@ $max-video-height: 60svh;
   display: flex;
   flex-direction: column;
   align-items: flex-start;
+  // Reached from a hash link, it clears the fixed header.
+  scroll-margin-top: calc(var(--corner-margin) + var(--corner-height));
 
   @media (min-width: $inset-breakpoint) {
     --inset-x: #{$details-inset};
