@@ -1,3 +1,5 @@
+import { readdirSync } from "node:fs";
+
 import { Command } from "commander";
 
 import { run, runAll } from "../run";
@@ -65,5 +67,22 @@ export const release = toolCommand(
   "release",
   "Deploy to Firebase Hosting (merging to main deploys automatically)",
   "firebase deploy",
-  (args) => run("firebase", ["deploy", ...args]),
+  (args) => {
+    // The build copies public/ into dist/, local videos included.
+    if (readdirSafe("dist/local-videos").some((name) => !name.startsWith("."))) {
+      throw new Error(
+        "dist/local-videos has files: empty public/local-videos and rebuild before releasing.",
+      );
+    }
+    return run("firebase", ["deploy", ...args]);
+  },
 );
+
+/** A directory's entries, or none when it doesn't exist. */
+function readdirSafe(dir: string): string[] {
+  try {
+    return readdirSync(dir);
+  } catch {
+    return [];
+  }
+}

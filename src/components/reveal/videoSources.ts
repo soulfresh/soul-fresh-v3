@@ -1,7 +1,13 @@
 import type { Project } from "@/app/data";
 
-/** Where the project videos are hosted; the data lists their filenames. */
-const VIDEO_ROOT = "https://storage.googleapis.com/soul-fresh-com-videos";
+/**
+ * Where the project videos are hosted; the data lists their filenames.
+ * `NEXT_PUBLIC_VIDEO_ROOT` overrides it, which Next inlines at build time, so
+ * local encodes can be tried out from `public/local-videos` (see the README).
+ */
+const VIDEO_ROOT =
+  process.env.NEXT_PUBLIC_VIDEO_ROOT ||
+  "https://storage.googleapis.com/soul-fresh-com-videos";
 
 export interface VideoSource {
   src: string;
