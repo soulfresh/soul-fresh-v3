@@ -88,7 +88,7 @@ committed.
 - In Final Cut Pro, create two empty projects
   - 960 x 720
   - 640 x 480
-- Import the screenshot into FPX
+- Import the screen recording into FPX
   - Add 150% speed up
 - Export both projects to Compressor and from compressor export two versions
   - uncompressed .mov
