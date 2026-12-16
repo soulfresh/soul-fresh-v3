@@ -139,7 +139,9 @@ async function sourceWidth(input: string): Promise<number> {
     "csv=p=0",
     input,
   ]);
-  const width = Number(stdout.trim());
+  // Some files (e.g. with a timecode track) make ffprobe print the stream
+  // section more than once, so read just the first line.
+  const width = Number(stdout.trim().split("\n")[0]);
   if (!Number.isInteger(width) || width <= 0) {
     throw new Error(`Could not read the video width of ${input}`);
   }
@@ -221,6 +223,10 @@ function mp4Args(width: number, quality: number) {
     // Metadata first, so playback can start before the download finishes.
     "-movflags",
     "+faststart",
+    // Final Cut exports carry a timecode, which the muxer would otherwise
+    // write as a (useless to browsers) tmcd track.
+    "-write_tmcd",
+    "0",
   ];
 }
 
