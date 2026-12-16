@@ -10,6 +10,7 @@ import {
   start,
   typecheck,
 } from "./commands/tools";
+import { video } from "./commands/video";
 
 const program = new Command()
   .name("yarn cli")
@@ -20,7 +21,8 @@ const program = new Command()
   .addCommand(lint)
   .addCommand(typecheck)
   .addCommand(release)
-  .addCommand(fonts);
+  .addCommand(fonts)
+  .addCommand(video);
 
 // Help colors. Commander strips them when the output isn't a terminal or
 // NO_COLOR is set.
