@@ -7,7 +7,7 @@ import type { Project } from "@/app/data";
  */
 const VIDEO_ROOT =
   process.env.NEXT_PUBLIC_VIDEO_ROOT ||
-  "https://storage.googleapis.com/soul-fresh-com-videos";
+  "https://storage.googleapis.com/soul-fresh-com-videos/v2";
 
 export interface VideoSource {
   src: string;

@@ -80,21 +80,20 @@ committed.
 
 ### Creating videos
 
-- Screen capture at least 960 x 720 using Quicktime
+- Screen capture at least 960 x 720 on a retinal display using Quicktime
   - Make sure the video capture is inside the web page border so the site
     completely fills the video and you don't have any borders.
   - To include audio, I used [Background Music app](https://github.com/kyleneideck/BackgroundMusic)
   - Save the screen capture into the video project `Work/Websites` folder
-- In Final Cut Pro, create two empty projects
-  - 960 x 720
-  - 640 x 480
-- Import the screen recording into FPX
+- In Final Cut Pro, create a new project at the screen recording resolution
+  (Custom: 1920 x 1440, 30p, Apple ProRes 422, Rec. 709)
+  - Import the screen recording into FPX
   - Add 150% speed up
-- Export both projects to Compressor and from compressor export two versions
-  - uncompressed .mov
-  - .mp4 (H.264 with AAC audio)
-- Convert the .mov to .webm using my `mov2webm` alias
-  - `ffmpeg -i "$mov" -c:v libvpx-vp9 -pix_fmt yuva420p "${$(basename $mov)}".webm`
+- Export an uncompressed reference file using the settings:
+  - Cmd + e
+  - Same settings as input (1920 x 1440, 30p, Apple ProRes 422, Rec. 709)
+- Convert the .mov to .mp4/.webm files using the `.sf video` command
+  - `sf video --in-dir ~/Movies/SoulFresh\ Portfolio/Work/xxx --out-dir ~/Movies/SoulFresh\ Portfolio/Exports/xxx`
 - Create a poster frame using Preview
   - Open the .mov in Quicktime
   - Find a nice frame
