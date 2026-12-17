@@ -1,0 +1,100 @@
+@use 'variables' as *;
+
+// A big, faint, tilted word fixed behind a section, like the about
+// section's "Hello," and the contact section's "Phew!": fixed in the
+// middle of the window across, and `$rest` down it, like the projects'
+// years behind them. Not lifted like the rest of the section, so it paints
+// behind it, over the gradient, and lets clicks through. Sized to be
+// `$width` wide, given how many ems wide the word is in its font
+// (Raleway, black), measured.
+//
+// Zoomed up from the bottom of the window, smaller and tilted the other
+// way, turning as it rises, easing out, and faded in, by the scroll, over
+// 80% of the window's height from when `$start` of the section has
+// scrolled into view; then faded back out over half the window's height
+// as the section leaves the top of the window, so it doesn't hang over
+// what follows. With reduced motion it only fades, where it rests. Where
+// the browser can't drive it by the scroll, it's left out, as it would
+// show over the whole page.
+//
+// The caller sets the colour and any blend, and names the section's
+// `view-timeline` as `$timeline`. Include `keyframes` once at the top
+// level of the same module.
+
+// How much smaller the word starts, and how much of it shows then, above
+// the bottom of the window.
+$start-scale: 0.6;
+$start-shown: 0.75;
+
+// Where its middle ends up, down the window.
+$rest: 75svh;
+
+// Its tilt at rest. It starts tilted the other way.
+$tilt: -3deg;
+
+@mixin word($timeline, $width, $ems, $start: 30%) {
+  position: fixed;
+  top: $rest;
+  left: 50%;
+  z-index: auto;
+  margin: 0;
+  font-family: $f-body;
+  font-size: calc($width / $ems);
+  font-weight: $f-bold;
+  line-height: 1;
+  white-space: nowrap;
+  opacity: 0.2;
+  transform: translate(-50%, -50%) rotate($tilt);
+  pointer-events: none;
+  display: none;
+
+  @supports (animation-timeline: view()) {
+    display: block;
+    // Cubic out, for the move; the fades are linear.
+    animation-name: background-word-move, background-word-fade,
+      background-word-out;
+    animation-duration: auto;
+    animation-timing-function: cubic-bezier(0.33, 1, 0.68, 1), linear, linear;
+    animation-fill-mode: both;
+    animation-timeline: $timeline;
+    // `entry-crossing` and `exit-crossing`, as percentages of the section's
+    // own height, where `entry`'s and `exit`'s would be of the window's,
+    // the section being taller.
+    animation-range:
+      entry-crossing $start entry-crossing calc($start + 80svh),
+      entry-crossing $start entry-crossing calc($start + 80svh),
+      exit-crossing 0% exit-crossing 50svh;
+
+    @media (prefers-reduced-motion: reduce) {
+      animation-name: none, background-word-fade, background-word-out;
+    }
+  }
+}
+
+// The word's keyframes. Starts with `$start-shown` of its scaled height
+// above the bottom of the window: its middle at the bottom of the window,
+// less the part of its scaled height that shows below its middle.
+// Percentages in translate are of its own size.
+@mixin keyframes {
+  @keyframes background-word-move {
+    from {
+      transform: translate(
+          -50%,
+          calc(-50% + #{100svh - $rest} - #{($start-shown - 0.5) * $start-scale * 100%})
+        )
+        rotate(-$tilt) scale($start-scale);
+    }
+  }
+
+  @keyframes background-word-fade {
+    from {
+      opacity: 0;
+    }
+  }
+
+  @keyframes background-word-out {
+    to {
+      opacity: 0;
+    }
+  }
+}

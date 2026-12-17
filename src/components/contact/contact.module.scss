@@ -1,0 +1,141 @@
+@use 'variables' as *;
+@use '../project/layout';
+@use 'background-word' as word;
+
+// How wide the "Phew!" is, never narrower than 500px, so on phones it's
+// cut off by the window's edges, and how many ems wide it is in its font
+// (Raleway, black), measured, to size it by.
+$phew-width: max(500px, 70vw);
+$phew-ems: 3.06;
+
+// The closing call to action, centred at the bottom of the page, with
+// room above it after the projects and more below it to the page's end,
+// so it can scroll a little higher than the window's bottom edge. On
+// small screens, where a project's details sit below its video, it fills
+// a window's height, so once the page is scrolled to its end the last
+// project's details are out of the window. Positioned, so it paints over
+// the background gradient; without a z-index, so its text still blends
+// with the gradient. Clipped sideways, as its "Phew!" is wider than a
+// phone.
+.contact {
+  @include layout.side-padding;
+
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  padding-block: 15vh 20svh;
+  overflow-x: clip;
+  text-align: center;
+  font-family: $f-body;
+
+  @media (max-width: #{layout.$inset-breakpoint - 1px}) {
+    min-height: 100svh;
+  }
+
+  // The "Phew!" zooms in by how far this has scrolled into the window.
+  view-timeline: --contact block;
+}
+
+// Visually hidden (see Contact).
+.heading {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+// Coloured and blended as the logos are (`--logo-fill`, `--logo-blend`,
+// from the header preset; see `layoutVars`): white in exclusion on presets
+// that blend them, else the page's ink. On each piece rather than the
+// section, so the "Copied" label keeps its own colours. Nothing between
+// them and the page makes a stacking context, so they blend with the
+// background behind them.
+%blended {
+  position: relative;
+  color: var(--logo-fill, #111);
+  mix-blend-mode: var(--logo-blend, normal);
+
+  // Forced colours leave blends alone, so the white, blended text could
+  // vanish against the forced background.
+  @media (forced-colors: active) {
+    color: CanvasText;
+    mix-blend-mode: normal;
+  }
+}
+
+// The two lines, each wrapping evenly where it must: the first, bigger
+// and bold; the second, lighter and a little smaller. Both smaller on
+// small screens.
+.line {
+  @extend %blended;
+
+  max-width: 1100px;
+  margin: 0 0 0.5em;
+  line-height: 1.3;
+  text-wrap: balance;
+}
+
+.first {
+  font-size: 50px;
+  font-weight: 700;
+
+  @media (max-width: #{layout.$inset-breakpoint - 1px}) {
+    font-size: 40px;
+  }
+}
+
+.second {
+  font-size: 40px;
+  font-weight: $f-light;
+
+  @media (max-width: #{layout.$inset-breakpoint - 1px}) {
+    font-size: 30px;
+  }
+}
+
+// The address, the about section's email button, in the text's colour
+// (its `--link-color`). Holds "Copied" above the address; the blend goes
+// on the button, so the label keeps its own colours.
+.email {
+  margin-top: px($s-l);
+  --link-color: var(--logo-fill, #111);
+
+  button {
+    @extend %blended;
+
+    color: var(--link-color);
+
+    // A little darker on hover and keyboard focus, whatever the color.
+    &:hover,
+    &:focus-visible {
+      color: color-mix(in oklab, var(--link-color) 75%, #000);
+    }
+
+    // Darkens quickly and lightens back at a quarter of the speed. The
+    // state being entered sets the duration.
+    @media (prefers-reduced-motion: no-preference) {
+      transition: color $t-s * 4;
+
+      &:hover,
+      &:focus-visible {
+        transition-duration: $t-s;
+      }
+    }
+  }
+}
+
+// Big, faint and tilted behind the section, coloured and blended as the
+// text is, as `background-word` draws it, by the section's scroll.
+.contact > .phew {
+  @include word.word(--contact, $phew-width, $phew-ems);
+
+  color: var(--logo-fill, #111);
+  mix-blend-mode: var(--logo-blend, normal);
+}
+
+@include word.keyframes;

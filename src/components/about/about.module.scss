@@ -1,5 +1,6 @@
 @use 'variables' as *;
 @use '../project/layout';
+@use 'background-word' as word;
 
 // From this width the section is two columns: the title, bio and links on
 // the left, the lists on the right.
@@ -155,103 +156,21 @@ $title-size: clamp(2.5rem, 8vw, 5rem);
   box-decoration-break: clone;
 }
 
-// How much smaller the "Hello," starts, and how much of it shows then,
-// above the bottom of the window.
-$hello-start-scale: 0.6;
-$hello-start-shown: 0.75;
-
-// How much of the section has scrolled into view when it starts to
-// appear.
-$hello-start: 30%;
-
-// Where its middle ends up, down the window, and its tilt there. It
-// starts tilted the other way.
-$hello-rest: 75svh;
-$hello-tilt: -3deg;
-
 // How wide the "Hello," is, never narrower than 500px, so on phones it's
 // cut off by the window's edges, and how many ems wide it is in its font
 // (Raleway, black), measured, to size it by.
 $hello-width: max(500px, 70vw);
 $hello-ems: 2.94;
 
-// Big, faint and tilted, in the links' color, fixed in the middle of the
-// window across, and a quarter of the way up it (`$hello-rest`), like the projects' years behind them. Not lifted like the rest
-// of the section, so it paints behind it, over the gradient, and lets
-// clicks through. Sized to be `$hello-width` wide.
+// Big, faint and tilted behind the section, in the links' color, as
+// `background-word` draws it, by the section's scroll.
 .about > .hello {
-  position: fixed;
-  top: $hello-rest;
-  left: 50%;
-  z-index: auto;
-  margin: 0;
+  @include word.word(--about, $hello-width, $hello-ems);
+
   color: var(--about-color, currentColor);
-  font-family: $f-body;
-  font-size: calc($hello-width / $hello-ems);
-  font-weight: $f-bold;
-  line-height: 1;
-  white-space: nowrap;
-  opacity: 0.2;
-  transform: translate(-50%, -50%) rotate($hello-tilt);
-  pointer-events: none;
-
-  // Zoomed up from the bottom of the window, smaller and tilted the other
-  // way, turning as it rises, easing out, and faded in, by the scroll,
-  // over 80% of the window's height from when `$hello-start` of the
-  // section has scrolled into view; then faded back out over half the
-  // window's height as the section leaves the top of the window, so it
-  // doesn't hang over the projects below. With reduced motion it only
-  // fades, where it rests. Where the browser can't drive it by the scroll,
-  // it's left out, as it would show over the whole page.
-  display: none;
-
-  @supports (animation-timeline: view()) {
-    display: block;
-    // Cubic out, for the move; the fades are linear.
-    animation-name: hello-move, hello-fade, hello-out;
-    animation-duration: auto;
-    animation-timing-function: cubic-bezier(0.33, 1, 0.68, 1), linear, linear;
-    animation-fill-mode: both;
-    animation-timeline: --about;
-    // `entry-crossing` and `exit-crossing`, as percentages of the section's
-    // own height, where `entry`'s and `exit`'s would be of the window's,
-    // the section being taller.
-    animation-range:
-      entry-crossing $hello-start entry-crossing calc($hello-start + 80svh),
-      entry-crossing $hello-start entry-crossing calc($hello-start + 80svh),
-      exit-crossing 0% exit-crossing 50svh;
-
-    @media (prefers-reduced-motion: reduce) {
-      animation-name: none, hello-fade, hello-out;
-    }
-  }
 }
 
-// Starts with `$hello-start-shown` of its scaled height above the bottom
-// of the window: its middle at the bottom of the window, less the part of
-// its scaled height that shows below its middle. Percentages in
-// translate are of its own size.
-@keyframes hello-move {
-  from {
-    transform: translate(
-        -50%,
-        calc(-50% + #{100svh - $hello-rest} - #{($hello-start-shown - 0.5) * $hello-start-scale * 100%})
-      )
-      rotate(-$hello-tilt) scale($hello-start-scale);
-  }
-}
-
-@keyframes hello-fade {
-  from {
-    opacity: 0;
-  }
-}
-
-@keyframes hello-out {
-  to {
-    opacity: 0;
-  }
-}
+@include word.keyframes;
 
 .intro {
   font-size: $f-ll;

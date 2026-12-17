@@ -6,6 +6,9 @@ import { layoutText, calSans400 } from "@/fonts";
 
 import { shapePoints, toPathData } from "@/components/motion/stretch";
 
+/** The email address's domain; `data.about.contact` is its user. */
+export const EMAIL_DOMAIN = "soul-fresh.com";
+
 // Layout units per em. Paths are rounded to 0.01 units, so this keeps the
 // outlines precise.
 export const EM = 100;

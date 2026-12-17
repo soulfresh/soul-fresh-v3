@@ -10,7 +10,7 @@ import type { TaglineSettings } from "@/components/header/taglineMotion";
 import { AboutMotion } from "./AboutMotion";
 import { AboutTitle } from "./AboutTitle";
 import { EmailCopy } from "./EmailCopy";
-import { layoutEmail } from "./emailLayout";
+import { EMAIL_DOMAIN, layoutEmail } from "./emailLayout";
 import { YearsSince } from "./YearsSince";
 
 import styles from "./about.module.scss";
@@ -25,9 +25,6 @@ const SECTION_ID = "about-section";
 
 // Layout units per em, as `layoutAboutTitle` lays the title out.
 const EM = 100;
-
-// The email address's domain; `data.about.contact` is its user.
-const DOMAIN = "soul-fresh.com";
 
 // The year Marc started developing, for the years of experience.
 const START_YEAR = 2002;
@@ -183,8 +180,8 @@ export function About({
           </span>
           <EmailCopy
             user={contact}
-            domain={DOMAIN}
-            outline={layoutEmail(`${contact}@${DOMAIN}`)}
+            domain={EMAIL_DOMAIN}
+            outline={layoutEmail(`${contact}@${EMAIL_DOMAIN}`)}
           />
         </p>
       </div>
