@@ -15,15 +15,19 @@ import { run } from "../run";
  * legible when the video is displayed smaller than it is encoded, e.g. a
  * 1440px-wide encode shown at 960px.
  *
- * Sources vary in size (newer captures are 1920 x 1440, older ones smaller),
- * so the width is a cap: a source narrower than `--width` is encoded at its
- * own width, never upscaled, and the aspect ratio is always kept.
+ * Each source gets a large encode, played on most screens, and a small one
+ * for phones (see `VideoPlayback`). Sources vary in size (newer captures are
+ * 1920 x 1440, older ones smaller), so the widths are caps: a source narrower
+ * than a width is encoded at its own width, never upscaled, and the aspect
+ * ratio is always kept. When both caps land on the same width the small
+ * encode is skipped, as it would duplicate the large one.
  *
  * Output names carry the encoded width and quality so several encodes of one
- * source can sit side by side: `Name-1440-crf30.mp4`, `Name-1440-crf37.webm`.
+ * source can sit side by side: `Name-1440-crf30.mp4`, `Name-640-crf37.webm`.
  */
 
 const DEFAULT_WIDTH = 1440;
+const DEFAULT_SMALL_WIDTH = 640;
 const DEFAULT_QUALITY = 30;
 const INPUT_EXTENSION = ".mov";
 
@@ -32,6 +36,7 @@ interface Options {
   inDir?: string;
   outDir?: string;
   width: number;
+  smallWidth: number;
   quality: number;
   webmQuality?: number;
   force?: boolean;
@@ -52,9 +57,15 @@ export const video = new Command("video")
   )
   .option(
     "--width <px>",
-    "maximum output width; narrower sources keep their own width, and the aspect ratio is kept",
+    "maximum width of the large encode; narrower sources keep their own width, and the aspect ratio is kept",
     positiveInteger,
     DEFAULT_WIDTH,
+  )
+  .option(
+    "--small-width <px>",
+    "maximum width of the small encode, for phones",
+    positiveInteger,
+    DEFAULT_SMALL_WIDTH,
   )
   .option(
     "--quality <crf>",
@@ -74,27 +85,35 @@ export const video = new Command("video")
 
     for (const input of inputs) {
       console.log(color("bold", path.basename(input)));
-      const width = outputWidth(await sourceWidth(input), options.width);
+      const source = await sourceWidth(input);
       const outDir = options.outDir ?? path.dirname(input);
       await mkdir(outDir, { recursive: true });
       const stem = path.basename(input, path.extname(input));
-      const name = (quality: number, extension: string) =>
-        path.join(outDir, `${stem}-${width}-crf${quality}${extension}`);
 
-      await encode(
-        "mp4",
-        input,
-        name(options.quality, ".mp4"),
-        mp4Args(width, options.quality),
-        options.force ?? false,
-      );
-      await encode(
-        "webm",
-        input,
-        name(webmQuality, ".webm"),
-        webmArgs(width, webmQuality),
-        options.force ?? false,
-      );
+      const large = outputWidth(source, options.width);
+      const small = outputWidth(source, options.smallWidth);
+      const widths = small < large ? [large, small] : [large];
+      for (const width of widths) {
+        const name = (quality: number, extension: string) =>
+          path.join(outDir, `${stem}-${width}-crf${quality}${extension}`);
+        await encode(
+          `mp4 ${width}`,
+          input,
+          name(options.quality, ".mp4"),
+          mp4Args(width, options.quality),
+          options.force ?? false,
+        );
+        await encode(
+          `webm ${width}`,
+          input,
+          name(webmQuality, ".webm"),
+          webmArgs(width, webmQuality),
+          options.force ?? false,
+        );
+      }
+      if (widths.length === 1) {
+        step("small", color("dim", `skipped (source is only ${source}px wide)`));
+      }
     }
   });
 
@@ -270,7 +289,7 @@ function positiveInteger(value: string) {
   return number;
 }
 
-/** One indented, aligned line per output, e.g. "  mp4   Name-1440-crf30.mp4". */
+/** One indented, aligned line per output, e.g. "  mp4 1440   Name-1440-crf30.mp4". */
 function step(name: string, outcome: string) {
-  console.log(`  ${name.padEnd(6)}${outcome}`);
+  console.log(`  ${name.padEnd(11)}${outcome}`);
 }
