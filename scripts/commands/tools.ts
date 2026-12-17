@@ -1,6 +1,10 @@
+import { readdirSync } from "node:fs";
+
 import { Command } from "commander";
 
+import { buildPosters } from "../posters";
 import { run, runAll } from "../run";
+import { report } from "./posters";
 
 /**
  * A command that wraps a project tool. Extra arguments and options are
@@ -25,14 +29,21 @@ export const start = toolCommand(
   "start",
   "Start the dev server on http://localhost:3000",
   "next dev",
-  (args) => run("next", ["dev", "--turbopack", ...args]),
+  async (args) => {
+    report(await buildPosters());
+    return run("next", ["dev", "--turbopack", ...args]);
+  },
 );
 
 export const build = toolCommand(
   "build",
   "Build the static site into dist/ (stop the dev server first: the build clears dist/dev)",
   "next build",
-  (args) => run("next", ["build", ...args]),
+  async (args) => {
+    // Any poster whose JPEG wasn't committed still makes it into the build.
+    report(await buildPosters());
+    return run("next", ["build", ...args]);
+  },
 );
 
 export const serve = toolCommand(
@@ -65,5 +76,22 @@ export const release = toolCommand(
   "release",
   "Deploy to Firebase Hosting (merging to main deploys automatically)",
   "firebase deploy",
-  (args) => run("firebase", ["deploy", ...args]),
+  (args) => {
+    // The build copies public/ into dist/, local videos included.
+    if (readdirSafe("dist/local-videos").some((name) => !name.startsWith("."))) {
+      throw new Error(
+        "dist/local-videos has files: empty public/local-videos and rebuild before releasing.",
+      );
+    }
+    return run("firebase", ["deploy", ...args]);
+  },
 );
+
+/** A directory's entries, or none when it doesn't exist. */
+function readdirSafe(dir: string): string[] {
+  try {
+    return readdirSync(dir);
+  } catch {
+    return [];
+  }
+}

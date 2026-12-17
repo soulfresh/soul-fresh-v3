@@ -130,7 +130,7 @@ export const data: ProjectsData = {
         "Hasura",
         "Rails",
       ],
-      year: 2025,
+      year: 2026,
       company: "Apartment Snapshot",
       positions: ["Software Lead"],
       team: 3,
@@ -153,11 +153,93 @@ export const data: ProjectsData = {
           img: "AptSnap.jpg",
         },
         src: {
-          large: ["AptSnap 960 x 720.webm", "AptSnap 960 x 720.mp4"],
-          small: ["AptSnap 640 x 480.webm", "AptSnap 640 x 480.mp4"],
+          large: [
+            "Apt Snap Full-1440-crf37.webm",
+            "Apt Snap Full-1440-crf30.mp4",
+          ],
+          small: [
+            "Apt Snap Full-640-crf37.webm",
+            "Apt Snap Full-640-crf30.mp4",
+          ],
         },
       },
     },
+
+    {
+      id: "lolpxl",
+      name: "LOL PXL",
+      tools: ["C++", "Rust", "OpenGL", "GLSL"],
+      year: 2025,
+      company: "Atom Dance",
+      positions: ["Software Developer"],
+      team: 1,
+      clients: [],
+      description: {
+        product:
+          "LOL PXL is a custom development environment for FFGL video plugin development and video export. It allows developers to run and interact with their plugins as well as defining parameter changes on a timeline for exporting demos.",
+        technical:
+          "Implemented in Rust and includes file watching to hot reload plugins while editing the plugin files and shaders. Also includes FFMPEG integration for video reading and export.",
+      },
+      links: [
+        {
+          name: "Apartment Snapshot",
+          url: "https://www.apartmentsnapshot.com/",
+        },
+      ],
+      preview: {
+        type: "video",
+        meta: {
+          img: "LOL PXL.jpg",
+        },
+        src: {
+          large: [
+            "LOL PXL Full-1440-crf37.webm",
+            "LOL PXL Full-1440-crf30.mp4",
+          ],
+          small: ["LOL PXL Full-640-crf37.webm", "LOL PXL Full-640-crf30.mp4"],
+        },
+      },
+    },
+
+    {
+      id: "lookaway",
+      name: "Look Away",
+      tools: ["SwiftUI", "MacOS"],
+      year: 2025,
+      company: "Atom Dance",
+      positions: ["Software Developer"],
+      team: 1,
+      clients: [],
+      description: {
+        product:
+          "Look Away is a native macOS eye strain prevention utility that encourages you to look away from your screen periodically. It monitors camera/microphone usage and keyboard/mouse interactions to intelligently schedule breaks without interrupting users.",
+        technical:
+          "I implemented a cancellable state machine using Swift structured concurrency and asynchronous streams for activity tracking against various OS APIs. Integrated multi-display window management and deterministic testing through dependency-injected clocks.",
+      },
+      links: [
+        {
+          name: "Apartment Snapshot",
+          url: "https://www.apartmentsnapshot.com/",
+        },
+      ],
+      preview: {
+        type: "video",
+        meta: {
+          img: "Look Away.jpg",
+        },
+        src: {
+          large: [
+            "Look Away Full-1440-crf37.webm",
+            "Look Away Full-1440-crf30.mp4",
+          ],
+          small: [
+            "Look Away Full-640-crf37.webm",
+            "Look Away Full-640-crf30.mp4",
+          ],
+        },
+      },
+    },
+
     {
       id: "self-tour",
       name: "PowerPro Self Tours",
@@ -186,12 +268,12 @@ export const data: ProjectsData = {
         },
         src: {
           large: [
-            "PowerPro Self Tour 960 x 720.webm",
-            "PowerPro Self Tour 960 x 720.mp4",
+            "PowerPro Self Tour Full-1440-crf37.webm",
+            "PowerPro Self Tour Full-1440-crf30.mp4",
           ],
           small: [
-            "PowerPro Self Tour 640 x 480.webm",
-            "PowerPro Self Tour 640 x 480.mp4",
+            "PowerPro Self Tour Full-640-crf37.webm",
+            "PowerPro Self Tour Full-640-crf30.mp4",
           ],
         },
       },
@@ -225,12 +307,12 @@ export const data: ProjectsData = {
         },
         src: {
           large: [
-            "Spider Points 960 x 540.webm",
-            "Spider Points 960 x 540.mp4",
+            "Spider Points Full-1440-crf37.webm",
+            "Spider Points Full-1440-crf30.mp4",
           ],
           small: [
-            "Spider Points 640 x 360.webm",
-            "Spider Points 640 x 360.mp4",
+            "Spider Points Full-640-crf37.webm",
+            "Spider Points Full-640-crf30.mp4",
           ],
         },
       },
@@ -263,8 +345,14 @@ export const data: ProjectsData = {
           img: "Moongold.jpg",
         },
         src: {
-          large: ["Moongold 960 x 720.webm", "Moongold 960 x 720.mp4"],
-          small: ["Moongold 640 x 480.webm", "Moongold 640 x 480.mp4"],
+          large: [
+            "Moongold Full-1440-crf37.webm",
+            "Moongold Full-1440-crf30.mp4",
+          ],
+          small: [
+            "Moongold Full-640-crf37.webm",
+            "Moongold Full-640-crf30.mp4",
+          ],
         },
       },
     },
@@ -291,12 +379,12 @@ export const data: ProjectsData = {
         },
         src: {
           large: [
-            "Collection Builder 960 x 720.webm",
-            "Collection Builder 960 x 720.mp4",
+            "Collection Builder Full-1440-crf37.webm",
+            "Collection Builder Full-1440-crf30.mp4",
           ],
           small: [
-            "Collection Builder 640 x 480.webm",
-            "Collection Builder 640 x 480.mp4",
+            "Collection Builder Full-640-crf37.webm",
+            "Collection Builder Full-640-crf30.mp4",
           ],
         },
       },
@@ -323,8 +411,14 @@ export const data: ProjectsData = {
           img: "Stagency.jpg",
         },
         src: {
-          large: ["Stagency 960 x 720.webm", "Stagency 960 x 720.mp4"],
-          small: ["Stagency 640 x 480.webm", "Stagency 640 x 480.mp4"],
+          large: [
+            "Stagency Full-1440-crf37.webm",
+            "Stagency Full-1440-crf30.mp4",
+          ],
+          small: [
+            "Stagency Full-640-crf37.webm",
+            "Stagency Full-640-crf30.mp4",
+          ],
         },
       },
     },
@@ -349,8 +443,8 @@ export const data: ProjectsData = {
           img: "Zespri.jpg",
         },
         src: {
-          large: ["Zespri 960 x 720.webm", "Zespri 960 x 720.mp4"],
-          small: ["Zespri 640 x 480.webm", "Zespri 640 x 480.mp4"],
+          large: ["Zespri Full-1440-crf37.webm", "Zespri Full-1440-crf30.mp4"],
+          small: ["Zespri Full-640-crf37.webm", "Zespri Full-640-crf30.mp4"],
         },
       },
     },
@@ -377,8 +471,14 @@ export const data: ProjectsData = {
           img: "Flash.jpg",
         },
         src: {
-          large: ["Flash 960 x 720.webm", "Flash 960 x 720.mp4"],
-          small: ["Flash 640 x 480.webm", "Flash 640 x 480.mp4"],
+          large: [
+            "Flash Work Full-960-crf37.webm",
+            "Flash Work Full-960-crf30.mp4",
+          ],
+          small: [
+            "Flash Work Full-640-crf37.webm",
+            "Flash Work Full-640-crf30.mp4",
+          ],
         },
       },
     },
@@ -411,8 +511,14 @@ export const data: ProjectsData = {
           img: "OpenGL.jpg",
         },
         src: {
-          large: ["OpenGL Work 960 x 720.webm", "OpenGL Work 960 x 720.mp4"],
-          small: ["OpenGL Work 640 x 480.webm", "OpenGL Work 640 x 480.mp4"],
+          large: [
+            "OpenGL Work Full-640-crf37.webm",
+            "OpenGL Work Full-640-crf30.mp4",
+          ],
+          small: [
+            "OpenGL Work Full-640-crf37.webm",
+            "OpenGL Work Full-640-crf30.mp4",
+          ],
         },
       },
     },
@@ -456,8 +562,14 @@ export const data: ProjectsData = {
           img: "Beatport.jpg",
         },
         src: {
-          large: ["Beatport 960 x 720.webm", "Beatport 960 x 720.mp4"],
-          small: ["Beatport 640 x 480.webm", "Beatport 640 x 480.mp4"],
+          large: [
+            "Beatport Full-1440-crf37.webm",
+            "Beatport Full-1440-crf30.mp4",
+          ],
+          small: [
+            "Beatport Full-640-crf37.webm",
+            "Beatport Full-640-crf30.mp4",
+          ],
         },
       },
     },
@@ -488,8 +600,11 @@ export const data: ProjectsData = {
           img: "PowerPro.jpg",
         },
         src: {
-          large: ["PowerPro 960 x 720.webm", "PowerPro 960 x 720.mp4"],
-          small: ["PowerPro 640 x 480.webm", "PowerPro 640 x 480.mp4"],
+          large: [
+            "Horizon Full-1440-crf37.webm",
+            "Horizon Full-1440-crf30.mp4",
+          ],
+          small: ["Horizon Full-640-crf37.webm", "Horizon Full-640-crf30.mp4"],
         },
       },
     },
@@ -526,8 +641,8 @@ export const data: ProjectsData = {
           img: "BitMod2.jpg",
         },
         src: {
-          large: ["BitMod 960 x 540.webm", "BitMod 960 x 540.mp4"],
-          small: ["BitMod 640 x 360.webm", "BitMod 640 x 360.mp4"],
+          large: ["BitMod-1440-crf37.webm", "BitMod-1440-crf30.mp4"],
+          small: ["BitMod-640-crf37.webm", "BitMod-640-crf30.mp4"],
         },
       },
     },
@@ -562,8 +677,8 @@ export const data: ProjectsData = {
           img: "Foxden.jpg",
         },
         src: {
-          large: ["Foxden 960 x 720.webm", "Foxden 960 x 720.mp4"],
-          small: ["Foxden 640 x 480.webm", "Foxden 640 x 480.mp4"],
+          large: ["Foxden Full-1426-crf37.webm", "Foxden Full-1426-crf30.mp4"],
+          small: ["Foxden Full-640-crf37.webm", "Foxden Full-640-crf30.mp4"],
         },
       },
     },
@@ -589,8 +704,8 @@ export const data: ProjectsData = {
           img: "Ello.jpg",
         },
         src: {
-          large: ["Ello 960 x 720.webm", "Ello 960 x 720.mp4"],
-          small: ["Ello 640 x 480.webm", "Ello 640 x 480.mp4"],
+          large: ["Ello Full-1426-crf37.webm", "Ello Full-1426-crf30.mp4"],
+          small: ["Ello Full-640-crf37.webm", "Ello Full-640-crf30.mp4"],
         },
       },
     },
@@ -622,8 +737,14 @@ export const data: ProjectsData = {
           img: "Shutterstock.jpg",
         },
         src: {
-          large: ["Shutterstock 960 x 720.webm", "Shutterstock 960 x 720.mp4"],
-          small: ["Shutterstock 640 x 480.webm", "Shutterstock 640 x 480.mp4"],
+          large: [
+            "Shutterstock Full-1440-crf37.webm",
+            "Shutterstock Full-1440-crf30.mp4",
+          ],
+          small: [
+            "Shutterstock Full-640-crf37.webm",
+            "Shutterstock Full-640-crf30.mp4",
+          ],
         },
       },
     },

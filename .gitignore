@@ -59,6 +59,10 @@ typings/
 
 # dotenv environment variables file
 .env
+.env*.local
+
+# Local video encodes for trying out quality settings (NEXT_PUBLIC_VIDEO_ROOT)
+public/local-videos/
 
 # next.js build output
 .next
