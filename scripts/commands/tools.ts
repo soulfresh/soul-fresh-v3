@@ -2,7 +2,9 @@ import { readdirSync } from "node:fs";
 
 import { Command } from "commander";
 
+import { buildPosters } from "../posters";
 import { run, runAll } from "../run";
+import { report } from "./posters";
 
 /**
  * A command that wraps a project tool. Extra arguments and options are
@@ -27,14 +29,21 @@ export const start = toolCommand(
   "start",
   "Start the dev server on http://localhost:3000",
   "next dev",
-  (args) => run("next", ["dev", "--turbopack", ...args]),
+  async (args) => {
+    report(await buildPosters());
+    return run("next", ["dev", "--turbopack", ...args]);
+  },
 );
 
 export const build = toolCommand(
   "build",
   "Build the static site into dist/ (stop the dev server first: the build clears dist/dev)",
   "next build",
-  (args) => run("next", ["build", ...args]),
+  async (args) => {
+    // Any poster whose JPEG wasn't committed still makes it into the build.
+    report(await buildPosters());
+    return run("next", ["build", ...args]);
+  },
 );
 
 export const serve = toolCommand(

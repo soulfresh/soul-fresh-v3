@@ -41,6 +41,8 @@ yarn cli <command> --help
 | `yarn cli typecheck` | Type-check only |
 | `yarn cli release` | Deploy to Firebase Hosting by hand |
 | `yarn cli fonts` | Fetch fonts, build glyph data and the font catalog (see below) |
+| `yarn cli posters` | Build the poster-frame JPEGs from the screenshots in `assets/poster-frames` (see below) |
+| `yarn cli video` | Encode `.mov` screen captures into the `.mp4` and `.webm` the site plays |
 
 Extra arguments are passed through to the underlying tool, for example
 `yarn cli start --port 3001` or `yarn cli serve -l 4000`.
@@ -78,6 +80,16 @@ After adding a font to `fonts.config.ts`, add an export for its JSON in
 `src/fonts/index.ts`. The fonts, licences and generated JSON are all
 committed.
 
+### Poster frames
+
+The poster a video shows before it plays is a full-size screenshot in
+`assets/poster-frames/<Name>.png`, which `yarn cli posters` turns into
+`public/poster-frames/<Name>.jpg` (1440px wide at most, quality 80, the name
+`data.ts` refers to). `start` and `build` run the same step, so a new
+screenshot only needs dropping in the folder; posters that already exist are
+left alone, and the JPEGs are committed. Use `--force` to rebuild them, for
+example after replacing a screenshot.
+
 ### Creating videos
 
 - Screen capture at least 960 x 720 on a retinal display using Quicktime
@@ -93,6 +105,7 @@ committed.
   - Cmd + e
   - Same settings as input (1920 x 1440, 30p, Apple ProRes 422, Rec. 709)
 - Convert the .mov to .mp4/.webm files using the `.sf video` command
+  - This step requires `ffmpeg` to be available on the system
   - `sf video --in-dir ~/Movies/SoulFresh\ Portfolio/Work/xxx --out-dir ~/Movies/SoulFresh\ Portfolio/Exports/xxx`
 - Create a poster frame using Preview
   - Open the .mov in Quicktime
@@ -100,10 +113,11 @@ committed.
   - Command + C
   - Open Preview
   - File > New from Clipboard
-  - Save to the project `public/poster-frames`
+  - Save to the project `assets/poster-frames` as a PNG
+  - The next build will transcode to .jpg
 - Upload videos to Google Cloud Storage
 
-### Archiving videos
+### Archiving the Video FPX Project
 
 In Final Cut Pro
 

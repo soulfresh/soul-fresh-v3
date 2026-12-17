@@ -2,6 +2,7 @@ import { Command, type HelpConfiguration } from "commander";
 
 import { color } from "./color";
 import { fonts } from "./commands/fonts";
+import { posters } from "./commands/posters";
 import {
   build,
   lint,
@@ -22,6 +23,7 @@ const program = new Command()
   .addCommand(typecheck)
   .addCommand(release)
   .addCommand(fonts)
+  .addCommand(posters)
   .addCommand(video);
 
 // Help colors. Commander strips them when the output isn't a terminal or

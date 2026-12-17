@@ -18,6 +18,9 @@ README's CLI section for details.
 - `yarn cli typecheck` — `tsc` only
 - `yarn cli release` — manual Firebase deploy
 - `yarn cli fonts` — fetch Google Fonts and build glyph JSON
+- `yarn cli posters` — resize `assets/poster-frames/*.png` into
+  `public/poster-frames/*.jpg` (missing ones only; `start` and `build` run it)
+- `yarn cli video` — encode `.mov` captures into the site's `.mp4`/`.webm`
 
 The CLI lives in `scripts/` (Commander, run with `tsx`): `cli.ts` wires up
 the commands in `scripts/commands/`.
